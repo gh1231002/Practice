@@ -6,34 +6,36 @@ using UnityEngine.UI;
 
 public class LoadingSceneManager : MonoBehaviour
 {
-    // ¿ÜºÎ¿¡¼­ ¾À ÀÌ¸§À» Àü´Ş¹Ş¾Æ º¸°üÇÏ´Â static º¯¼ö
-    // staticÀ¸·Î ¼±¾ğÇÏ¿© ¾ÀÀÌ º¯°æµÇ¾îµµ µ¥ÀÌÅÍ°¡ ¸Ş¸ğ¸®¿¡ À¯ÁöµË´Ï´Ù.
+    // ï¿½ÜºÎ¿ï¿½ï¿½ï¿½ ï¿½ï¿½ ï¿½Ì¸ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½Ş¹Ş¾ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½Ï´ï¿½ static ï¿½ï¿½ï¿½ï¿½
+    // staticï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½Ï¿ï¿½ ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½Ç¾îµµ ï¿½ï¿½ï¿½ï¿½ï¿½Í°ï¿½ ï¿½Ş¸ğ¸®¿ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½Ë´Ï´ï¿½.
     private static string NextSceneName;
 
     static Vector3 targetPos;
-    // ¾À ÀüÈ¯ ÈÄ ÁöÁ¤ ÁÂÇ¥·Î ÅÚ·¹Æ÷Æ®ÇÒÁö ¿©ºÎ
+    // ï¿½ï¿½ ï¿½ï¿½È¯ ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½Ç¥ï¿½ï¿½ ï¿½Ú·ï¿½ï¿½ï¿½Æ®ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½
     static bool shouldTeleport;
+    static Quaternion targetRotation;
+    static bool shouldApplyRotation;
 
-    [Header("UI ¿¬°á")]
+    [Header("UI ï¿½ï¿½ï¿½ï¿½")]
     [SerializeField] TextMeshProUGUI LoadingText;
     [SerializeField] Slider LoadingBar;
     [SerializeField] CanvasGroup loadingCavasGroup;
 
-    [Header("¼³Á¤")]
-    [SerializeField, Tooltip("ÃÖ¼Ò ·Îµù À¯Áö ½Ã°£")] float minLoadingTime = 1.0f;
-    [SerializeField, Tooltip("°ÔÀÌÁö°¡ Â÷¿À¸£´Â ¼Óµµ")] float fillSpeed = 1.0f;
+    [Header("ï¿½ï¿½ï¿½ï¿½")]
+    [SerializeField, Tooltip("ï¿½Ö¼ï¿½ ï¿½Îµï¿½ ï¿½ï¿½ï¿½ï¿½ ï¿½Ã°ï¿½")] float minLoadingTime = 1.0f;
+    [SerializeField, Tooltip("ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ ï¿½Óµï¿½")] float fillSpeed = 1.0f;
 
 
     private void Start()
     {
-        // Á¤»óÀûÀ¸·Î ¸ñÇ¥ ¾À ÀÌ¸§ÀÌ ÀÔ·ÂµÇ¾ú´ÂÁö È®ÀÎ ÈÄ ÄÚ·çÆ¾ ½ÇÇà
+        // ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½Ç¥ ï¿½ï¿½ ï¿½Ì¸ï¿½ï¿½ï¿½ ï¿½Ô·ÂµÇ¾ï¿½ï¿½ï¿½ï¿½ï¿½ È®ï¿½ï¿½ ï¿½ï¿½ ï¿½Ú·ï¿½Æ¾ ï¿½ï¿½ï¿½ï¿½
         if(!string.IsNullOrEmpty(NextSceneName))
         {
             StartCoroutine(LoadSceneAsync());
         }
     }
     /// <summary>
-    /// ¿ÜºÎ ½ºÅ©¸³Æ®¿¡¼­ È£ÃâÇÏ¿© ·Îµù ¾ÀÀ» ½ÃÀÛÇÏ´Â ÇÔ¼ö (ÁöÁ¤ ÁÂÇ¥·Î ÅÚ·¹Æ÷Æ®)
+    /// ï¿½Üºï¿½ ï¿½ï¿½Å©ï¿½ï¿½Æ®ï¿½ï¿½ï¿½ï¿½ È£ï¿½ï¿½ï¿½Ï¿ï¿½ ï¿½Îµï¿½ ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½Ï´ï¿½ ï¿½Ô¼ï¿½ (ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½Ç¥ï¿½ï¿½ ï¿½Ú·ï¿½ï¿½ï¿½Æ®)
     /// </summary>
     /// <param name="sceneName"></param>
     /// <param name="pos"></param>
@@ -42,11 +44,25 @@ public class LoadingSceneManager : MonoBehaviour
         NextSceneName = sceneName;
         targetPos = pos;
         shouldTeleport = true;
+        shouldApplyRotation = false;
         SceneManager.LoadSceneAsync("Loading");
     }
 
     /// <summary>
-    /// ¿ÜºÎ ½ºÅ©¸³Æ®¿¡¼­ È£ÃâÇÏ¿© ·Îµù ¾ÀÀ» ½ÃÀÛÇÏ´Â ÇÔ¼ö (ÅÚ·¹Æ÷Æ® ¾øÀÌ ¾À ±âº» À§Ä¡ »ç¿ë)
+    /// ì €ì¥ ë°ì´í„°ë¥¼ ì´ì–´í•  ë•Œ ëŒ€ìƒ ì”¬ê³¼ í”Œë ˆì´ì–´ì˜ ìœ„ì¹˜Â·íšŒì „ì„ ì§€ì •í•´ ì”¬ì„ ì „í™˜í•œë‹¤.
+    /// </summary>
+    public static void LoadScene(string sceneName, Vector3 pos, Quaternion rotation)
+    {
+        NextSceneName = sceneName;
+        targetPos = pos;
+        targetRotation = rotation;
+        shouldTeleport = true;
+        shouldApplyRotation = true;
+        SceneManager.LoadSceneAsync("Loading");
+    }
+
+    /// <summary>
+    /// ï¿½Üºï¿½ ï¿½ï¿½Å©ï¿½ï¿½Æ®ï¿½ï¿½ï¿½ï¿½ È£ï¿½ï¿½ï¿½Ï¿ï¿½ ï¿½Îµï¿½ ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½Ï´ï¿½ ï¿½Ô¼ï¿½ (ï¿½Ú·ï¿½ï¿½ï¿½Æ® ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ ï¿½âº» ï¿½ï¿½Ä¡ ï¿½ï¿½ï¿½)
     /// </summary>
     /// <param name="sceneName"></param>
     public static void LoadScene(string sceneName)
@@ -54,11 +70,12 @@ public class LoadingSceneManager : MonoBehaviour
         NextSceneName = sceneName;
         targetPos = Vector3.zero;
         shouldTeleport = false;
+        shouldApplyRotation = false;
         SceneManager.LoadSceneAsync("Loading");
     }
 
     /// <summary>
-    /// SceneName ¿­°ÅÇüÀ¸·Î ·Îµù ¾ÀÀ» ½ÃÀÛÇÏ´Â ÇÔ¼ö (ÅÚ·¹Æ÷Æ® ¾øÀÌ ¾À ±âº» À§Ä¡ »ç¿ë)
+    /// SceneName ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ ï¿½Îµï¿½ ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½Ï´ï¿½ ï¿½Ô¼ï¿½ (ï¿½Ú·ï¿½ï¿½ï¿½Æ® ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ ï¿½âº» ï¿½ï¿½Ä¡ ï¿½ï¿½ï¿½)
     /// </summary>
     public static void LoadScene(SceneName sceneName)
     {
@@ -66,13 +83,13 @@ public class LoadingSceneManager : MonoBehaviour
     }
 
     /// <summary>
-    /// ¾À ÀüÈ¯
+    /// ï¿½ï¿½ ï¿½ï¿½È¯
     /// </summary>
     /// <param name="targetScene"></param>
     /// <returns></returns>
     private IEnumerator LoadSceneAsync()
     {
-        // UI¸¦ µ¤°í ÀÖ´ø ÆĞ³ÎÀ» °Å¼­ ·ÎµùÈ­¸éÀÌ º¸ÀÌ°Ô ¸¸µì´Ï´Ù.
+        // UIï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ ï¿½Ö´ï¿½ ï¿½Ğ³ï¿½ï¿½ï¿½ ï¿½Å¼ï¿½ ï¿½Îµï¿½È­ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½Ì°ï¿½ ï¿½ï¿½ï¿½ï¿½Ï´ï¿½.
         if(UiManager.Instance != null)
         {
             UiManager.Instance.ResetFade();
@@ -83,7 +100,7 @@ public class LoadingSceneManager : MonoBehaviour
             LoadingBar.value = 0f;
         }
 
-        // ÅØ½ºÆ® ÃÊ±âÈ­
+        // ï¿½Ø½ï¿½Æ® ï¿½Ê±ï¿½È­
         string baseText = "LOADING";
         int dotCount = 1;
         float textTimer = 0f;
@@ -92,32 +109,32 @@ public class LoadingSceneManager : MonoBehaviour
             LoadingText.text = baseText + ".";
         }
 
-        // ¹«°Å¿î ¾À ºñµ¿±â ·ÎµùÀ» ÄÑ±â Àü
-        // 0% »óÅÂÀÇ ·Îµù ¾À UI°¡ È­¸é¿¡ ¸ÕÀú ±×·ÁÁöµµ·Ï 1ÇÁ·¹ÀÓ ´ë±â
+        // ï¿½ï¿½ï¿½Å¿ï¿½ ï¿½ï¿½ ï¿½ñµ¿±ï¿½ ï¿½Îµï¿½ï¿½ï¿½ ï¿½Ñ±ï¿½ ï¿½ï¿½
+        // 0% ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ ï¿½Îµï¿½ ï¿½ï¿½ UIï¿½ï¿½ È­ï¿½é¿¡ ï¿½ï¿½ï¿½ï¿½ ï¿½×·ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ 1ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½
         yield return new WaitForEndOfFrame();
         yield return null;
 
-        // ´ÙÀ½ ¾ÀÀ» Additive(ÁßÃ¸) ¸ğµå·Î ºñµ¿±â ·Îµå ½ÃÀÛ
-        // ·Îµù ¾ÀÀÌ ÆÄ±«µÇÁö ¾Ê°í À¯Ä¡µÈ »óÅÂ·Î ´ÙÀ½ ¾ÀÀ» ºÒ·¯¿É´Ï´Ù.
+        // ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ Additive(ï¿½ï¿½Ã¸) ï¿½ï¿½ï¿½ï¿½ ï¿½ñµ¿±ï¿½ ï¿½Îµï¿½ ï¿½ï¿½ï¿½ï¿½
+        // ï¿½Îµï¿½ ï¿½ï¿½ï¿½ï¿½ ï¿½Ä±ï¿½ï¿½ï¿½ï¿½ï¿½ ï¿½Ê°ï¿½ ï¿½ï¿½Ä¡ï¿½ï¿½ ï¿½ï¿½ï¿½Â·ï¿½ ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ ï¿½Ò·ï¿½ï¿½É´Ï´ï¿½.
         AsyncOperation op = SceneManager.LoadSceneAsync(NextSceneName, LoadSceneMode.Additive);
 
-        // ¾À ·ÎµùÀÌ 100% ³¡³ªµµ ¹Ù·Î È­¸éÀ» ±³Ã¼ÇÏÁö ¾Êµµ·Ï ÀÚµ¿ È°¼ºÈ­ Â÷´Ü
+        // ï¿½ï¿½ ï¿½Îµï¿½ï¿½ï¿½ 100% ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ ï¿½Ù·ï¿½ È­ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½Ã¼ï¿½ï¿½ï¿½ï¿½ ï¿½Êµï¿½ï¿½ï¿½ ï¿½Úµï¿½ È°ï¿½ï¿½È­ ï¿½ï¿½ï¿½ï¿½
         op.allowSceneActivation = false;
 
         float timer = 0.0f;
         float displayProgress = 0.0f;
 
-        // ÃÖ¼Ò ·Îµù ½Ã°£ ¹× ºñµ¿±â µ¥ÀÌÅÍ ¼öÁı ´ë±â
+        // ï¿½Ö¼ï¿½ ï¿½Îµï¿½ ï¿½Ã°ï¿½ ï¿½ï¿½ ï¿½ñµ¿±ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½
         while(displayProgress < 1.0f || timer < minLoadingTime)
         {
             yield return null;
-            // ÀÏ½ÃÁ¤Áö ¿µÇâÀ» ¹ŞÁö ¾Ê´Â DeltaTime Àû¿ë
-            // ÇÁ·¹ÀÓ µå¶ø ¹ß»ı ½Ã dt ¼öÄ¡°¡ Æ¢¾î °ÔÀÌÁö°¡ ¼ø°£ÀÌµ¿ÇÏ´Â °Í ¹æÁö
+            // ï¿½Ï½ï¿½ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ ï¿½Ê´ï¿½ DeltaTime ï¿½ï¿½ï¿½ï¿½
+            // ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ ï¿½ß»ï¿½ ï¿½ï¿½ dt ï¿½ï¿½Ä¡ï¿½ï¿½ Æ¢ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½Ìµï¿½ï¿½Ï´ï¿½ ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½
             float dt = Mathf.Min(Time.unscaledDeltaTime, 0.033f);
             float realDt = Time.unscaledDeltaTime;
             timer += realDt;
 
-            // ÅØ½ºÆ® ¾Ö´Ï¸ŞÀÌ¼ÇÅ¸ÀÌ¸Ó
+            // ï¿½Ø½ï¿½Æ® ï¿½Ö´Ï¸ï¿½ï¿½Ì¼ï¿½Å¸ï¿½Ì¸ï¿½
             textTimer += realDt;
             if (textTimer >= 0.3f)
             {
@@ -129,18 +146,18 @@ public class LoadingSceneManager : MonoBehaviour
                 }
             }
 
-            // allowSceneActivationÀÌ falseÀÏ ¶§ op.progress´Â 0.0 ~ 0.9 ±îÁö¸¸ »ó½ÂÇÕ´Ï´Ù.
-            // ÀÌ¸¦ 0.0 ~ 1.0(100%) °ÔÀÌÁö ºñÀ²·Î Á¤±ÔÈ­ º¸Á¤ÇÕ´Ï´Ù.
+            // allowSceneActivationï¿½ï¿½ falseï¿½ï¿½ ï¿½ï¿½ op.progressï¿½ï¿½ 0.0 ~ 0.9 ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½Õ´Ï´ï¿½.
+            // ï¿½Ì¸ï¿½ 0.0 ~ 1.0(100%) ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½È­ ï¿½ï¿½ï¿½ï¿½ï¿½Õ´Ï´ï¿½.
             float realProgress = Mathf.Clamp01(op.progress / 0.9f);
 
-            // ÃÖ¼Ò ½Ã°£À» ±âÁØÀ¸·Î ÇÑ ÁøÇà·ü
+            // ï¿½Ö¼ï¿½ ï¿½Ã°ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½
             float timerProgress = Mathf.Clamp01(timer / minLoadingTime);
 
-            // ¸ñÇ¥ ÁøÇà·ü : ·ÎµùÀÌ »¡¶óµµ Å¸ÀÌ¸Ó ÁøÇà·ü¿¡ ¸ÂÁÖ°í,
-            // ½ÇÁ¦ ·ÎµùÀÌ ´Ê¾îÁö¸é ½ÇÁ¦ ·Îµù ÁøÇà·ü¿¡ ¸ÂÃç¼­ ´ë±âÇÏµµ·Ï Ã³¸®
+            // ï¿½ï¿½Ç¥ ï¿½ï¿½ï¿½ï¿½ï¿½ : ï¿½Îµï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ Å¸ï¿½Ì¸ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½Ö°ï¿½,
+            // ï¿½ï¿½ï¿½ï¿½ ï¿½Îµï¿½ï¿½ï¿½ ï¿½Ê¾ï¿½ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ ï¿½Îµï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ç¼­ ï¿½ï¿½ï¿½ï¿½Ïµï¿½ï¿½ï¿½ Ã³ï¿½ï¿½
             float targetProgress = Mathf.Min(realProgress, timerProgress);
 
-            // MoveTowards¸¦ ÅëÇØ ÇÁ·¹ÀÓ¸¶´Ù ²÷±è ¾øÀÌ ¹Ì²ô·¯Áöµí °ÔÀÌÁö Ã¤¿ì±â
+            // MoveTowardsï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½Ó¸ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ ï¿½Ì²ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ Ã¤ï¿½ï¿½ï¿½
             displayProgress = Mathf.MoveTowards(displayProgress, targetProgress, dt * fillSpeed);
 
             if(LoadingBar != null)
@@ -148,7 +165,7 @@ public class LoadingSceneManager : MonoBehaviour
                 LoadingBar.value = displayProgress;
             }
 
-            // ´ÙÀ½ ¾À ·Îµù ¿Ï·áÀÌ°í ÃÖ¼Ò ·Îµù ½Ã°£ÀÌ ÃæÁ·µÇ¸é ·çÇÁ Å»Ãâ
+            // ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ ï¿½Îµï¿½ ï¿½Ï·ï¿½ï¿½Ì°ï¿½ ï¿½Ö¼ï¿½ ï¿½Îµï¿½ ï¿½Ã°ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½Ç¸ï¿½ ï¿½ï¿½ï¿½ï¿½ Å»ï¿½ï¿½
             if(op.progress >= 0.9f && timer >= minLoadingTime && displayProgress >= 0.99f)
             {
                 if(LoadingBar != null)
@@ -159,10 +176,10 @@ public class LoadingSceneManager : MonoBehaviour
             }
         }
 
-        // ´ÙÀ½ ¾À ÁøÇà
+        // ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½
         op.allowSceneActivation = true;
 
-        // ´ÙÀ½ ¾ÀÀÇ ¸Ş¸ğ¸® ·Îµå°¡ ¿ÏÀüÈ÷ ¸¶¹«¸®µÉ ¶§±îÁö ´ë±â
+        // ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ ï¿½Ş¸ï¿½ ï¿½Îµå°¡ ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½
         while(!op.isDone)
         {
             yield return null;
@@ -170,7 +187,7 @@ public class LoadingSceneManager : MonoBehaviour
         
         bool isTitleScene = NextSceneName == SceneName.Title.ToString();
 
-        // Å¸ÀÌÆ² ¾ÀÀÌ ¾Æ´Ò ¶§¸¸ ÇÃ·¹ÀÌ¾î À§Ä¡ ÀÌµ¿ ¹× ÀÔ·Â º¹±¸ ´ë»ó Å½»ö
+        // Å¸ï¿½ï¿½Æ² ï¿½ï¿½ï¿½ï¿½ ï¿½Æ´ï¿½ ï¿½ï¿½ï¿½ï¿½ ï¿½Ã·ï¿½ï¿½Ì¾ï¿½ ï¿½ï¿½Ä¡ ï¿½Ìµï¿½ ï¿½ï¿½ ï¿½Ô·ï¿½ ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ Å½ï¿½ï¿½
         GameObject playerobj = isTitleScene ? null : GameObject.FindWithTag("Player");
         Player_CC player = null;
 
@@ -179,25 +196,33 @@ public class LoadingSceneManager : MonoBehaviour
             player = playerobj.GetComponent<Player_CC>();
             if (player != null && shouldTeleport)
             {
-                player.Teleport(targetPos);
+                // ì €ì¥ ì´ì–´í•˜ê¸° ìš”ì²­ì¼ ë•Œë§Œ ìœ„ì¹˜ì™€ íšŒì „ì„ ëª¨ë‘ ë³µì›í•œë‹¤.
+                if (shouldApplyRotation)
+                {
+                    player.Teleport(targetPos, targetRotation);
+                }
+                else
+                {
+                    player.Teleport(targetPos);
+                }
             }
         }
         
-        // ºÒ·¯¿Â ¾ÀÀ» À¯´ÏÆ¼ÀÇ 'ÁÖ ¾À(Active Scene)'À¸·Î ¼³Á¤ÇÕ´Ï´Ù.
-        // (Á¶¸í, ½ºÄ«ÀÌ¹Ú½º, ³×ºñ¸Ş½Ã ±âÁØÀÌ ´ÙÀ½ ¾ÀÀ¸·Î ÁöÁ¤µË´Ï´Ù.)
+        // ï¿½Ò·ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½Æ¼ï¿½ï¿½ 'ï¿½ï¿½ ï¿½ï¿½(Active Scene)'ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½Õ´Ï´ï¿½.
+        // (ï¿½ï¿½ï¿½ï¿½, ï¿½ï¿½Ä«ï¿½Ì¹Ú½ï¿½, ï¿½×ºï¿½Ş½ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½Ë´Ï´ï¿½.)
         Scene nextScene = SceneManager.GetSceneByName(NextSceneName);
         if(nextScene.IsValid())
         {
             SceneManager.SetActiveScene(nextScene);
         }
 
-        // ´ÙÀ½ ¾ÀÀÇ Ã¹ ÇÁ·¹ÀÓ ±×·¡ÇÈ ·»´õ¸µ ¿Ï·á ´ë±â
-        // ´ÙÀ½ ¾ÀÀÇ ¸ğµç ½ºÅ©¸³Æ® ½ÇÇàÀÌ ¿Ï·áµÇ°í,
-        // ±×·¡ÇÈ ·»´õ¸µ °á°ú¹°ÀÌ È­¸é ÇÁ·¹ÀÓ¿¡ ±×·ÁÁú ¶§±îÁö ´ë±âÇÕ´Ï´Ù.
+        // ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ Ã¹ ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ ï¿½×·ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ ï¿½Ï·ï¿½ ï¿½ï¿½ï¿½
+        // ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ ï¿½ï¿½Å©ï¿½ï¿½Æ® ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ ï¿½Ï·ï¿½Ç°ï¿½,
+        // ï¿½×·ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ È­ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½Ó¿ï¿½ ï¿½×·ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½Õ´Ï´ï¿½.
         yield return new WaitForEndOfFrame();
         yield return null;
 
-        // ·Îµù È­¸é ÆäÀÌµå ¾Æ¿ô ÈÄ ·Îµù ¾À Á¦°Å
+        // ï¿½Îµï¿½ È­ï¿½ï¿½ ï¿½ï¿½ï¿½Ìµï¿½ ï¿½Æ¿ï¿½ ï¿½ï¿½ ï¿½Îµï¿½ ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½
         if(loadingCavasGroup != null)
         {
             float fadeDuration = 0.3f;
@@ -212,11 +237,11 @@ public class LoadingSceneManager : MonoBehaviour
         }
         if(player != null)
         {
-            //ÇÃ·¹ÀÌ¾î ÀÔ·Â È°¼ºÈ­
+            //ï¿½Ã·ï¿½ï¿½Ì¾ï¿½ ï¿½Ô·ï¿½ È°ï¿½ï¿½È­
             player.SetInputState(true);
         }
 
-        // ´ÙÀ½ ¾ÀÀÇ ·»´õ¸µÀÌ ¿ÏÀüÈ÷ ³¡³µÀ¸¹Ç·Î ±âÁ¸ ·Îµù¾À »èÁ¦
+        // ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ç·ï¿½ ï¿½ï¿½ï¿½ï¿½ ï¿½Îµï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½
         SceneManager.UnloadSceneAsync("Loading");
     }
 }

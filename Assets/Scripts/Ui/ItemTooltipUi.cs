@@ -6,13 +6,25 @@ using UnityEngine.UI;
 public class ItemTooltipUi : MonoBehaviour
 {
     private static ItemTooltipUi _instance;
-    public static ItemTooltipUi instance => _instance ??= FindAnyObjectByType<ItemTooltipUi>(FindObjectsInactive.Include);
+    public static ItemTooltipUi instance
+    {
+        get
+        {
+            // Unityì˜ íŒŒê´´ëœ Objectë„ ê°ì§€í•´ í˜„ì¬ ì”¬ì˜ ë¹„í™œì„± íˆ´íŒê¹Œì§€ ë‹¤ì‹œ ì°¾ëŠ”ë‹¤.
+            if (_instance == null)
+            {
+                _instance = FindAnyObjectByType<ItemTooltipUi>(FindObjectsInactive.Include);
+            }
 
-    [Header("¾ÆÀÌÅÛ ÅØ½ºÆ®")]
+            return _instance;
+        }
+    }
+
+    [Header("ì•„ì´í…œ í…ìŠ¤íŠ¸")]
     [SerializeField] TextMeshProUGUI ItemName;
     [SerializeField] TextMeshProUGUI ItemInfo;
 
-    [Header("¼¼ÆÃ")]
+    [Header("ì„¸íŒ…")]
     [SerializeField] Vector2 offset = new Vector2();
 
     RectTransform rectTrs;
@@ -24,9 +36,17 @@ public class ItemTooltipUi : MonoBehaviour
         rectTrs = GetComponent<RectTransform>();
     }
 
+    private void OnDestroy()
+    {
+        if (_instance == this)
+        {
+            _instance = null;
+        }
+    }
+
     private void Update()
     {
-        //ÅøÆÁÀÌ ÄÑÁ®ÀÖÀ» ¶§ ¸¶¿ì½º À§Ä¡¸¦ ½Ç½Ã°£À¸·Î ÃßÀû
+        //íˆ´íŒì´ ì¼œì ¸ìˆì„ ë•Œ ë§ˆìš°ìŠ¤ ìœ„ì¹˜ë¥¼ ì‹¤ì‹œê°„ìœ¼ë¡œ ì¶”ì 
         if(gameObject.activeSelf)
         {
             if (Mouse.current != null)
@@ -39,17 +59,17 @@ public class ItemTooltipUi : MonoBehaviour
 
     public void ShowTooltip(string name, string info)
     {
-        //ºó ³»¿ëÀÏ °æ¿ì Ç¥½ÃÇÏÁö ¾ÊÀ½
+        //ë¹ˆ ë‚´ìš©ì¼ ê²½ìš° í‘œì‹œí•˜ì§€ ì•ŠìŒ
         if (string.IsNullOrEmpty(name) && string.IsNullOrEmpty(info)) return;
 
         ItemName.text = name;
         ItemInfo.text = info;
 
-        // ´Ù¸¥ Ui µÚ¿¡ ¼û´Â Çö»ó ¹æÁö
+        // ë‹¤ë¥¸ Ui ë’¤ì— ìˆ¨ëŠ” í˜„ìƒ ë°©ì§€
         transform.SetAsLastSibling();
         gameObject.SetActive(true);
 
-        //ÅØ½ºÆ® ³»¿ë º¯°æ ½Ã ÆĞ³Î Å©±â¸¦ Áï½Ã ´Ù½Ã °è»ê (¾î±×·¯Áü ¹æÁö)
+        //í…ìŠ¤íŠ¸ ë‚´ìš© ë³€ê²½ ì‹œ íŒ¨ë„ í¬ê¸°ë¥¼ ì¦‰ì‹œ ë‹¤ì‹œ ê³„ì‚° (ì–´ê·¸ëŸ¬ì§ ë°©ì§€)
         LayoutRebuilder.ForceRebuildLayoutImmediate(rectTrs);
     }
 

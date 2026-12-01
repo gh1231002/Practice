@@ -174,16 +174,31 @@ public class Player_CC : MonoBehaviour, ITakeDamageWithReaction
         }
     }
 
+    /// <summary>
+    /// 플레이어를 지정한 위치로 이동하고 현재 회전은 유지한다.
+    /// </summary>
     public void Teleport(Vector3 pos)
+    {
+        Teleport(pos, transform.rotation);
+    }
+
+    /// <summary>
+    /// 플레이어를 지정한 위치와 회전으로 이동하고 시작 위치 덮어쓰기를 방지한다.
+    /// </summary>
+    public void Teleport(Vector3 pos, Quaternion rotation)
     {
         hasTeleportedBeforeStart = true;
 
-        // CharacterController 사용 시 위치 씹힘 방지
+        // CharacterController를 잠시 비활성화해 위치와 회전을 함께 적용한다.
         if (TryGetComponent<CharacterController>(out var cc))
         {
             cc.enabled = false;
-            transform.position = pos;
+            transform.SetPositionAndRotation(pos, rotation);
             cc.enabled = true;
+        }
+        else
+        {
+            transform.SetPositionAndRotation(pos, rotation);
         }
     }
     /// <summary>
@@ -269,6 +284,10 @@ public class Player_CC : MonoBehaviour, ITakeDamageWithReaction
         equipSys = GetComponent<EquipmentSystem>();
         equipSys.OnWeaponEquippedChanged += WeaponEquipChanged;
 
+        // Start 전에 저장 데이터 복원이 끝났을 수도 있으므로
+        InitializeWeapon();
+        
+        
         //시작할때 무기를 들고있는지 확인하고 맞는 애니메이터로 교체
         if (Anim.runtimeAnimatorController == null)
         {
@@ -291,6 +310,11 @@ public class Player_CC : MonoBehaviour, ITakeDamageWithReaction
                     break;
             }
         }
+    }
+    private void InitializeWeapon()
+    {
+        // 현재 EquipmentSystem의 장착 상태를 초기화한다
+        WeaponEquipChanged(null, equipSys.CurrentWeaponInstance);
     }
     private void OnDestroy()
     {

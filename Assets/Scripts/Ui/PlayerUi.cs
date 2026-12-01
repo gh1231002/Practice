@@ -6,18 +6,35 @@ public class PlayerUi : MonoBehaviour
 {
     [SerializeField] Slider HpBar;
     [SerializeField] TextMeshProUGUI HpText;
+    [SerializeField] TextMeshProUGUI PlayerNameText;
     Player_CC Player;
 
     private void OnEnable()
     {
+        RefreshPlayerName();
+
         GameObject obj = GameObject.FindWithTag("Player");
         if (obj != null && obj.TryGetComponent<Player_CC>(out var player))
         {
-            // Áßº¹ ±¸µ¶ ¹æÁö
+            // ï¿½ßºï¿½ ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½
             player.ChangeHp -= ChangeHpBar;
             player.ChangeHp += ChangeHpBar;
         }
     }
+
+    /// <summary>
+    /// í˜„ì¬ ì €ì¥ ë°ì´í„°ì˜ í”Œë ˆì´ì–´ ë‹‰ë„¤ì„ì„ HUDì— í‘œì‹œí•œë‹¤.
+    /// </summary>
+    public void RefreshPlayerName()
+    {
+        if (PlayerNameText == null) return;
+
+        SaveData currentData = SaveManager.Instance != null
+            ? SaveManager.Instance.CurrentData
+            : null;
+        PlayerNameText.text = currentData != null ? currentData.PlayerName : string.Empty;
+    }
+
     private void OnDestroy()
     {
         GameObject obj = GameObject.FindWithTag("Player");
@@ -30,15 +47,15 @@ public class PlayerUi : MonoBehaviour
 
     private void ChangeHpBar(float CurHp, float MaxHp)
     {
-        // ½½¶óÀÌ´õ °ÔÀÌÁö ºñÀ² ¿¬»ê
+        // ï¿½ï¿½ï¿½ï¿½ï¿½Ì´ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½
         HpBar.value = CurHp / MaxHp;
 
-        // ÅØ½ºÆ® Ç¥½Ã´Â Á¤¼ö·Î º¯È¯ÇÏ¿© °¡µ¶¼º È®º¸
-        // 0.1ÀÌ¶óµµ »ì¾ÆÀÖ´Ù¸é 1·Î Ç¥½Ã
+        // ï¿½Ø½ï¿½Æ® Ç¥ï¿½Ã´ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½È¯ï¿½Ï¿ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ È®ï¿½ï¿½
+        // 0.1ï¿½Ì¶ï¿½ ï¿½ï¿½ï¿½ï¿½Ö´Ù¸ï¿½ 1ï¿½ï¿½ Ç¥ï¿½ï¿½
         int displayCurHp = Mathf.CeilToInt(CurHp);
         int displayMaxHp = Mathf.RoundToInt(MaxHp);
 
-        // UI ÅØ½ºÆ® °»½Å
+        // UI ï¿½Ø½ï¿½Æ® ï¿½ï¿½ï¿½ï¿½
         HpText.text = $"{displayCurHp} / {displayMaxHp}";
     }
 }

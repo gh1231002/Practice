@@ -78,4 +78,37 @@ public class EquipmentSystem : MonoBehaviour
             }
         }
     }
+
+    /// <summary>
+    /// 현재 장착 중인 무기의 InstanceId를 저장용으로 반환한다
+    /// 장착 무기가 없으면 빈 문자열을 반환한다
+    /// </summary>
+    /// <returns></returns>
+    public string GetEquippedWeaponInstaceId()
+    {
+        return CurrentWeaponInstance?.InstanceId ?? string.Empty;
+    }
+
+    /// <summary>
+    /// 저장된 InstanceId를 기준으로 무기 장착 상태를 복원한다
+    /// 일반 장착 / 해제 토글과 달리 무조건 지정된 인스턴스를 장착한다
+    /// </summary>
+    /// <param name="weaponInstance"></param>
+    public void RestoreEquippedWeapon(InventoryItemInstance weaponInstance)
+    {
+        // 유효한 무기 인스턴스가 아니면 복원하지 않는다
+        if(weaponInstance == null || !(weaponInstance.ItemData is WeaponData))
+        {
+            CurrentWeaponInstance = null;
+            OnWeaponEquippedChanged?.Invoke(null, null);
+            return;
+        }
+
+        InventoryItemInstance previousWeaponInstance = CurrentWeaponInstance;
+        // 지정된 무기 인스턴스를 장착 상태로 지정한다
+        CurrentWeaponInstance = weaponInstance;
+        // 기존 장착 변경 이벤트를 통해 관련 시스템에 변경 사실을 전달한다
+        OnWeaponEquippedChanged?.Invoke(previousWeaponInstance, CurrentWeaponInstance);
+        
+    }
 }

@@ -20,7 +20,8 @@ public class UiManager : MonoBehaviour
     [SerializeField] GameObject EnhancementPanel;
     [SerializeField] GameObject BossInfoGroup;
     [SerializeField] GameObject MainUiGroup;
-
+    [SerializeField] GameObject EscPanel;
+    
     [SerializeField] TextMeshProUGUI InteractText;
     [SerializeField] TextMeshProUGUI NpcNameText;
     [SerializeField] TextMeshProUGUI DialogueText;
@@ -34,9 +35,10 @@ public class UiManager : MonoBehaviour
     [SerializeField] InputActionAsset InputActions;
 
     [SerializeField] Button[] BtnChoice;
-    [SerializeField] Button BtnInfo;
-    [SerializeField] Button BtnInventory;
-    [SerializeField] Button BtnShop;
+    [SerializeField] Button BtnResume;
+    [SerializeField] Button BtnSetting;
+    [SerializeField] Button BtnSave;
+    [SerializeField] Button BtnEndGame;
 
     [SerializeField] InputActionProperty IapCursor;
     [SerializeField] InputActionProperty IapCharacterInfo;
@@ -51,6 +53,8 @@ public class UiManager : MonoBehaviour
 
     [Header("종료 확인 UI")]
     [SerializeField] ExitConfirmPanelController exitConfirmPanelController;
+    [Header("설정 화면 UI")]
+    [SerializeField] SettingsController settingsController;
 
     string InteractKey;
     string InventoryKey;
@@ -169,6 +173,7 @@ public class UiManager : MonoBehaviour
         TeleportPanel.SetActive(false);
         EnhancementPanel.SetActive(false);
         BossInfoGroup.SetActive(false);
+        EscPanel.SetActive(false);
         FadeCanvasGroup.gameObject.SetActive(false);
         FadeCanvasGroup.alpha = 0f;
 
@@ -184,6 +189,12 @@ public class UiManager : MonoBehaviour
         Cursor.visible = false;
         //게임 시작시 기본 디바이스 기준으로 전체 ui 숏컷 텍스트 1회 초기화
         UpdateAllShortcutText();
+
+        // 버튼 이벤트 연결
+        BtnResume.onClick.AddListener(ResumeGameButton);
+        BtnSetting.onClick.AddListener(SettingButton);
+        BtnSave.onClick.AddListener(SaveButtton);
+        BtnEndGame.onClick.AddListener(EndGameButton);
     }
     // 숏컷 및 디바이스 관리
     public void UpdateAllShortcutText()
@@ -533,12 +544,53 @@ public class UiManager : MonoBehaviour
     }
 
     /// <summary>
-    /// 인게임에서 종료 확인 패널을 열고 PanelList에 등록합니다.
+    /// 인게임에서 Esc 패널을 열고 PanelList에 등록합니다.
     /// 커서 활성화 및 플레이어 입력 차단이 자동으로 처리됩니다.
     /// </summary>
-    public void OpenExitConfirmPanel()
+    private void OpenEscPanel()
     {
-        if(exitConfirmPanelController == null) return;
+        if(EscPanel == null) return;
+        OpenPanel(EscPanel);
+        // 패널이 열려있는 동안 시간 멈춤
+        Time.timeScale = 0f;
+    }
+
+    /// <summary>
+    /// 돌아가기 버튼 로직
+    /// </summary>
+    private void ResumeGameButton()
+    {
+        // 멈춘 시간을 다시 되돌리고 패널을 닫는다.
+        Time.timeScale = 1f;
+        ClosePanel(EscPanel);
+    }
+    /// <summary>
+    /// 설정버튼 로직
+    /// </summary>
+    private void SettingButton()
+    {
+        // 설정 컨테이너 루트를 맨 앞으로 올려 ESC 패널보다 위에 표시한다.
+        if (settingsController != null)
+        {
+            settingsController.OpenSettingsPanel();
+        }
+    }
+    /// <summary>
+    /// 저장버튼 로직
+    /// </summary>
+    private void SaveButtton()
+    {
+        // 저장 관리자에서 현재 플레이어 상태를 수집하고 파일 기록까지 완료했는지 확인한다.
+        bool saveSucceeded = SaveManager.Instance != null && SaveManager.Instance.SaveCurrentData();
+
+        // 파일 기록 결과에 맞는 안내를 표시한다.
+        StartNoticePanel(saveSucceeded ? "저장이 완료되었습니다." : "저장에 실패했습니다.");
+    }
+    /// <summary>
+    /// 게임종료 버튼 로직
+    /// </summary>
+    private void EndGameButton()
+    {
         OpenPanel(exitConfirmPanelController.Panel);
     }
 
@@ -589,6 +641,11 @@ public class UiManager : MonoBehaviour
         {
             // 목록이 있다면 맨 마지막 창 하나만 닫고 List 목록에서 제거
             int lastIndex = PanelList.Count - 1;
+            // 만약 맨 마지막 창이 Esc 패널이라면 멈췄던 시간을 다시 돌림
+            if(PanelList[lastIndex] == EscPanel)
+            {
+                Time.timeScale = 1f;
+            }
             PanelList[lastIndex].gameObject.SetActive(false);
             PanelList.RemoveAt(lastIndex);
 
@@ -606,7 +663,8 @@ public class UiManager : MonoBehaviour
             return;
         }
 
-        OpenExitConfirmPanel();
+        // Esc 패널 열기
+        OpenEscPanel();
     }
     /// <summary>
     /// 열린 UI 패널 및 대화창 상태에 맞춰 마우스 커서 및 플레이어 입력 제어

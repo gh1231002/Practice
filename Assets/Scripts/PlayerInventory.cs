@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using UnityEngine;
 
 //인벤토리 한 칸의 데이터를 관리할 헬퍼 클래스
@@ -45,7 +46,15 @@ public class InventorySlot
         // 이때 고유 ID가 발급되고 강화 단계는 +0으로 시작한다.
         itemInstance = new InventoryItemInstance(newItem, newAmount);
     }
+
+    // 저장 데이터로부터 복원할 때 사용하는 함수
+    public void SetItemFromSave(ItemData newItem, int newAmount, string instanceId, int enhanceLevel)
+    {
+        if (newItem == null || newAmount <= 0) return;
+        itemInstance = new InventoryItemInstance(newItem, newAmount, instanceId, enhanceLevel);
+    }
 }
+
 
 public class PlayerInventory : MonoBehaviour
 {
@@ -371,7 +380,92 @@ public class PlayerInventory : MonoBehaviour
     }
 
     /// <summary>
-    /// 특정 인스턴스가 여전히 인벤토리에 존재하는지 확인
+    /// 현재 인벤토리의 모든 슬롯 상태를 직렬화 가능한 SaveData용 목록으로 변환하여 반환합니다.
+    /// (빈 슬롯도 순서를 유지하여 보존)
+    /// </summary>
+    public List<InventorySlotSaveData> CaptureInventoryForSave()
+    {
+        List<InventorySlotSaveData> savedSlots = new List<InventorySlotSaveData>();
+
+        if (Slots == null) return savedSlots;
+
+        for (int i = 0; i < Slots.Length; i++)
+        {
+            InventorySlot slot = Slots[i];
+            // 슬롯이 null이거나 비어있으면 저장 목록에 포함하지 않거나 빈 슬롯으로 취급 (비어있지 않은 슬롯만 기록하여 용량 절약 및 명확성 확보)
+            if (slot == null || slot.IsEmpty) continue;
+
+            ItemData data = slot.itemData;
+            if (data == null || string.IsNullOrWhiteSpace(data.ItemId)) continue;
+
+            InventorySlotSaveData slotData = new InventorySlotSaveData
+            {
+                slotIndex = i,
+                itemId = data.ItemId,
+                amount = slot.amount,
+                instanceId = slot.ItemInstance?.InstanceId,
+                enhanceLevel = slot.ItemInstance?.EnhanceLevel ?? 0
+            };
+
+            savedSlots.Add(slotData);
+        }
+
+        return savedSlots;
+    }
+
+    /// <summary>
+    /// 저장된 슬롯 데이터 목록을 기반으로 인벤토리를 직접 복원합니다.
+    /// (ItemDataCatalog를 통해 ItemId로 아이템 데이터를 조회하며, 누락된 ID는 안전하게 건너뜁니다.)
+    /// </summary>
+    public void RestoreInventoryFromSave(List<InventorySlotSaveData> savedSlots, ItemDataCatalog catalog)
+    {
+        // 1. 기존 인벤토리 슬롯 초기화 (전부 비우기)
+        if (Slots != null)
+        {
+            for (int i = 0; i < Slots.Length; i++)
+            {
+                if (Slots[i] != null)
+                {
+                    Slots[i].Clear();
+                }
+            }
+        }
+
+        if (savedSlots == null || catalog == null)
+        {
+            OnInventoryChanged?.Invoke();
+            return;
+        }
+
+        // 2. 저장된 슬롯 정보를 순회하며 복원
+        foreach (var savedSlot in savedSlots)
+        {
+            if (savedSlot == null) continue;
+            if (savedSlot.slotIndex < 0 || savedSlot.slotIndex >= MaxCapacity) continue;
+
+            // ItemDataCatalog를 통해 ItemId로 ItemData 에셋 조회
+            if (!catalog.TryGetItemById(savedSlot.itemId, out ItemData itemData) || itemData == null)
+            {
+                Debug.LogWarning($"[PlayerInventory] 저장 데이터에 있는 ItemId '{savedSlot.itemId}'를 ItemDataCatalog에서 찾을 수 없어 해당 슬롯 복원을 건너뜁니다.");
+                continue;
+            }
+
+            // 슬롯 객체 보장
+            if (Slots[savedSlot.slotIndex] == null)
+            {
+                Slots[savedSlot.slotIndex] = new InventorySlot();
+            }
+
+            // 저장된 InstanceId와 강화 단계를 유지하면서 슬롯에 인스턴스 직접 할당
+            // 리플렉션이나 필드 직접 제어 대신 InventorySlot 내부 필드 또는 생성자를 활용하기 위해 필드 접근이 가능한 우회 방식 또는 생성자 사용
+            // 여기서는 InventorySlot에 복원용 메서드(SetItemFromSave)를 추가하거나 직접 세팅
+            Slots[savedSlot.slotIndex].SetItemFromSave(itemData, savedSlot.amount, savedSlot.instanceId, savedSlot.enhanceLevel);
+        }
+
+        // 복원 완료 후 UI 갱신 이벤트 호출
+        OnInventoryChanged?.Invoke();
+    }
+
     /// </summary>
     public bool ContainsInstance(InventoryItemInstance instance)
     {

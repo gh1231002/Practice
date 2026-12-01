@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 
 /// <summary>
 /// 저장 데이터를 관리하는 싱글톤 매니저
@@ -10,6 +11,7 @@ using UnityEngine;
 public class SaveManager : MonoBehaviour
 {
     [SerializeField, Min(1)] int maxSaveSlots = 5;
+    [SerializeField] ItemDataCatalog itemDataCatalog;
     
     // 다른 스크립트에서 접근할 수 있는 싱글톤 인스턴스
     public static SaveManager Instance {get; private set;}
@@ -22,6 +24,7 @@ public class SaveManager : MonoBehaviour
 
     // 현재 메모리에 유지하고 있는 저장 데이터
     public SaveData CurrentData {get; private set;}
+    private bool pendingInventoryRestore;
 
     // Inspector에서 설정된 최대 저장 슬롯 개수
     public int MaxSaveSlots => Mathf.Max(1, maxSaveSlots);
@@ -37,8 +40,32 @@ public class SaveManager : MonoBehaviour
 
         Instance = this;
         DontDestroyOnLoad(gameObject);
+        SceneManager.sceneLoaded += OnSceneLoaded;
         // 저장 폴더가 없는 경우 생성
         EnsureSaveFolderExists();
+    }
+
+    private void OnDestroy()
+    {
+        if (Instance != this) return;
+
+        SceneManager.sceneLoaded -= OnSceneLoaded;
+        Instance = null;
+    }
+
+    private void OnSceneLoaded(Scene scene, LoadSceneMode mode)
+    {
+        if (!pendingInventoryRestore ||
+            scene.name == "Loading" ||
+            scene.name == SceneName.Title.ToString() ||
+            PlayerInventory.Instance == null)
+        {
+            return;
+        }
+
+        // sceneLoaded 시점에는 대상 씬의 Awake가 끝나 PlayerInventory가 준비되어 있다.
+        RestoreInventoryFromLoadedData();
+        pendingInventoryRestore = false;
     }
 
     /// <summary>
@@ -112,7 +139,8 @@ public class SaveManager : MonoBehaviour
                 SaveVersion = CurrentSaveVersion,
                 CurrentScene = initialScene,
                 PlayerPos = Vector3.zero,
-                PlayerRot = Quaternion.identity
+                PlayerRot = Quaternion.identity,
+                HasPlayerTransform = false
             };
 
             // 생성한 데이터를 파일로 저장
@@ -170,7 +198,8 @@ public class SaveManager : MonoBehaviour
                 SaveVersion = CurrentSaveVersion,
                 CurrentScene = initialScene,
                 PlayerPos = Vector3.zero,
-                PlayerRot = Quaternion.identity
+                PlayerRot = Quaternion.identity,
+                HasPlayerTransform = false
             };
 
             if (!WriteSaveFile(replacementData))
@@ -190,7 +219,7 @@ public class SaveManager : MonoBehaviour
     }
 
     /// <summary>
-    /// 현재 데이터를 저장
+    /// 현재 씬의 플레이어 위치와 회전을 수집한 뒤 현재 저장 데이터를 파일에 기록한다.
     /// </summary>
     public bool SaveCurrentData()
     {
@@ -200,7 +229,32 @@ public class SaveManager : MonoBehaviour
             return false;
         }
 
-        // 저장 시 마지막 저장 날짜 갱신
+        // 저장 파일을 쓰기 전에 현재 씬과 플레이어의 월드 변환을 데이터에 반영한다.
+        GameObject playerObject = GameObject.FindWithTag("Player");
+        if (playerObject == null)
+        {
+            Debug.LogWarning("저장할 플레이어를 찾을 수 없습니다.");
+            return false;
+        }
+
+        CurrentData.CurrentScene = SceneManager.GetActiveScene().name;
+        CurrentData.PlayerPos = playerObject.transform.position;
+        CurrentData.PlayerRot = playerObject.transform.rotation;
+        CurrentData.HasPlayerTransform = true;
+
+        // 저장 파일을 쓰기 전에 현재 인벤토리 상태를 저장 데이터에 반영한다.
+        PlayerInventory inventory = PlayerInventory.Instance;
+        CurrentData.inventorySlots = inventory != null
+            ? inventory.CaptureInventoryForSave()
+            : new List<InventorySlotSaveData>();
+
+        // 현재 장착 중인 무기의 InstanceId를 저장 데이터에 반영한다
+        EquipmentSystem equipment = playerObject.GetComponent<EquipmentSystem>();
+        CurrentData.EquippedWeaponInstanceId = equipment != null
+            ? equipment.GetEquippedWeaponInstaceId()
+            : string.Empty;
+
+        // 마지막 저장 시각은 파일 기록에 앞서 갱신한다.
         CurrentData.LastSavedAt = DateTime.UtcNow.ToString("O");
 
         return WriteSaveFile(CurrentData);
@@ -287,6 +341,8 @@ public class SaveManager : MonoBehaviour
             }
 
             CurrentData = loadedData;
+            // 이어하기 대상 씬에서 PlayerInventory가 준비된 뒤 복원한다.
+            pendingInventoryRestore = true;
 
             Debug.Log($"저장 데이터 불러오기 성공: {saveSlotId}");
             return true;
@@ -296,6 +352,107 @@ public class SaveManager : MonoBehaviour
             Debug.LogError($"저장 데이터 불러오기 실패: {e.Message}");
             return false;
         }
+    }
+
+    /// <summary>
+    /// 현재 CurrentData의 인벤토리 데이터를 PlayerInventory에 복원합니다.
+    /// ItemDataCatalog 에셋을 로드하여 고유 ID 기반으로 아이템을 매칭합니다.
+    /// </summary>
+    private void RestoreInventoryFromLoadedData()
+    {
+        if (CurrentData == null) return;
+
+        PlayerInventory inventory = PlayerInventory.Instance;
+        if (inventory == null)
+        {
+            // 인벤토리가 아직 생성되지 않았거나 씬에 없을 경우 (예: 타이틀 씬 등) 
+            // 씬 로드 후 인벤토리 초기화 시점에 복원할 수 있도록 대기하거나 건너뜁니다.
+            return;
+        }
+
+        // ItemDataCatalog 에셋 로드 (Resources 폴더 또는 지정된 경로)
+        // 여기서는 Resources/ItemDataCatalog 또는 Resources 폴더 내의 ItemDataCatalog를 로드하거나,
+        // 혹은 직접 에셋 경로로부터 로드합니다. 프로젝트 내에 ItemDataCatalog 에셋이 SoData에 있으므로 
+        // 런타임 조회를 위해 Resources에 두거나 에셋 경로로 로드합니다.
+        ItemDataCatalog catalog = itemDataCatalog;
+        if (catalog == null)
+        {
+            catalog = Resources.Load<ItemDataCatalog>("ItemDataCatalog");
+        }
+        if (catalog == null)
+        {
+            catalog = Resources.Load<ItemDataCatalog>("SoData/ItemDataCatalog");
+        }
+
+#if UNITY_EDITOR
+        if (catalog == null)
+        {
+            // 에디터에서는 Resources 외부에 있는 Catalog도 찾아 복원할 수 있도록 보완한다.
+            string[] guids = UnityEditor.AssetDatabase.FindAssets("t:ItemDataCatalog");
+            if (guids.Length > 0)
+            {
+                string path = UnityEditor.AssetDatabase.GUIDToAssetPath(guids[0]);
+                catalog = UnityEditor.AssetDatabase.LoadAssetAtPath<ItemDataCatalog>(path);
+            }
+        }
+#endif
+
+        if (catalog == null)
+        {
+            // 프로젝트 내 모든 ItemDataCatalog 검색 시도 (Unity 런타임에서는 Resources 외에 직접 참조가 어려우므로 
+            // Resources 폴더 경로 검토 필요)
+            Debug.LogWarning("[SaveManager] ItemDataCatalog를 Resources 폴더에서 찾을 수 없습니다. 인벤토리 복원을 수행할 수 없습니다.");
+            inventory.RestoreInventoryFromSave(null, null);
+            return;
+        }
+
+        inventory.RestoreInventoryFromSave(CurrentData.inventorySlots, catalog);
+        // 인벤토리 복원 후 장착 상태 복원
+        RestoreEquippedWeaponFromLoadedData(inventory);
+
+    }
+
+    /// <summary>
+    /// 저장된 무기 InstanceId를 이용해 장착 상태를 복원한다
+    /// 인벤토리 복원 완료된 후 호출
+    /// </summary>
+    /// <param name="inventory"></param>
+    private void RestoreEquippedWeaponFromLoadedData(PlayerInventory inventory)
+    {
+        EquipmentSystem equipment = inventory.GetComponent<EquipmentSystem>();
+
+        if(equipment == null)
+        {
+            Debug.LogWarning("[SaveManager] EquipmentSystem을 찾을 수 없습니다.");
+            return;
+        }
+        string savedInstanceId = CurrentData.EquippedWeaponInstanceId;
+        // 저장된 장착 무기가 없는 경우 장착 해제 상태로 복원
+        if(string.IsNullOrEmpty(savedInstanceId))
+        {
+            equipment.RestoreEquippedWeapon(null);
+            return;
+        }
+
+        // 복원된 인벤토리에서 저장된 InstacneId를 가진 아이템을 찾는다
+        for (int i = 0; i < inventory.GetMaxCapacity(); i++)
+        {
+            var slot = inventory.Getslot(i);
+
+            if (slot == null || slot.IsEmpty || slot.ItemInstance == null)
+                continue;
+
+            if (slot.ItemInstance.InstanceId == savedInstanceId)
+            {
+                equipment.RestoreEquippedWeapon(slot.ItemInstance);
+                return;
+            }
+        }
+
+        // 저장된 InstanceId가 인벤토리에 존재하지 않는 경우
+        Debug.LogWarning("[SaveManager] 저장된 장착 무기 InstanceId를 인벤토리에서 찾을 수 없습니다.");
+
+        equipment.RestoreEquippedWeapon(null);
     }
 
     /// <summary>

@@ -17,6 +17,7 @@ MonoBehaviour:
   ItemInfo: "\uC2E0\uCC38\uC744 \uC704\uD574 \uB9CC\uB4E4\uC5B4\uC9C4 \uBCF4\uAE09\uD615
     \uAC80."
   IsStackable: 0
+  itemId: 97ff3c4b5a6f493da060a058d0c54c90
   WeaponAtk: 10
   AtkRadius: 0
   TrsWeapon: {x: 0.09, y: -0.09, z: 0.065}

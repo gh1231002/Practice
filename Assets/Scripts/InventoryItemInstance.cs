@@ -36,6 +36,26 @@ public class InventoryItemInstance
 
 
     /// <summary>
+    /// 저장 데이터 복원 시 기존 InstanceId와 강화 단계를 직접 지정하여 생성하기 위한 생성자
+    /// </summary>
+    public InventoryItemInstance(ItemData itemData, int amount, string instanceId, int enhanceLevel)
+    {
+        if (itemData == null)
+        {
+            throw new ArgumentNullException(nameof(itemData));
+        }
+        if (amount <= 0)
+        {
+            throw new ArgumentOutOfRangeException(nameof(amount), "아이템 수량은 1 이상이어야 합니다.");
+        }
+
+        this.itemData = itemData;
+        this.amount = amount;
+        this.instanceId = string.IsNullOrWhiteSpace(instanceId) ? Guid.NewGuid().ToString("N") : instanceId;
+        this.enhanceLevel = Mathf.Clamp(enhanceLevel, 0, maxEnhanceLevel);
+    }
+
+    /// <summary>
     /// 새로운 아이템 인스턴스를 생성합니다
     /// 실제 아이템을 인벤토리에 추가할 떄 사용합니다
     /// </summary>

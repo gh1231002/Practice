@@ -41,6 +41,7 @@ public class TitleScreenController : MonoBehaviour
     [SerializeField] SaveSlotItemUI saveSlotItemPrefab;
     [SerializeField] Button saveSelectConfirmButton;
     [SerializeField] Button saveSelectCancelButton;
+    [SerializeField] Button DeleteButton;
     [SerializeField] TextMeshProUGUI saveSelectMessageText;
 
     [Header("ESC 처리 연동")]
@@ -57,7 +58,9 @@ public class TitleScreenController : MonoBehaviour
     bool isSaveSelectPanelOpen;
     // 새 게임을 위해 기존 저장 슬롯을 교체하는 중인지 확인
     bool isReplaceSaveMode;
-
+    // 저장 데이터 삭제 모드인지 확인
+    bool isDeleteMode;
+    
     string pendingNewSaveName;
     string saveSelectConfirmDefaultText;
     string saveSelectCancelDefaultText;
@@ -67,8 +70,14 @@ public class TitleScreenController : MonoBehaviour
     SaveSlotItemUI selectedSaveSlot;
 
 
+    /// <summary>
+    /// 타이틀 UI 초기 상태를 설정하고 버튼 이벤트를 연결한다.
+    /// </summary>
     void Start()
     {
+        // ESC 메뉴에서 멈춘 시간이 타이틀 씬 전환 후에도 유지되지 않도록 초기화한다.
+        Time.timeScale = 1f;
+
         // CanvasGroup 알파값 설정
         TitleScreenCanvasGroup.alpha = 1f;
         mainMenuScreenCanvasGroup.alpha = 0f;
@@ -98,7 +107,10 @@ public class TitleScreenController : MonoBehaviour
         nicknameLimitText.text = $"최대 {nicknameInputField.characterLimit}자 까지";
         
         // 버튼 이벤트 연결
-        newStartButton.onClick.AddListener(OpenNicknamePanel);
+        if(newStartButton != null)
+        {
+            newStartButton.onClick.AddListener(OpenNicknamePanel);
+        }
         if (LoadButton != null)
         {
             LoadButton.onClick.AddListener(OpenSaveSelectPanel);
@@ -111,12 +123,25 @@ public class TitleScreenController : MonoBehaviour
         {
             saveSelectCancelButton.onClick.AddListener(CloseSaveSelectPanel);
         }
-        nicknameConfirmButton.onClick.AddListener(ConfirmNickname);
-        nicknameCancelButton.onClick.AddListener(CloseNicknamePanel);
-
+        if(nicknameConfirmButton != null)
+        {
+            nicknameConfirmButton.onClick.AddListener(ConfirmNickname);
+        }
+        if(nicknameCancelButton != null)
+        {
+            nicknameCancelButton.onClick.AddListener(CloseNicknamePanel);
+        }
+        if(DeleteButton != null)
+        {
+            DeleteButton.onClick.AddListener(ChangeDeleteMode);
+        }
+        
         UpdateLoadButtonState();
     }
 
+    /// <summary>
+    /// 키 입력과 열린 패널 상태를 확인해 타이틀 화면 입력을 처리한다.
+    /// </summary>
     void Update()
     {
         // 화면 전환 중에는 모든 입력 차단
@@ -150,6 +175,9 @@ public class TitleScreenController : MonoBehaviour
         }
     }
 
+    /// <summary>
+    /// 초기 타이틀 화면을 페이드 아웃하고 메인 메뉴를 표시한다.
+    /// </summary>
     IEnumerator TransitionToMenu()
     {
         isTransitioning = true;
@@ -228,6 +256,9 @@ public class TitleScreenController : MonoBehaviour
         isTransitioning = false;
     }
 
+    /// <summary>
+    /// CanvasGroup의 알파값을 지정한 시간 동안 보간한다.
+    /// </summary>
     IEnumerator FadeCanvasGroup(CanvasGroup canvasGroup, float startAlpha, float targetAlpha, float duration)
     {
         // 페이드 시작값 설정
@@ -381,6 +412,9 @@ public class TitleScreenController : MonoBehaviour
         }
     }
 
+    /// <summary>
+    /// 새 게임 저장 데이터를 생성하고 성공하면 마을 씬으로 이동한다.
+    /// </summary>
     private void CreateNewGameSave(string playerName)
     {
         bool saveResult = SaveManager.Instance.CreateNewSave(playerName, SceneName.Town.ToString());
@@ -399,6 +433,9 @@ public class TitleScreenController : MonoBehaviour
         StartCoroutine(TransitionToTownScene());
     }
 
+    /// <summary>
+    /// 닉네임 패널을 다시 열고 입력값과 안내 메시지를 복원한다.
+    /// </summary>
     private void RestoreNicknamePanel(string message)
     {
         nicknamePanel.SetActive(true);
@@ -524,6 +561,9 @@ public class TitleScreenController : MonoBehaviour
         UpdateSaveSelectConfirmButton();
     }
 
+    /// <summary>
+    /// 저장 슬롯 선택 여부에 따라 확인 버튼의 활성화 상태를 갱신한다.
+    /// </summary>
     private void UpdateSaveSelectConfirmButton()
     {
         if (saveSelectConfirmButton != null)
@@ -534,6 +574,7 @@ public class TitleScreenController : MonoBehaviour
 
     /// <summary>
     /// 선택한 저장 데이터를 불러온 뒤 해당 씬으로 이동한다.
+    /// 모드에 따라 버튼의 기능이 동적으로 변함.
     /// </summary>
     private void ConfirmSelectedSave()
     {
@@ -545,6 +586,17 @@ public class TitleScreenController : MonoBehaviour
         if (isReplaceSaveMode)
         {
             ConfirmReplacementSave();
+            return;
+        }
+        if (isDeleteMode)
+        {
+            if(selectedSaveSlot != null)
+            {
+                // 선택한 저장 데이터를 삭제한다.
+                SaveManager.Instance.DeleteSaveData(selectedSaveSlot.SaveSlotId);
+            }
+            // 저장 데이터 UI 갱신
+            PopulateSaveSlots();
             return;
         }
 
@@ -568,9 +620,18 @@ public class TitleScreenController : MonoBehaviour
         if (saveSelectConfirmButton != null) saveSelectConfirmButton.interactable = false;
         if (saveSelectCancelButton != null) saveSelectCancelButton.interactable = false;
 
-        StartCoroutine(TransitionToLoadedScene(targetScene, loadedData.PlayerPos));
+        // 새 버전 저장은 원점도 유효한 위치로 취급하고, 기존 저장은 비원점 위치를 이어받는다.
+        bool hasSavedTransform = loadedData.HasPlayerTransform || loadedData.PlayerPos != Vector3.zero;
+        StartCoroutine(TransitionToLoadedScene(
+            targetScene,
+            loadedData.PlayerPos,
+            loadedData.PlayerRot,
+            hasSavedTransform));
     }
 
+    /// <summary>
+    /// 선택한 저장 슬롯을 새 게임 데이터로 교체하고 마을 씬으로 이동한다.
+    /// </summary>
     private void ConfirmReplacementSave()
     {
         string selectedSaveSlotId = selectedSaveSlot.SaveSlotId;
@@ -605,20 +666,26 @@ public class TitleScreenController : MonoBehaviour
         StartCoroutine(TransitionToTownScene());
     }
 
+    /// <summary>
+    /// 저장 선택 패널을 닫고 닉네임 패널에 실패 메시지를 표시한다.
+    /// </summary>
     private void CloseSaveSelectPanelWithNicknameMessage(string message)
     {
         CloseSaveSelectPanel();
         nicknameMessageText.text = message;
     }
 
+    /// <summary>
+    /// 저장 선택 모드에 맞게 버튼 문구와 안내 메시지를 갱신한다.
+    /// </summary>
     private void SetSaveSelectMode(bool replaceMode)
     {
         SetButtonText(
             saveSelectConfirmButton,
-            replaceMode ? "선택 저장을 교체하고 새 게임 시작" : saveSelectConfirmDefaultText);
+            replaceMode ? "교체" : saveSelectConfirmDefaultText);
         SetButtonText(
             saveSelectCancelButton,
-            replaceMode ? "닉네임 입력으로 돌아가기" : saveSelectCancelDefaultText);
+            replaceMode ? "돌아가기" : saveSelectCancelDefaultText);
 
         if (saveSelectMessageText != null)
         {
@@ -628,6 +695,9 @@ public class TitleScreenController : MonoBehaviour
         }
     }
 
+    /// <summary>
+    /// 버튼 하위의 TextMeshPro 텍스트에서 현재 문구를 가져온다.
+    /// </summary>
     private static string GetButtonText(Button button)
     {
         if (button == null) return string.Empty;
@@ -635,6 +705,9 @@ public class TitleScreenController : MonoBehaviour
         return text != null ? text.text : string.Empty;
     }
 
+    /// <summary>
+    /// 버튼 하위의 TextMeshPro 텍스트 문구를 변경한다.
+    /// </summary>
     private static void SetButtonText(Button button, string value)
     {
         if (button == null || string.IsNullOrEmpty(value)) return;
@@ -646,9 +719,39 @@ public class TitleScreenController : MonoBehaviour
     }
 
     /// <summary>
-    /// 저장 선택 패널과 메인 메뉴를 페이드 아웃한 뒤 불러온 씬으로 이동한다.
+    /// 삭제 버튼 클릭 시 저장 데이터 선택 패널의 내용을 변경
     /// </summary>
-    private IEnumerator TransitionToLoadedScene(string targetScene, Vector3 playerPos)
+    private void ChangeDeleteMode()
+    {
+        // bool 값 반대로 변경
+        isDeleteMode = !isDeleteMode;
+
+        // 변경된 값에 따라 처리 로직 다르게 구현
+        switch(isDeleteMode)
+        {
+            case true :
+            SetButtonText(saveSelectConfirmButton, "삭제");
+            SetButtonText(saveSelectCancelButton, "돌아가기");
+            if (saveSelectMessageText != null)
+            {
+                saveSelectMessageText.text = "삭제할 데이터를 선택하세요.";
+            }
+            break;
+
+            case false :
+            SetSaveSelectMode(false);
+            break;
+        }
+    }
+
+    /// <summary>
+    /// 저장 선택 패널과 메인 메뉴를 페이드 아웃한 뒤 저장 위치·회전을 적용해 씬으로 이동한다.
+    /// </summary>
+    private IEnumerator TransitionToLoadedScene(
+        string targetScene,
+        Vector3 playerPos,
+        Quaternion playerRotation,
+        bool hasSavedTransform)
     {
         CloseSaveSelectPanel();
         mainMenuScreenCanvasGroup.interactable = false;
@@ -656,7 +759,11 @@ public class TitleScreenController : MonoBehaviour
 
         yield return StartCoroutine(FadeCanvasGroup(mainMenuScreenCanvasGroup, mainMenuScreenCanvasGroup.alpha, 0f, fadeOutDuration));
 
-        if (playerPos != Vector3.zero)
+        if (hasSavedTransform)
+        {
+            LoadingSceneManager.LoadScene(targetScene, playerPos, playerRotation);
+        }
+        else if (playerPos != Vector3.zero)
         {
             LoadingSceneManager.LoadScene(targetScene, playerPos);
         }
