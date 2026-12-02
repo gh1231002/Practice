@@ -120,6 +120,7 @@ public class Player_CC : MonoBehaviour, ITakeDamageWithReaction
     bool isCanMove = true;
     bool isSuperArmor;
     bool hasTeleportedBeforeStart;
+    static bool pendingExternalTeleport;
 
     //이벤트 함수들
     public event Action<float,float> ChangeHp;
@@ -144,6 +145,41 @@ public class Player_CC : MonoBehaviour, ITakeDamageWithReaction
     public (float atkPower, float weaponAtk, float maxHp, float playerDef) ReturnPlayerStats()
     {
         return (AtkPower, CurrentWeaponAtk, MaxHp, PlayerDef);
+    }
+    /// <summary>
+    /// 현재 플레이어 스탯을 저장 데이터로 변환하여 반환한다.
+    /// </summary>
+    /// <returns></returns>
+    public PlayerStatsSaveData GetPlayerStatsForSave()
+    {
+        return new PlayerStatsSaveData
+        {
+            maxHp = MaxHp,
+            currentHp = CurHp,
+            atkPower = AtkPower,
+            playerDef = PlayerDef,
+            moveSpeed = MoveSpeed,
+        };
+    }
+    /// <summary>
+    /// 저장된 플레이어 스탯을 현재 플레이어에게 적용한다.
+    /// </summary>
+    /// <param name="savedStats"></param>
+    public void RestorePlayerStats(PlayerStatsSaveData savedStats)
+    {
+        // 저장된 스탯 데이터가 없으면 Inspector 초기값을 유지한다.
+        if(savedStats == null) return;
+        MaxHp = savedStats.maxHp;
+
+        // 현재 체력이 최대 체력을 초과하거나 0보다 낮아지지 않도록 제한한다.
+        CurHp = Mathf.Clamp(savedStats.currentHp, 0f, MaxHp);
+
+        AtkPower = savedStats.atkPower;
+        PlayerDef = savedStats.playerDef;
+        MoveSpeed = savedStats.moveSpeed;
+
+        // 변경된 체력 정보를 UI에 전달한다.
+        ChangeHp?.Invoke(CurHp, MaxHp);
     }
     public float ReturnCurHp()
     {
@@ -172,6 +208,14 @@ public class Player_CC : MonoBehaviour, ITakeDamageWithReaction
             ps.Stop();
             ps.Play();
         }
+    }
+
+    /// <summary>
+    /// 씬 전환 직후 외부에서 플레이어 위치를 복원할 예정인지 설정한다.
+    /// </summary>
+    public static void SetPendingExternalTeleport(bool pending)
+    {
+        pendingExternalTeleport = pending;
     }
 
     /// <summary>
@@ -244,7 +288,7 @@ public class Player_CC : MonoBehaviour, ITakeDamageWithReaction
             }
         }
 
-        // 씬 내에 태극 가진 오브젝트 검색
+        // 씬 내에 태그 가진 오브젝트 검색
         GameObject[] players = GameObject.FindGameObjectsWithTag("Player");
         // 이미 이전 씬에서 넘어온 플레이어가 존재한다면 (자신 포함 2개이상)
         if(players.Length > 1)
@@ -262,8 +306,8 @@ public class Player_CC : MonoBehaviour, ITakeDamageWithReaction
         ContPlayer = GetComponent<CharacterController>();
         Anim = GetComponent<Animator>();
 
-        // 시작 위치 설정 (씬 로드 직후 외부 Teleport가 이미 호출된 경우 덮어쓰지 않음)
-        if (!hasTeleportedBeforeStart)
+        // 시작 위치 설정 (씬 로드 직후 외부 Teleport가 이미 호출되었거나 예정된 경우 덮어쓰지 않음)
+        if (!hasTeleportedBeforeStart && !pendingExternalTeleport)
         {
             Teleport(StartPos);
         }

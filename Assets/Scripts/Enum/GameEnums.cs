@@ -1,9 +1,9 @@
 public enum QuestType
 {
-    General,//�Ϲ�
-    Hunt,//���
-    Collect,//����
-    Reward//����
+    General,//일반
+    Hunt,//사냥
+    Collect,//수집
+    Reward//보상
 }
 
 public enum MonsterType
@@ -29,7 +29,7 @@ public enum TalkType
     Default
 }
 
-// ���� ���� ����
+// 몬스터 상태 정의
 public enum MonsterState
 {
     Idle,
@@ -56,7 +56,7 @@ public enum HitCheckType
     Sphere
 }
 
-// ��Ż�� �̵����Ѿ��ϴ� ���� �̸����� ENUM���·� ����
+// 포탈로 이동시켜야 하는 씬 이름들을 ENUM 형태로 정의
 public enum SceneName
 {
     Title,
@@ -81,7 +81,7 @@ public enum BossAttackPattern
     JumpAttack,
     StompAttack
 }
-// ������ �¾��� �� �÷��̾�� ������ �ǰ� ������ �����Ѵ�.
+// 공격을 맞았을 때 플레이어에게 적용할 피격 반응을 정의한다.
 public enum HitReactionType
 {
     Normal,

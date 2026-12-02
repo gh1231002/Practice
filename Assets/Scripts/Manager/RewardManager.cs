@@ -23,39 +23,39 @@ public class RewardManager : MonoBehaviour
     }
 
     /// <summary>
-    /// ¹«±â »ı¼º ÇÔ¼ö
+    /// ë¬´ê¸° ìƒì„± í•¨ìˆ˜
     /// </summary>
     public void CreateWeapon(int index, QuestData quest)
     {
-        //ÀÌ¹Ì ¹«±â°¡ ÀÖ´Ù¸é »èÁ¦
+        //ì´ë¯¸ ë¬´ê¸°ê°€ ìˆë‹¤ë©´ ì‚­ì œ
         if(TrsWeapon.childCount > 0)
         {
             Destroy(TrsWeapon.GetChild(0).gameObject);
         }
 
-        //º¸»ó ¹«±â µ¥ÀÌÅÍ ÃßÃâ
+        //ë³´ìƒ ë¬´ê¸° ë°ì´í„° ì¶”ì¶œ
         WeaponData rewardweapon = quest.choices[index].WeaponDate;
         if (rewardweapon == null) return;
 
-        //ÇÃ·¹ÀÌ¾î ÀÎº¥Åä¸® ÄÄÆ÷³ÍÆ® °¡Á®¿Í¼­ ¾ÆÀÌÅÛµµ ÇÔ²² Áı¾î³ÖÀ½
+        //í”Œë ˆì´ì–´ ì¸ë²¤í† ë¦¬ ì»´í¬ë„ŒíŠ¸ ê°€ì ¸ì™€ì„œ ì•„ì´í…œë„ í•¨ê»˜ ì§‘ì–´ë„£ìŒ
         PlayerInventory inventory = Player.GetComponent<PlayerInventory>();
         if(inventory == null) return;
         
-        // ÀÎº¥Åä¸®¿¡ ¹«±â Áö±ŞÀ» ½ÃµµÇÏ°í »ı¼ºµÈ ÀÎ½ºÅÏ½º¸¦ Á÷Á¢ ¹Ş¾Æ¿Â´Ù
+        // ì¸ë²¤í† ë¦¬ì— ë¬´ê¸° ì§€ê¸‰ì„ ì‹œë„í•˜ê³  ìƒì„±ëœ ì¸ìŠ¤í„´ìŠ¤ë¥¼ ì§ì ‘ ë°›ì•„ì˜¨ë‹¤
         bool success = inventory.Additem(rewardweapon, 1, out InventoryItemInstance createdWeaponInstance);
-        // Áö±Ş ½ÇÆĞ ½Ã Àåºñ ÇØ±İ°ú ÀåÂøµµ ÁøÇàÇÏÁö ¾Ê´Â´Ù
+        // ì§€ê¸‰ ì‹¤íŒ¨ ì‹œ ì¥ë¹„ í•´ê¸ˆê³¼ ì¥ì°©ë„ ì§„í–‰í•˜ì§€ ì•ŠëŠ”ë‹¤
         if(!success || createdWeaponInstance == null)
         {
             if(UiManager.Instance != null)
             {
-                UiManager.Instance.StartNoticePanel("[Quest] º¸»ó ¹«±â Áö±Ş¿¡ ½ÇÆĞÇß½À´Ï´Ù");
+                UiManager.Instance.StartNoticePanel("[Quest] ë³´ìƒ ë¬´ê¸° ì§€ê¸‰ì— ì‹¤íŒ¨í–ˆìŠµë‹ˆë‹¤");
             }
             return;
         }
 
-        // ÀÎº¥Åä¸® Áö±Ş¿¡ ¼º°øÇÑ °æ¿ì
-        // EquipmentSystemÀ» ÅëÇÑ ÀÚµ¿ ÀåÂø Ã³¸® (½ÇÁ¦ »ı¼ºµÈ ÀÎ½ºÅÏ½º ÁöÁ¤)
-        // ÀÌº¥Æ® È£ÃâÀ» ÅëÇØ 3d »ı¼º°ú ui ÅÂ±× °»½ÅÀÌ µ¿½Ã¿¡ ½ÇÇàµË´Ï´Ù.
+        // ì¸ë²¤í† ë¦¬ ì§€ê¸‰ì— ì„±ê³µí•œ ê²½ìš°
+        // EquipmentSystemì„ í†µí•œ ìë™ ì¥ì°© ì²˜ë¦¬ (ì‹¤ì œ ìƒì„±ëœ ì¸ìŠ¤í„´ìŠ¤ ì§€ì •)
+        // ì´ë²¤íŠ¸ í˜¸ì¶œì„ í†µí•´ 3d ìƒì„±ê³¼ ui íƒœê·¸ ê°±ì‹ ì´ ë™ì‹œì— ì‹¤í–‰ë©ë‹ˆë‹¤.
         EquipmentSystem equipment = Player.GetComponent<EquipmentSystem>();
         if(equipment != null)
         {

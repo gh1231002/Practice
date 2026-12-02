@@ -10,8 +10,9 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 7bcef0448282b4c4cb474adb0e274fca, type: 3}
-  m_Name: Quest_Boss
+  m_Name: Quest_GolemBoss
   m_EditorClassIdentifier: Assembly-CSharp::QuestData
+  questId: 1c99f1d8ad1a44d39bc8592693693369
   QuestTitle: "\uBCF4\uC2A4 \uD1A0\uBC8C"
   QuestScription: "\uBCF4\uC2A4\uB97C \uD1A0\uBC8C\uD558\uACE0 \uB3CC\uC544\uC624\uC790."
   Type: 1

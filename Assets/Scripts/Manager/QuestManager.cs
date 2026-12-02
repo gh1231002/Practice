@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 
 [Serializable]
 public class QuestProgress
@@ -20,13 +21,15 @@ public class QuestProgress
 public class QuestManager : MonoBehaviour
 {
     public static QuestManager instance { get; private set; }
-    [Header("Äù½ºÆ® ÀüÃ¼ µ¥ÀÌÅÍ ÀúÀå¼Ò")]
+    [Header("í€˜ìŠ¤íŠ¸ ì „ì²´ ë°ì´í„° ì €ì¥ì†Œ")]
     [SerializeField] List<QuestProgress> ActiveQuests = new List<QuestProgress>();
     [SerializeField] List<QuestData> CompletedQuests = new List<QuestData>();
-    [Header("QuestTrackerUi ½ºÅ©¸³Æ®")]
+    public IReadOnlyList<QuestProgress> ActiveQuestList => ActiveQuests;
+    public IReadOnlyList<QuestData> CompletedQuestList => CompletedQuests;
+    [Header("QuestTrackerUi ìŠ¤í¬ë¦½íŠ¸")]
     [SerializeField] QuestUi questUi;
 
-    //´ëÈ­ ÁøÇà ÁßÀÎ ÀÓ½Ã µ¥ÀÌÅÍ
+    //ëŒ€í™” ì§„í–‰ ì¤‘ì¸ ì„ì‹œ ë°ì´í„°
     InteractNpc currentNpc;
     QuestData currentQuest;
     TalkType currentTalkType;
@@ -37,7 +40,15 @@ public class QuestManager : MonoBehaviour
         if(instance == null)
         {
             instance = this;
+            // DontDestroyOnLoad í˜¸ì¶œ ì „ ì›ë˜ ì†Œì† Sceneì„ í™•ë³´í•´ ë‘¡ë‹ˆë‹¤.
+            Scene originScene = gameObject.scene;
             DontDestroyOnLoad(gameObject);
+
+            // Bootstrapì€ ê³µí†µ ì˜¤ë¸Œì íŠ¸ ì¤€ë¹„ ë‹¨ê³„ì´ë¯€ë¡œ ëª©ì ì§€ ì”¬ ì „ê¹Œì§€ ì €ì¥ í€˜ìŠ¤íŠ¸ë¥¼ ë³µì›í•˜ì§€ ì•ŠìŠµë‹ˆë‹¤.
+            if (SaveManager.Instance != null && originScene.name != "Bootstrap")
+            {
+                SaveManager.Instance.TryRestorePendingQuests(originScene);
+            }
         }
         else
         {
@@ -51,44 +62,44 @@ public class QuestManager : MonoBehaviour
     }
 
     /// <summary>
-    /// npc°¡ ¸»À» °É¾î¿Ã¶§ Ã³¸®ÇÏ´Â °÷
+    /// npcê°€ ë§ì„ ê±¸ì–´ì˜¬ë•Œ ì²˜ë¦¬í•˜ëŠ” ê³³
     /// </summary>
     /// <param name="npc"></param>
     public void ProcessInteraction(InteractNpc npc)
     {
-        //Àü´Ş ¹ŞÀº npc Á¤º¸ ÀúÀå
+        //ì „ë‹¬ ë°›ì€ npc ì •ë³´ ì €ì¥
         currentNpc = npc;
         CheckNpcTalkComplete(npc);
-        //¾î¶² ´ëÈ­/Äù½ºÆ®¸¦ ÁøÇàÇÒÁö ¿ì¼±¼øÀ§ ÆÇ´Ü
+        //ì–´ë–¤ ëŒ€í™”/í€˜ìŠ¤íŠ¸ë¥¼ ì§„í–‰í• ì§€ ìš°ì„ ìˆœìœ„ íŒë‹¨
         SelectQuestAndTalkType(npc);
-        //´ëÈ­Ä«¸Ş¶ó¿¡°Ô npcÀÇ À§Ä¡Á¤º¸ Àü´Ş
+        //ëŒ€í™”ì¹´ë©”ë¼ì—ê²Œ npcì˜ ìœ„ì¹˜ì •ë³´ ì „ë‹¬
         DialogueCamManager.Instance.StartDialogueCam(currentNpc);
-        //talkmanager¿¡°Ô ´ëÈ­Ã¢ Ãâ·Â ¿äÃ»
+        //talkmanagerì—ê²Œ ëŒ€í™”ì°½ ì¶œë ¥ ìš”ì²­
         UiManager.Instance.StartDialogue(currentNpc.npcName, currentDialogues, currentQuest);
     }
     /// <summary>
-    /// npc¿¡°Ô ¸»À» °É¶§ ÁøÇà ÁßÀÎ Äù½ºÆ®ÀÇ ¹æ¹®/´ëÈ­ ¸ñÇ¥¸¦ ´Ş¼º½ÃÅ°´Â ÇÔ¼ö
+    /// npcì—ê²Œ ë§ì„ ê±¸ë•Œ ì§„í–‰ ì¤‘ì¸ í€˜ìŠ¤íŠ¸ì˜ ë°©ë¬¸/ëŒ€í™” ëª©í‘œë¥¼ ë‹¬ì„±ì‹œí‚¤ëŠ” í•¨ìˆ˜
     /// </summary>
     /// <param name="npc"></param>
     private void CheckNpcTalkComplete(InteractNpc npc)
     {
         foreach(var progress in ActiveQuests)
         {
-            //ÁøÇà ÁßÀÎ Äù½ºÆ® Áß¿¡¼­
+            //ì§„í–‰ ì¤‘ì¸ í€˜ìŠ¤íŠ¸ ì¤‘ì—ì„œ
             if(progress.questState == QuestState.InProgress)
             {
-                //¹æ¹® Äù½ºÆ® ¸ñÇ¥ npc¿Í ¸»À» °Ç npc°¡ µ¿ÀÏÇÒ¶§
+                //ë°©ë¬¸ í€˜ìŠ¤íŠ¸ ëª©í‘œ npcì™€ ë§ì„ ê±´ npcê°€ ë™ì¼í• ë•Œ
                 if(progress.questData.targetNpcName == npc.npcId)
                 {
-                    //Äù½ºÆ® Å¸ÀÔ¿¡ µû¶ó °Ë»ç
+                    //í€˜ìŠ¤íŠ¸ íƒ€ì…ì— ë”°ë¼ ê²€ì‚¬
                     switch(progress.questData.questType)
                     {
-                        //´Ü¼ø ´ëÈ­/º¸»ó ¼ö·É Äù½ºÆ®´Â ¸»À» °É¸é ¿Ï·á°¡´É Ã³¸®
+                        //ë‹¨ìˆœ ëŒ€í™”/ë³´ìƒ ìˆ˜ë ¹ í€˜ìŠ¤íŠ¸ëŠ” ë§ì„ ê±¸ë©´ ì™„ë£Œê°€ëŠ¥ ì²˜ë¦¬
                         case QuestType.General:
                         case QuestType.Reward:
                             progress.questState = QuestState.CanComplete;
                             break;
-                        //Åä¹úÀÌ³ª ¼öÁı Äù½ºÆ®´Â ÇöÀç ÁøÇàµµ°¡ ¸ñÇ¥Ä¡ ÀÌ»óÀÌ¾î¾ß ¿Ï·á°¡´É Ã³¸®
+                        //í† ë²Œì´ë‚˜ ìˆ˜ì§‘ í€˜ìŠ¤íŠ¸ëŠ” í˜„ì¬ ì§„í–‰ë„ê°€ ëª©í‘œì¹˜ ì´ìƒì´ì–´ì•¼ ì™„ë£Œê°€ëŠ¥ ì²˜ë¦¬
                         case QuestType.Hunt:
                         case QuestType.Collect:
                             if(progress.currentCount >= progress.questData.targetCount)
@@ -104,9 +115,9 @@ public class QuestManager : MonoBehaviour
 
     private void SelectQuestAndTalkType(InteractNpc npc)
     {
-        //1¼øÀ§ cancomplete
-        //°¡Áö°í ÀÖ´Â Äù½ºÆ® Áß ¿Ï·á°¡´ÉÇÑ Äù½ºÆ®°¡ ÀÖ´ÂÁö °Ë»ç
-        //¿Ï·á ´ë»ó npc¿Í Áö±İ ¸»À» °Ç npc¿Í °°Àº °æ¿ì
+        //1ìˆœìœ„ cancomplete
+        //ê°€ì§€ê³  ìˆëŠ” í€˜ìŠ¤íŠ¸ ì¤‘ ì™„ë£Œê°€ëŠ¥í•œ í€˜ìŠ¤íŠ¸ê°€ ìˆëŠ”ì§€ ê²€ì‚¬
+        //ì™„ë£Œ ëŒ€ìƒ npcì™€ ì§€ê¸ˆ ë§ì„ ê±´ npcì™€ ê°™ì€ ê²½ìš°
         foreach(var quest in ActiveQuests)
         {
             if(quest.questState == QuestState.CanComplete
@@ -118,8 +129,8 @@ public class QuestManager : MonoBehaviour
                 return;
             }
         }
-        //2¼øÀ§ inprogress
-        //ÁøÇà ÁßÀÎ Äù½ºÆ®°¡ ÀÖ°í, ÀÌ npc°¡ ¹ßÁÖÀÚ(startnpc)ÀÎÁö °Ë»ç
+        //2ìˆœìœ„ inprogress
+        //ì§„í–‰ ì¤‘ì¸ í€˜ìŠ¤íŠ¸ê°€ ìˆê³ , ì´ npcê°€ ë°œì£¼ì(startnpc)ì¸ì§€ ê²€ì‚¬
         foreach (var quest in npc.questList)
         {
             if (GetQuestState(quest) == QuestState.InProgress)
@@ -133,8 +144,8 @@ public class QuestManager : MonoBehaviour
                 }
             }
         }
-        //3¼øÀ§ notstart + canstartquest
-        //¼ö¶ô°¡´ÉÇÑ Äù½ºÆ®°¡ ÀÖ´ÂÁö °Ë»ç(¼±ÇàÄù Ã¼Å©)
+        //3ìˆœìœ„ notstart + canstartquest
+        //ìˆ˜ë½ê°€ëŠ¥í•œ í€˜ìŠ¤íŠ¸ê°€ ìˆëŠ”ì§€ ê²€ì‚¬(ì„ í–‰í€˜ ì²´í¬)
         foreach (var quest in npc.questList)
         {
             if (GetQuestState(quest) == QuestState.NotStarted && CanStartQuest(quest))
@@ -145,7 +156,7 @@ public class QuestManager : MonoBehaviour
                 return;
             }
         }
-        //4¼øÀ§ default
+        //4ìˆœìœ„ default
         currentQuest = null;
         currentTalkType = TalkType.Default;
         currentDialogues = npc.defalutDialogues;
@@ -155,7 +166,7 @@ public class QuestManager : MonoBehaviour
     {
         if (targetQuest == null) return QuestState.NotStarted;
 
-        //ÀÌ¹Ì ¿Ï·áÇÑ ¸ñ·Ï¿¡ ÀÖ´Â°¡?
+        //ì´ë¯¸ ì™„ë£Œí•œ ëª©ë¡ì— ìˆëŠ”ê°€?
         if(CompletedQuests.Contains(targetQuest))
         {
             return QuestState.Completed;
@@ -166,51 +177,51 @@ public class QuestManager : MonoBehaviour
         {
             return progress.questState;
         }
-        //ÁøÇà Áßµµ ¾Æ´Ï°í ¿Ï·áµµ ¾È ÇßÀ¸¸é ½ÃÀÛ Àü
+        //ì§„í–‰ ì¤‘ë„ ì•„ë‹ˆê³  ì™„ë£Œë„ ì•ˆ í–ˆìœ¼ë©´ ì‹œì‘ ì „
         return QuestState.NotStarted;
     }
     /// <summary>
-    /// ¼±Çà Äù½ºÆ® È®ÀÎ
+    /// ì„ í–‰ í€˜ìŠ¤íŠ¸ í™•ì¸
     /// </summary>
     /// <param name="targetQuest"></param>
     /// <returns></returns>
     public bool CanStartQuest(QuestData targetQuest)
     {
-        //¼±Çà Äù°¡ ¾øÀ¸¸é ¹Ù·Î ½ÃÀÛ °¡´É
+        //ì„ í–‰ í€˜ê°€ ì—†ìœ¼ë©´ ë°”ë¡œ ì‹œì‘ ê°€ëŠ¥
         if (targetQuest.parentQuest == null) return true;
         
         return CompletedQuests.Contains(targetQuest.parentQuest);
     }
     /// <summary>
-    /// Äù½ºÆ® ¼ö¶ô
+    /// í€˜ìŠ¤íŠ¸ ìˆ˜ë½
     /// </summary>
     /// <param name="quest"></param>
     public void AcceptQuest(QuestData quest)
     {
         if (quest == null) return;
-        //ÀÌ¹Ì ÁøÇà ÁßÀÎÁö Áßº¹ Ã¼Å©
+        //ì´ë¯¸ ì§„í–‰ ì¤‘ì¸ì§€ ì¤‘ë³µ ì²´í¬
         QuestProgress progress = ActiveQuests.Find(p => p.questData == quest);
         if (progress != null) return;
-        //»õ·Î¿î ÁøÇà °´Ã¼ »ı¼º ¹× ¸®½ºÆ® Ãß°¡
+        //ìƒˆë¡œìš´ ì§„í–‰ ê°ì²´ ìƒì„± ë° ë¦¬ìŠ¤íŠ¸ ì¶”ê°€
         QuestProgress newProgress = new QuestProgress(quest);
         ActiveQuests.Add(newProgress);
         questUi.UpdateTrackerUi(ActiveQuests);
     }
     /// <summary>
-    /// Äù½ºÆ® Ui ÁøÇà »óÈ² ¾÷µ¥ÀÌÆ®
+    /// í€˜ìŠ¤íŠ¸ Ui ì§„í–‰ ìƒí™© ì—…ë°ì´íŠ¸
     /// </summary>
     /// <param name="targetQuest"></param>
     /// <param name="amount"></param>
     public void UpdateQuestProgress(QuestData targetQuest, int amount = 1)
     {
         if(targetQuest == null) return;
-        //ÁøÇà ÁßÀÎ Äù½ºÆ®¿¡¼­ Ã£±â
+        //ì§„í–‰ ì¤‘ì¸ í€˜ìŠ¤íŠ¸ì—ì„œ ì°¾ê¸°
         QuestProgress progress = ActiveQuests.Find(p => p.questData == targetQuest);
 
         if(progress != null && progress.questState == QuestState.InProgress)
         {
             progress.currentCount += amount;
-            //¸ñÇ¥ ´Ş¼º Ã¼Å©
+            //ëª©í‘œ ë‹¬ì„± ì²´í¬
             if(progress.currentCount >= targetQuest.targetCount)
             {
                 progress.currentCount = targetQuest.targetCount;
@@ -221,7 +232,7 @@ public class QuestManager : MonoBehaviour
         }
     }
     /// <summary>
-    /// Äù½ºÆ® ¿Ï·á Ã³¸®
+    /// í€˜ìŠ¤íŠ¸ ì™„ë£Œ ì²˜ë¦¬
     /// </summary>
     /// <param name="quest"></param>
     public void CompleteQuest(QuestData quest)
@@ -232,21 +243,21 @@ public class QuestManager : MonoBehaviour
 
         if(progress != null && progress.questState == QuestState.CanComplete)
         {
-            //ÁøÇà ¸ñ·Ï¿¡¼­ Á¦°Å
+            //ì§„í–‰ ëª©ë¡ì—ì„œ ì œê±°
             ActiveQuests.Remove(progress);
-            //¿Ï·á ¸ñ·Ï¿¡ ÀúÀå
+            //ì™„ë£Œ ëª©ë¡ì— ì €ì¥
             CompletedQuests.Add(quest);
 
             questUi.UpdateTrackerUi(ActiveQuests);
         }
     }
     /// <summary>
-    /// TalkManagerÀÇ ´ëÈ­ Á¾·á ÀÌº¥Æ®¿Í ¿¬°á
+    /// TalkManagerì˜ ëŒ€í™” ì¢…ë£Œ ì´ë²¤íŠ¸ì™€ ì—°ê²°
     /// </summary>
     private void OnDialogueEnd()
     {
-        //ÁøÇàÁßÀÎ Äù½ºÆ® ´ëÈ­°¡ ¾Æ´Ï°Å³ª nullÀÎ»óÅÂ·Î ³¡³µ´Ù¸é 
-        //µ¥ÀÌÅÍ ÃÊ±âÈ­¸¸ ÇÏ°í ¸®ÅÏ
+        //ì§„í–‰ì¤‘ì¸ í€˜ìŠ¤íŠ¸ ëŒ€í™”ê°€ ì•„ë‹ˆê±°ë‚˜ nullì¸ìƒíƒœë¡œ ëë‚¬ë‹¤ë©´ 
+        //ë°ì´í„° ì´ˆê¸°í™”ë§Œ í•˜ê³  ë¦¬í„´
         if(currentQuest == null)
         {
             ClearCurrentTalkData();
@@ -267,7 +278,7 @@ public class QuestManager : MonoBehaviour
             case TalkType.Default:
                 break;
         }
-        //ÀÓ½Ã µ¥ÀÌÅÍ ÃÊ±âÈ­
+        //ì„ì‹œ ë°ì´í„° ì´ˆê¸°í™”
         ClearCurrentTalkData();
     }
     private void ClearCurrentTalkData()
@@ -279,7 +290,7 @@ public class QuestManager : MonoBehaviour
     }
 
     /// <summary>
-    /// ¸ó½ºÅÍ°¡ »ó¸ÁÇßÀ» ¶§ MonsterStats¿¡¼­ È£ÃâÇÏ´Â ÇÔ¼ö
+    /// ëª¬ìŠ¤í„°ê°€ ìƒë§í–ˆì„ ë•Œ MonsterStatsì—ì„œ í˜¸ì¶œí•˜ëŠ” í•¨ìˆ˜
     /// </summary>
     public void OnMonsterKilled(MonsterType killedType)
     {
@@ -287,11 +298,11 @@ public class QuestManager : MonoBehaviour
 
         foreach(var progress in ActiveQuests)
         {
-            // ÁøÇà ÁßÀÌ¸ç, »ç³É Äù½ºÆ®ÀÎÁö °Ë»ç
+            // ì§„í–‰ ì¤‘ì´ë©°, ì‚¬ëƒ¥ í€˜ìŠ¤íŠ¸ì¸ì§€ ê²€ì‚¬
             if(progress.questState == QuestState.InProgress &&
                 progress.questData.questType == QuestType.Hunt)
             {
-                // Å¸±êÀÌ AnyÀÌ°Å³ª Ã³Ä¡ÇÑ ¸ó½ºÅÍ¿Í Å¸±êÀÌ ÀÏÄ¡ÇÏ´ÂÁö °Ë»ç
+                // íƒ€ê¹ƒì´ Anyì´ê±°ë‚˜ ì²˜ì¹˜í•œ ëª¬ìŠ¤í„°ì™€ íƒ€ê¹ƒì´ ì¼ì¹˜í•˜ëŠ”ì§€ ê²€ì‚¬
                 bool isTargetMatch = (progress.questData.targetMonster == MonsterType.Any) ||
                     (progress.questData.targetMonster == killedType);
 
@@ -300,19 +311,117 @@ public class QuestManager : MonoBehaviour
                     progress.currentCount++;
                     isAnyQuestUpdated = true;
 
-                    // ¸ñÇ¥ ¼ö·® ´Ş¼º °Ë»ç
+                    // ëª©í‘œ ìˆ˜ëŸ‰ ë‹¬ì„± ê²€ì‚¬
                     if(progress.currentCount >= progress.questData.targetCount)
                     {
                         progress.questState = QuestState.CanComplete;
 
-                        // »ó´Ü °øÁö ÆĞ³Î ¶ç¿ì±â
-                        UiManager.Instance.StartNoticePanel($"[{progress.questData.questTitle}] ¸ñÇ¥¸¦ ´Ş¼ºÇß½À´Ï´Ù!");
+                        // ìƒë‹¨ ê³µì§€ íŒ¨ë„ ë„ìš°ê¸°
+                        UiManager.Instance.StartNoticePanel($"[{progress.questData.questTitle}] ëª©í‘œë¥¼ ë‹¬ì„±í–ˆìŠµë‹ˆë‹¤!");
                     }
                 }
             }
         }
 
         if(isAnyQuestUpdated && questUi != null)
+        {
+            questUi.UpdateTrackerUi(ActiveQuests);
+        }
+    }
+
+    /// <summary>
+    /// ì €ì¥ ë°ì´í„°ì™€ QuestDataCatalogë¥¼ ê¸°ë°˜ìœ¼ë¡œ ì§„í–‰ ì¤‘/ì™„ë£Œëœ í€˜ìŠ¤íŠ¸ ìƒíƒœë¥¼ ë³µì›í•œë‹¤.
+    /// ìˆ˜ë½/ì™„ë£Œ ë©”ì„œë“œë‚˜ ë³´ìƒÂ·ëŒ€í™” ì´ë²¤íŠ¸ë¥¼ ì¬ì‹¤í–‰í•˜ì§€ ì•ŠëŠ”ë‹¤.
+    /// </summary>
+    public void RestoreQuestsFromSave(
+        IReadOnlyList<QuestProgressSaveData> savedActiveQuests,
+        IReadOnlyList<string> savedCompletedQuestIds,
+        QuestDataCatalog catalog)
+    {
+        ActiveQuests.Clear();
+        CompletedQuests.Clear();
+
+        if (catalog == null)
+        {
+            Debug.LogWarning("[QuestManager] QuestDataCatalogê°€ nullì´ì–´ì„œ í€˜ìŠ¤íŠ¸ ìƒíƒœë¥¼ ë³µì›í•  ìˆ˜ ì—†ìŠµë‹ˆë‹¤.");
+            if (questUi != null)
+            {
+                questUi.UpdateTrackerUi(ActiveQuests);
+            }
+            return;
+        }
+
+        if (savedActiveQuests != null)
+        {
+            foreach (QuestProgressSaveData savedProgress in savedActiveQuests)
+            {
+                if (savedProgress == null)
+                {
+                    Debug.LogWarning("[QuestManager] nullì¸ ì§„í–‰ ì¤‘ í€˜ìŠ¤íŠ¸ ì €ì¥ ë°ì´í„°ë¥¼ ë³µì›ì—ì„œ ì œì™¸í–ˆìŠµë‹ˆë‹¤.");
+                    continue;
+                }
+
+                if (string.IsNullOrWhiteSpace(savedProgress.questId))
+                {
+                    Debug.LogWarning("[QuestManager] QuestIdê°€ ë¹„ì–´ ìˆëŠ” ì§„í–‰ ì¤‘ í€˜ìŠ¤íŠ¸ ì €ì¥ ë°ì´í„°ë¥¼ ë³µì›ì—ì„œ ì œì™¸í–ˆìŠµë‹ˆë‹¤.");
+                    continue;
+                }
+
+                if (savedProgress.questState != QuestState.InProgress &&
+                    savedProgress.questState != QuestState.CanComplete)
+                {
+                    Debug.LogWarning($"[QuestManager] ìœ íš¨í•˜ì§€ ì•Šì€ í€˜ìŠ¤íŠ¸ ìƒíƒœ({savedProgress.questState})ë¡œ ì¸í•´ ë³µì›ì—ì„œ ì œì™¸í–ˆìŠµë‹ˆë‹¤: '{savedProgress.questId}'");
+                    continue;
+                }
+
+                if (!catalog.TryGetQuestById(savedProgress.questId, out QuestData questData) || questData == null)
+                {
+                    Debug.LogWarning($"[QuestManager] QuestDataCatalogì—ì„œ ì§„í–‰ ì¤‘ í€˜ìŠ¤íŠ¸ ID '{savedProgress.questId}'ë¥¼ ì°¾ì§€ ëª»í•´ ë³µì›ì—ì„œ ì œì™¸í–ˆìŠµë‹ˆë‹¤.");
+                    continue;
+                }
+
+                if (ActiveQuests.Exists(p => p.questData == questData))
+                {
+                    Debug.LogWarning($"[QuestManager] ì¤‘ë³µëœ ì§„í–‰ ì¤‘ í€˜ìŠ¤íŠ¸ '{savedProgress.questId}'ë¥¼ ë³µì›ì—ì„œ ì œì™¸í–ˆìŠµë‹ˆë‹¤.");
+                    continue;
+                }
+
+                QuestProgress restoredProgress = new QuestProgress(questData)
+                {
+                    questState = savedProgress.questState,
+                    currentCount = Mathf.Max(0, savedProgress.currentCount)
+                };
+                ActiveQuests.Add(restoredProgress);
+            }
+        }
+
+        if (savedCompletedQuestIds != null)
+        {
+            foreach (string questId in savedCompletedQuestIds)
+            {
+                if (string.IsNullOrWhiteSpace(questId))
+                {
+                    Debug.LogWarning("[QuestManager] ë¹„ì–´ ìˆëŠ” ì™„ë£Œ í€˜ìŠ¤íŠ¸ IDë¥¼ ë³µì›ì—ì„œ ì œì™¸í–ˆìŠµë‹ˆë‹¤.");
+                    continue;
+                }
+
+                if (!catalog.TryGetQuestById(questId, out QuestData questData) || questData == null)
+                {
+                    Debug.LogWarning($"[QuestManager] QuestDataCatalogì—ì„œ ì™„ë£Œ í€˜ìŠ¤íŠ¸ ID '{questId}'ë¥¼ ì°¾ì§€ ëª»í•´ ë³µì›ì—ì„œ ì œì™¸í–ˆìŠµë‹ˆë‹¤.");
+                    continue;
+                }
+
+                if (CompletedQuests.Contains(questData))
+                {
+                    Debug.LogWarning($"[QuestManager] ì¤‘ë³µëœ ì™„ë£Œ í€˜ìŠ¤íŠ¸ '{questId}'ë¥¼ ë³µì›ì—ì„œ ì œì™¸í–ˆìŠµë‹ˆë‹¤.");
+                    continue;
+                }
+
+                CompletedQuests.Add(questData);
+            }
+        }
+
+        if (questUi != null)
         {
             questUi.UpdateTrackerUi(ActiveQuests);
         }

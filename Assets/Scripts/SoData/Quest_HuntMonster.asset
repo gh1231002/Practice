@@ -12,6 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 7bcef0448282b4c4cb474adb0e274fca, type: 3}
   m_Name: Quest_HuntMonster
   m_EditorClassIdentifier: Assembly-CSharp::QuestData
+  questId: 9d21bc1d96f84d20bec7dc0da4061dc1
   QuestTitle: "\uBAAC\uC2A4\uD130 \uD1A0\uBC8C"
   QuestScription: "\uD3EC\uD0C8\uC744 \uD0C0\uACE0 \uBAAC\uC2A4\uD130\uB97C \uD1A0\uBC8C\uD558\uACE0
     \uB3CC\uC544\uC624\uC790."

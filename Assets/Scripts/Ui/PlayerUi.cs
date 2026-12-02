@@ -16,9 +16,12 @@ public class PlayerUi : MonoBehaviour
         GameObject obj = GameObject.FindWithTag("Player");
         if (obj != null && obj.TryGetComponent<Player_CC>(out var player))
         {
-            // �ߺ� ���� ����
+            // 중복 구독 방지
             player.ChangeHp -= ChangeHpBar;
             player.ChangeHp += ChangeHpBar;
+
+            // 현재 플레이어 체력을 즉시 UI에 반영한다.
+            ChangeHpBar(player.ReturnCurHp(), player.ReturnMaxHp());
         }
     }
 
@@ -47,15 +50,15 @@ public class PlayerUi : MonoBehaviour
 
     private void ChangeHpBar(float CurHp, float MaxHp)
     {
-        // �����̴� ������ ���� ����
+        // 슬라이더 게이지 비율 계산
         HpBar.value = CurHp / MaxHp;
 
-        // �ؽ�Ʈ ǥ�ô� ������ ��ȯ�Ͽ� ������ Ȯ��
-        // 0.1�̶� ����ִٸ� 1�� ǥ��
+        // 텍스트 표시는 정수로 변환하여 가독성 확보
+        // 0.1이라도 남아있다면 1로 표시
         int displayCurHp = Mathf.CeilToInt(CurHp);
         int displayMaxHp = Mathf.RoundToInt(MaxHp);
 
-        // UI �ؽ�Ʈ ����
+        // UI 텍스트 갱신
         HpText.text = $"{displayCurHp} / {displayMaxHp}";
     }
 }

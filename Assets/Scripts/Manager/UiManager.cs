@@ -130,13 +130,7 @@ public class UiManager : MonoBehaviour
             if (RewardManager.instance != null) Destroy(RewardManager.instance.gameObject);
             if (DebugManager.Instance != null) Destroy(DebugManager.Instance.gameObject);
 
-            MiniMapCameraManager miniMap = FindAnyObjectByType<MiniMapCameraManager>(FindObjectsInactive.Include);
-            if (miniMap != null)
-            {
-                miniMap.gameObject.SetActive(false);
-                Destroy(miniMap.gameObject);
-            }
-
+            // MiniMapCameraManager는 UiStudio 자식이므로 부모 정리 시 함께 제거됩니다.
             UiStudio uiStudio = FindAnyObjectByType<UiStudio>(FindObjectsInactive.Include);
             if (uiStudio != null)
             {

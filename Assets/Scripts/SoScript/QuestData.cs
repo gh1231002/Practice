@@ -12,31 +12,33 @@ public class QuestData : ScriptableObject
         public WeaponData WeaponDate;
     }
 
-    [Header("Äù½ºÆ® ±âº»Á¤º¸")]
+    [Header("í€˜ìŠ¤íŠ¸ ê¸°ë³¸ ì •ë³´")]
+    [ReadOnly, SerializeField] string questId;
     [SerializeField] string QuestTitle;
     [TextArea(3, 5)]
     [SerializeField] string QuestScription;
     [SerializeField] QuestType Type;
     [SerializeField] MonsterType TargetMonster;
     [SerializeField] int TargetCount;
-    [Header("¿¬°è Äù½ºÆ® Á¶°Ç, ¾øÀ¸¸é null")]
+    [Header("ì„ í–‰ í€˜ìŠ¤íŠ¸ ì„¤ì •, ì—†ìœ¼ë©´ null")]
     [SerializeField] QuestData ParentQuest;
-    [Header("NPC Á¤º¸")]
+    [Header("NPC ì •ë³´")]
     [SerializeField] string StartNpcName;
     [SerializeField] string TargetNpcName;
-    [Header("´ëÈ­ µ¥ÀÌÅÍ")]
+    [Header("ëŒ€í™” ìŠ¤í¬ë¦½íŠ¸")]
     [TextArea(3, 5)]
     [SerializeField] string[] StartDialogues;
     [TextArea(3, 5)]
     [SerializeField] string[] RemindDialogues;
     [TextArea(3, 5)]
     [SerializeField] string[] CompleteDialogues;
-    [Header("¼±ÅÃÁö & º¸»ó ¿¬µ¿ À§Ä¡")]
+    [Header("ì„ íƒì§€ & ë³´ìƒ ë¬´ê¸° ì„¤ì •")]
     [SerializeField] bool isChoiceDialogue;
     [SerializeField] int ChoiceDialogueIndex;
     [SerializeField] List<ChoiceData> Choices;
 
 
+    public string QuestId => questId;
     public string questTitle => QuestTitle;
     public string qusetScription => QuestScription;
     public string startNpcName => StartNpcName;

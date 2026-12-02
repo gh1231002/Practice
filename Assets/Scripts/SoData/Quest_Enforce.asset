@@ -12,6 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 7bcef0448282b4c4cb474adb0e274fca, type: 3}
   m_Name: Quest_Enforce
   m_EditorClassIdentifier: Assembly-CSharp::QuestData
+  questId: b492a2d7197c43639c462dee28f8a2dc
   QuestTitle: "\uAC15\uD654\uD574\uBCF4\uAE30"
   QuestScription: "\uAC15\uD654 \uC9C4\uD589 \uD6C4\n\uBD88\uD0A4\uC5D0\uAC8C \uB3CC\uC544\uAC00\uAE30"
   Type: 0

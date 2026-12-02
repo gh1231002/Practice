@@ -56,8 +56,8 @@ public class CharacterInfoUI : MonoBehaviour
     private void UpdateStatUi(float playeratk, float weaponatk, float maxhp, float playerdef)
     {
         float finalAtk = playeratk + weaponatk;
-        InfoAtkText.text = $"°ø°Ý·Â: {finalAtk}";
-        InfoDefText.text = $"¹æ¾î·Â: {playerdef}";
-        InfoHpText.text = $"ÃÖ´ë Ã¼·Â: {maxhp}";
+        InfoAtkText.text = $"ê³µê²©ë ¥: {finalAtk}";
+        InfoDefText.text = $"ë°©ì–´ë ¥: {playerdef}";
+        InfoHpText.text = $"ìµœëŒ€ ì²´ë ¥: {maxhp}";
     }
 }

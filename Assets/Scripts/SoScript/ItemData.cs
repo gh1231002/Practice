@@ -3,7 +3,7 @@ using UnityEngine;
 [CreateAssetMenu(fileName = "ItemData", menuName = "Scriptable Objects/ItemData")]
 public class ItemData : ScriptableObject
 {
-    [Header("���� ����")]
+    [Header("아이템 정보")]
     [SerializeField] string ItemName;
     [SerializeField] Sprite ItemIcon;
     [TextArea(3, 5)]
@@ -11,7 +11,7 @@ public class ItemData : ScriptableObject
     [SerializeField] bool IsStackable;
     // 세이브로드 시스템에서 아이템 종류를 식별하기 위한 고유 ID
     // 에디터 도구를 통해 생성하고 관리할 예정
-    [SerializeField] string itemId;
+    [ReadOnly, SerializeField] string itemId;
 
     public string itemName => ItemName;
     public virtual string itemInfo => ItemInfo;

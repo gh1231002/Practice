@@ -457,7 +457,7 @@ public class TitleScreenController : MonoBehaviour
 
         yield return StartCoroutine(FadeCanvasGroup(mainMenuScreenCanvasGroup, mainMenuScreenCanvasGroup.alpha, 0f, fadeOutDuration));
 
-        LoadingSceneManager.LoadScene(SceneName.Town);
+        LoadingSceneManager.LoadSceneFromTitle(SceneName.Town.ToString());
     }
 
     /// <summary>
@@ -761,15 +761,15 @@ public class TitleScreenController : MonoBehaviour
 
         if (hasSavedTransform)
         {
-            LoadingSceneManager.LoadScene(targetScene, playerPos, playerRotation);
+            LoadingSceneManager.LoadSceneFromTitle(targetScene, playerPos, playerRotation);
         }
         else if (playerPos != Vector3.zero)
         {
-            LoadingSceneManager.LoadScene(targetScene, playerPos);
+            LoadingSceneManager.LoadSceneFromTitle(targetScene, playerPos);
         }
         else
         {
-            LoadingSceneManager.LoadScene(targetScene);
+            LoadingSceneManager.LoadSceneFromTitle(targetScene);
         }
     }
 }

@@ -2,14 +2,9 @@ using UnityEngine;
 
 public class MiniMapCameraManager : MonoBehaviour
 {
-    [Header("Ä«¸Ş¶ó ³ôÀÌ ¼³Á¤")]
+    [Header("ì¹´ë©”ë¼ ë†’ì´ ì„¤ì •")]
     [SerializeField] float Height;
     Player_CC Player;
-
-    private void Awake()
-    {
-        DontDestroyOnLoad(gameObject);
-    }
 
     private void Start()
     {

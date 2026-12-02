@@ -3809,6 +3809,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::SaveManager
   maxSaveSlots: 5
   itemDataCatalog: {fileID: 11400000, guid: 88dd9984fb88d2b4ba7ecc1b9713261c, type: 2}
+  questDataCatalog: {fileID: 11400000, guid: 0ef09d539ed6fad40a3cf8a5d6d531b2, type: 2}
 --- !u!4 &1509177199
 Transform:
   m_ObjectHideFlags: 0

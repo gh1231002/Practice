@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
+using Unity.PlasticSCM.Editor.WebApi;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
@@ -12,12 +13,13 @@ public class SaveManager : MonoBehaviour
 {
     [SerializeField, Min(1)] int maxSaveSlots = 5;
     [SerializeField] ItemDataCatalog itemDataCatalog;
+    [SerializeField] private QuestDataCatalog questDataCatalog;
     
     // 다른 스크립트에서 접근할 수 있는 싱글톤 인스턴스
     public static SaveManager Instance {get; private set;}
 
     // 저장 데이터 버전
-    const int CurrentSaveVersion = 1;
+    const int CurrentSaveVersion = 2;
 
     // 저장 파일이 위치할 폴더
     string SaveFolderPath => Path.Combine(Application.persistentDataPath, "Saves");
@@ -25,6 +27,10 @@ public class SaveManager : MonoBehaviour
     // 현재 메모리에 유지하고 있는 저장 데이터
     public SaveData CurrentData {get; private set;}
     private bool pendingInventoryRestore;
+    private bool pendingQuestRestore;
+    private string ExpectedRestoreSceneName => CurrentData == null || string.IsNullOrWhiteSpace(CurrentData.CurrentScene)
+        ? SceneName.Town.ToString()
+        : CurrentData.CurrentScene;
 
     // Inspector에서 설정된 최대 저장 슬롯 개수
     public int MaxSaveSlots => Mathf.Max(1, maxSaveSlots);
@@ -55,17 +61,48 @@ public class SaveManager : MonoBehaviour
 
     private void OnSceneLoaded(Scene scene, LoadSceneMode mode)
     {
-        if (!pendingInventoryRestore ||
-            scene.name == "Loading" ||
-            scene.name == SceneName.Title.ToString() ||
-            PlayerInventory.Instance == null)
+        if (scene.name == "Loading" ||
+            scene.name == "Bootstrap" ||
+            scene.name == SceneName.Title.ToString())
         {
             return;
         }
 
-        // sceneLoaded 시점에는 대상 씬의 Awake가 끝나 PlayerInventory가 준비되어 있다.
-        RestoreInventoryFromLoadedData();
-        pendingInventoryRestore = false;
+        // 저장 데이터가 가리키는 실제 목적지 씬이 로드된 경우에만 복원을 시작합니다.
+        if (CurrentData != null && scene.name != ExpectedRestoreSceneName)
+        {
+            return;
+        }
+
+        StartCoroutine(RestoreAfterSceneInitialization(scene));
+    }
+
+    private System.Collections.IEnumerator RestoreAfterSceneInitialization(Scene scene)
+    {
+        // sceneLoaded는 각 오브젝트의 Start보다 먼저 호출될 수 있어 무기 이벤트 구독까지 기다립니다.
+        yield return null;
+        if (!scene.IsValid() || !scene.isLoaded || scene.name == "Bootstrap" ||
+            CurrentData == null ||
+            scene.name != ExpectedRestoreSceneName)
+        {
+            yield break;
+        }
+
+        if (pendingInventoryRestore && PlayerInventory.Instance != null)
+        {
+            // 인벤토리 복원 전에 플레이어 스탯을 먼저 복원한다.
+            if (RestorePlayerStatsFromLoadedData())
+            {
+                // 기존 인벤토리 및 장착 무기 복원
+                RestoreInventoryFromLoadedData();
+                pendingInventoryRestore = false;
+            }
+        }
+
+        if (pendingQuestRestore)
+        {
+            TryRestorePendingQuests(scene);
+        }
     }
 
     /// <summary>
@@ -151,6 +188,9 @@ public class SaveManager : MonoBehaviour
 
             // 저장 성공 후 현재 데이터 갱신
             CurrentData = newData;
+            // 이전 저장 데이터의 복원 대기 상태를 초기화한다.
+            pendingQuestRestore = false;
+            pendingInventoryRestore = false;
 
             Debug.Log($"신규 저장 데이터 생성 성공: {saveSlotId}");
             return true;
@@ -208,6 +248,9 @@ public class SaveManager : MonoBehaviour
             }
 
             CurrentData = replacementData;
+            // 이전 저장 데이터의 복원 대기 상태를 초기화한다.
+            pendingQuestRestore = false;
+            pendingInventoryRestore = false;
             Debug.Log($"저장 데이터 교체 성공: {saveSlotId}");
             return true;
         }
@@ -242,6 +285,15 @@ public class SaveManager : MonoBehaviour
         CurrentData.PlayerRot = playerObject.transform.rotation;
         CurrentData.HasPlayerTransform = true;
 
+        // 현재 플레이어의 스탯 정보를 저장 데이터에 반영한다.
+        Player_CC playerController = playerObject.GetComponent<Player_CC>();
+        if(playerController == null)
+        {
+            Debug.LogWarning("플레이어 스탯을 수집할 Player스크립트를 찾을 수 없습니다.");
+            return false;
+        }
+        CurrentData.playerStats = playerController.GetPlayerStatsForSave();
+
         // 저장 파일을 쓰기 전에 현재 인벤토리 상태를 저장 데이터에 반영한다.
         PlayerInventory inventory = PlayerInventory.Instance;
         CurrentData.inventorySlots = inventory != null
@@ -254,10 +306,86 @@ public class SaveManager : MonoBehaviour
             ? equipment.GetEquippedWeaponInstaceId()
             : string.Empty;
 
-        // 마지막 저장 시각은 파일 기록에 앞서 갱신한다.
+        // 현재 퀘스트 진행 상태를 저장 데이터에 반영한다.
+        CollectQuestDataForSave();
+
+        // 마지막 저장 시각과 버전을 파일 기록에 앞서 갱신한다.
         CurrentData.LastSavedAt = DateTime.UtcNow.ToString("O");
+        CurrentData.SaveVersion = CurrentSaveVersion;
 
         return WriteSaveFile(CurrentData);
+    }
+
+    /// <summary>
+    /// QuestManager의 진행 중/완료 퀘스트 정보를 CurrentData에 수집한다.
+    /// QuestManager 인스턴스가 없으면 기존 퀘스트 저장 데이터를 유지한다.
+    /// </summary>
+    private void CollectQuestDataForSave()
+    {
+        if (CurrentData == null)
+        {
+            return;
+        }
+
+        QuestManager questManager = QuestManager.instance;
+        if (questManager == null)
+        {
+            CurrentData.activeQuests ??= new List<QuestProgressSaveData>();
+            CurrentData.completedQuestIds ??= new List<string>();
+            return;
+        }
+
+        List<QuestProgressSaveData> savedActiveQuests = new List<QuestProgressSaveData>();
+        if (questManager.ActiveQuestList != null)
+        {
+            foreach (QuestProgress progress in questManager.ActiveQuestList)
+            {
+                if (progress == null || progress.questData == null)
+                {
+                    Debug.LogWarning("[SaveManager] QuestData가 비어 있는 진행 중 퀘스트 항목을 저장에서 제외했습니다.");
+                    continue;
+                }
+
+                string questId = progress.questData.QuestId;
+                if (string.IsNullOrWhiteSpace(questId))
+                {
+                    Debug.LogWarning($"[SaveManager] QuestId가 비어 있어 진행 중 퀘스트를 저장에서 제외했습니다: '{progress.questData.name}'", progress.questData);
+                    continue;
+                }
+
+                savedActiveQuests.Add(new QuestProgressSaveData
+                {
+                    questId = questId,
+                    questState = progress.questState,
+                    currentCount = progress.currentCount
+                });
+            }
+        }
+
+        List<string> savedCompletedQuestIds = new List<string>();
+        if (questManager.CompletedQuestList != null)
+        {
+            foreach (QuestData questData in questManager.CompletedQuestList)
+            {
+                if (questData == null)
+                {
+                    Debug.LogWarning("[SaveManager] null인 완료 퀘스트 항목을 저장에서 제외했습니다.");
+                    continue;
+                }
+
+                string questId = questData.QuestId;
+                if (string.IsNullOrWhiteSpace(questId))
+                {
+                    Debug.LogWarning($"[SaveManager] QuestId가 비어 있어 완료 퀘스트를 저장에서 제외했습니다: '{questData.name}'", questData);
+                    continue;
+                }
+
+                savedCompletedQuestIds.Add(questId);
+            }
+        }
+
+        CurrentData.activeQuests = savedActiveQuests;
+        CurrentData.completedQuestIds = savedCompletedQuestIds;
     }
 
     /// <summary>
@@ -265,6 +393,20 @@ public class SaveManager : MonoBehaviour
     /// </summary>
     private bool WriteSaveFile(SaveData data)
     {
+        if (data == null)
+        {
+            Debug.LogWarning("유효하지 않은 저장 데이터입니다.");
+            return false;
+        }
+
+        if (data.SaveVersion > CurrentSaveVersion)
+        {
+            Debug.LogWarning($"현재 게임 버전({CurrentSaveVersion})보다 높은 저장 데이터({data.SaveVersion})는 기록할 수 없습니다.");
+            return false;
+        }
+
+        data.SaveVersion = CurrentSaveVersion;
+
         if (!IsValidSaveData(data))
         {
             Debug.LogWarning("유효하지 않은 저장 데이터입니다.");
@@ -326,8 +468,37 @@ public class SaveManager : MonoBehaviour
             string json = File.ReadAllText(filePath);
             SaveData loadedData = JsonUtility.FromJson<SaveData>(json);
 
-            // 읽어온 데이터 검증
-            if (!IsValidSaveData(loadedData))
+            if (loadedData == null)
+            {
+                Debug.LogWarning("저장 데이터가 손상되었거나 유효하지 않습니다.");
+                return false;
+            }
+
+            // 현재 게임 버전보다 높은 미래 버전의 저장 데이터는 로드를 거부하고 원본 파일을 유지한다.
+            if (loadedData.SaveVersion > CurrentSaveVersion)
+            {
+                Debug.LogWarning($"현재 게임 버전({CurrentSaveVersion})보다 높은 저장 데이터 버전({loadedData.SaveVersion})은 불러올 수 없습니다: {saveSlotId}");
+                return false;
+            }
+
+            if (loadedData.SaveVersion <= 0)
+            {
+                Debug.LogWarning($"지원하지 않는 저장 데이터 버전입니다({loadedData.SaveVersion}): {saveSlotId}");
+                return false;
+            }
+
+            // 구버전 저장 데이터는 현재 버전으로 순차 마이그레이션한다.
+            if (loadedData.SaveVersion < CurrentSaveVersion)
+            {
+                if (!MigrateSaveData(loadedData))
+                {
+                    Debug.LogWarning($"저장 데이터 마이그레이션에 실패했습니다: {saveSlotId}");
+                    return false;
+                }
+            }
+
+            // 마이그레이션 완료 후 최종 데이터 유효성 및 버전 일치 여부 검증
+            if (!IsValidSaveData(loadedData) || loadedData.SaveVersion != CurrentSaveVersion)
             {
                 Debug.LogWarning("저장 데이터가 손상되었거나 유효하지 않습니다.");
                 return false;
@@ -340,9 +511,14 @@ public class SaveManager : MonoBehaviour
                 return false;
             }
 
+            // 누락된 퀘스트 리스트 필드를 방어 초기화한다.
+            loadedData.activeQuests ??= new List<QuestProgressSaveData>();
+            loadedData.completedQuestIds ??= new List<string>();
+
             CurrentData = loadedData;
-            // 이어하기 대상 씬에서 PlayerInventory가 준비된 뒤 복원한다.
+            // 이어하기 대상 씬에서 PlayerInventory와 QuestManager가 준비된 뒤 각각 독립적으로 복원한다.
             pendingInventoryRestore = true;
+            pendingQuestRestore = true;
 
             Debug.Log($"저장 데이터 불러오기 성공: {saveSlotId}");
             return true;
@@ -352,6 +528,37 @@ public class SaveManager : MonoBehaviour
             Debug.LogError($"저장 데이터 불러오기 실패: {e.Message}");
             return false;
         }
+    }
+
+    /// <summary>
+    /// 저장된 플레이어 스탯을 플레이어에게 복원한다.
+    /// </summary>
+    /// <returns></returns>
+    private bool RestorePlayerStatsFromLoadedData()
+    {
+        if(CurrentData == null) return false;
+
+        // 기존 저장 데이터에 스탯 정보가 없다면
+        // Inspector 초기값을 유지하고 스탯 복원만 건너뛴다.
+        if(CurrentData.playerStats == null) return true;
+
+        GameObject playerObject = GameObject.FindWithTag("Player");
+
+        if(playerObject == null)
+        {
+            Debug.LogWarning("플레이어 스탯 복원할 플레이어를 찾을 수 없습니다.");
+            return false;
+        }
+        Player_CC playerController = playerObject.GetComponent<Player_CC>();
+        if (playerController == null)
+        {
+            Debug.LogWarning("플레이어의 Player_CC 컴포넌트를 찾을 수 없습니다.");
+            return false;
+        }
+
+        playerController.RestorePlayerStats(CurrentData.playerStats);
+
+        return true;
     }
 
     /// <summary>
@@ -453,6 +660,79 @@ public class SaveManager : MonoBehaviour
         Debug.LogWarning("[SaveManager] 저장된 장착 무기 InstanceId를 인벤토리에서 찾을 수 없습니다.");
 
         equipment.RestoreEquippedWeapon(null);
+    }
+
+    /// <summary>
+    /// 대기 중인 퀘스트 복원이 있고 대상 씬, QuestManager, QuestDataCatalog가 준비되었다면 복원을 실행한다.
+    /// 준비되지 않은 경우 pendingQuestRestore를 유지하여 다음 적절한 시점에 재시도할 수 있게 한다.
+    /// </summary>
+    public void TryRestorePendingQuests(Scene targetScene)
+    {
+        if (!pendingQuestRestore || CurrentData == null)
+        {
+            return;
+        }
+
+        if (!targetScene.IsValid() || !targetScene.isLoaded)
+        {
+            return;
+        }
+
+        if (targetScene.name == "Loading" || targetScene.name == SceneName.Title.ToString())
+        {
+            return;
+        }
+
+        if (targetScene.name != ExpectedRestoreSceneName)
+        {
+            return;
+        }
+
+        QuestManager questManager = QuestManager.instance;
+        if (questManager == null)
+        {
+            return;
+        }
+
+        QuestDataCatalog catalog = ResolveQuestDataCatalog();
+        if (catalog == null)
+        {
+            Debug.LogWarning("[SaveManager] QuestDataCatalog를 찾을 수 없어 퀘스트 복원을 대기 상태로 유지합니다.");
+            return;
+        }
+
+        questManager.RestoreQuestsFromSave(
+            CurrentData.activeQuests,
+            CurrentData.completedQuestIds,
+            catalog);
+        pendingQuestRestore = false;
+    }
+
+    private QuestDataCatalog ResolveQuestDataCatalog()
+    {
+        QuestDataCatalog catalog = questDataCatalog;
+        if (catalog == null)
+        {
+            catalog = Resources.Load<QuestDataCatalog>("QuestDataCatalog");
+        }
+        if (catalog == null)
+        {
+            catalog = Resources.Load<QuestDataCatalog>("SoData/QuestDataCatalog");
+        }
+
+#if UNITY_EDITOR
+        if (catalog == null)
+        {
+            string[] guids = UnityEditor.AssetDatabase.FindAssets("t:QuestDataCatalog");
+            if (guids.Length > 0)
+            {
+                string path = UnityEditor.AssetDatabase.GUIDToAssetPath(guids[0]);
+                catalog = UnityEditor.AssetDatabase.LoadAssetAtPath<QuestDataCatalog>(path);
+            }
+        }
+#endif
+
+        return catalog;
     }
 
     /// <summary>
@@ -652,6 +932,7 @@ public class SaveManager : MonoBehaviour
             if (CurrentData != null && CurrentData.SaveSlotId == saveSlotId)
             {
                 CurrentData = null;
+                pendingQuestRestore = false;
             }
 
             Debug.Log($"저장 데이터 삭제 성공: {saveSlotId}");
@@ -665,9 +946,82 @@ public class SaveManager : MonoBehaviour
     }
 
     /// <summary>
-    /// 저장 데이터 기본 검증
+    /// 구버전 저장 데이터를 현재 버전으로 순차 마이그레이션한다.
+    /// </summary>
+    private bool MigrateSaveData(SaveData data)
+    {
+        if (data == null)
+        {
+            return false;
+        }
+
+        if (data.SaveVersion > CurrentSaveVersion)
+        {
+            Debug.LogWarning($"현재 게임 버전({CurrentSaveVersion})보다 높은 저장 데이터 버전({data.SaveVersion})은 마이그레이션할 수 없습니다.");
+            return false;
+        }
+
+        if (data.SaveVersion <= 0)
+        {
+            Debug.LogWarning($"지원하지 않는 저장 데이터 버전입니다: {data.SaveVersion}");
+            return false;
+        }
+
+        if (data.SaveVersion == CurrentSaveVersion)
+        {
+            return true;
+        }
+
+        while (data.SaveVersion < CurrentSaveVersion)
+        {
+            switch (data.SaveVersion)
+            {
+                case 1:
+                    if (!MigrateV1ToV2(data))
+                    {
+                        return false;
+                    }
+                    break;
+
+                default:
+                    Debug.LogWarning($"지원하지 않는 저장 데이터 버전입니다: {data.SaveVersion}");
+                    return false;
+            }
+        }
+
+        return data.SaveVersion == CurrentSaveVersion;
+    }
+
+    /// <summary>
+    /// V1 저장 데이터를 V2 저장 데이터로 변환한다.
+    /// 기존 퀘스트 데이터와 기타 플레이어/인벤토리 데이터는 보존한다.
+    /// </summary>
+    private bool MigrateV1ToV2(SaveData data)
+    {
+        if (data == null)
+        {
+            return false;
+        }
+
+        data.activeQuests ??= new List<QuestProgressSaveData>();
+        data.completedQuestIds ??= new List<string>();
+
+        data.SaveVersion = 2;
+        return true;
+    }
+
+    /// <summary>
+    /// 저장 데이터 기본 검증 (구조적 유효성 및 지원 가능한 버전 확인)
     /// </summary>
     private bool IsValidSaveData(SaveData data)
+    {
+        return IsValidSaveDataStructure(data) && IsSupportedSaveVersion(data.SaveVersion);
+    }
+
+    /// <summary>
+    /// 저장 데이터의 필수 필드와 날짜 형식 등 구조적 유효성을 검사한다.
+    /// </summary>
+    private bool IsValidSaveDataStructure(SaveData data)
     {
         if (data == null)
         {
@@ -682,12 +1036,6 @@ public class SaveManager : MonoBehaviour
             return false;
         }
 
-        if (data.SaveVersion <= 0 ||
-            data.SaveVersion > CurrentSaveVersion)
-        {
-            return false;
-        }
-
         // 날짜 문자열이 정상적으로 파싱되는지 확인
         if (!DateTime.TryParse(data.CreatedAt, out _) ||
             !DateTime.TryParse(data.LastSavedAt, out _))
@@ -696,5 +1044,13 @@ public class SaveManager : MonoBehaviour
         }
 
         return true;
+    }
+
+    /// <summary>
+    /// 현재 게임에서 지원 가능한 저장 데이터 버전인지 확인한다.
+    /// </summary>
+    private bool IsSupportedSaveVersion(int saveVersion)
+    {
+        return saveVersion > 0 && saveVersion <= CurrentSaveVersion;
     }
 }

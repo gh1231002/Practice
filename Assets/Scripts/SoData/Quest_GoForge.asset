@@ -12,6 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 7bcef0448282b4c4cb474adb0e274fca, type: 3}
   m_Name: Quest_GoForge
   m_EditorClassIdentifier: Assembly-CSharp::QuestData
+  questId: 083900c37c82482d9a60c27707f9e701
   QuestTitle: "\uB300\uC7A5\uAC04 \uCC3E\uC544\uAC00\uAE30"
   QuestScription: "\uB9C8\uC744 \uB300\uC7A5\uAC04\uC744 \uCC3E\uC544\uAC00\uBCF4\uC790."
   Type: 0

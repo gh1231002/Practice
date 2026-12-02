@@ -12,6 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 7bcef0448282b4c4cb474adb0e274fca, type: 3}
   m_Name: Quset_ChooseWeapon
   m_EditorClassIdentifier: Assembly-CSharp::QuestData
+  questId: 76e19b3a6de645feaffb7da3bb5216d1
   QuestTitle: "\uBD88\uD0A4\uC5D0\uAC8C \uB3CC\uC544\uAC00\uAE30"
   QuestScription: "\uACBD\uBE44\uB300\uC7A5\uC778 \uBD88\uD0A4\uC5D0\uAC8C \uB3CC\uC544\uAC00\uC790."
   Type: 3
