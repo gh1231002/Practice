@@ -2,7 +2,6 @@ using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
-using Unity.PlasticSCM.Editor.WebApi;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
@@ -85,6 +84,15 @@ public class SaveManager : MonoBehaviour
             CurrentData == null ||
             scene.name != ExpectedRestoreSceneName)
         {
+            yield break;
+        }
+
+        // 실제 게임 데이터가 저장된 적 없는 신규 슬롯이라면
+        // 스탯, 인벤토리, 퀘스트 복원을 모두 건너뜀
+        if(!CurrentData.HasPlayerTransform)
+        {
+            pendingInventoryRestore = false;
+            pendingQuestRestore = false;
             yield break;
         }
 

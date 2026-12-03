@@ -72,6 +72,10 @@ public class UiManager : MonoBehaviour
     bool isInventory;
     bool isShop;
 
+    // UI 페이드 코루틴이 진행 중인지 추적하여 중복 실행을 방지합니다.
+    // LoadingSceneManager의 공통 잠금과는 별개의 상태로, UI 페이드 전용입니다.
+    private bool isFadeRunning = false;
+
     Player_CC Player;
     QuestData CurrentQuest;
     CharacterInfoUI characterInfoUI;
@@ -684,32 +688,58 @@ public class UiManager : MonoBehaviour
 
     /// <summary>
     /// 화면을 먼저 어둡게 만든 뒤 LoadingSceneManager를 호출합니다.
+    /// 이미 페이드가 진행 중이거나 다른 씬 전환이 진행 중이면 시작하지 않습니다.
     /// </summary>
     private IEnumerator FadeOutAndLoad(string nextSceneName, Vector3 pos, bool shouldTeleport = true, float fadeDuration = 0.3f)
     {
-        if(FadeCanvasGroup != null)
+        // 이미 다른 씬 전환이 진행 중이면 추가 페이드 및 로딩을 수행하지 않습니다.
+        if (LoadingSceneManager.IsTransitioning)
         {
-            FadeCanvasGroup.gameObject.SetActive(true);
-            float timer = 0f;
+            yield break;
+        }
 
-            // 화면이 부드럽게 어두워짐 (씬 이동시 멈춤 현상을 가려줌)
-            while(timer < fadeDuration)
+        // 이미 페이드 코루틴이 진행 중이면 중복 실행을 방지합니다.
+        if (isFadeRunning)
+        {
+            yield break;
+        }
+
+        // 페이드 시작 전에 즉시 진행 상태로 표시하여 중복 호출을 차단합니다.
+        isFadeRunning = true;
+
+        try
+        {
+            if(FadeCanvasGroup != null)
             {
-                timer += Time.unscaledDeltaTime;
-                FadeCanvasGroup.alpha = Mathf.Lerp(0f, 1f, timer / fadeDuration);
-                yield return null;
-            }
-            FadeCanvasGroup.alpha = 1f;
-        }
+                FadeCanvasGroup.gameObject.SetActive(true);
+                float timer = 0f;
 
-        // 화면이 완전히 암전되면 로딩 씬 호출
-        if (shouldTeleport)
-        {
-            LoadingSceneManager.LoadScene(nextSceneName, pos);
+                // 화면이 부드럽게 어두워짐 (씬 이동시 멈춤 현상을 가려줌)
+                while(timer < fadeDuration)
+                {
+                    timer += Time.unscaledDeltaTime;
+                    FadeCanvasGroup.alpha = Mathf.Lerp(0f, 1f, timer / fadeDuration);
+                    yield return null;
+                }
+                FadeCanvasGroup.alpha = 1f;
+            }
+
+            // 화면이 완전히 암전되면 로딩 씬 호출
+            if (shouldTeleport)
+            {
+                LoadingSceneManager.LoadScene(nextSceneName, pos);
+            }
+            else
+            {
+                LoadingSceneManager.LoadScene(nextSceneName);
+            }
         }
-        else
+        finally
         {
-            LoadingSceneManager.LoadScene(nextSceneName);
+            // 페이드가 종료되거나 로딩 씬 호출에 실패한 경우 진행 상태를 해제합니다.
+            // LoadingSceneManager.LoadScene()이 잠금 획득에 실패한 경우에도
+            // 이후 다른 페이드 요청을 받을 수 있도록 상태를 초기화합니다.
+            isFadeRunning = false;
         }
     }
 

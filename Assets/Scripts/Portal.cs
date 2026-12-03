@@ -6,7 +6,7 @@ public class Portal : MonoBehaviour
     {
         if(other.CompareTag("Player"))
         {
-            // �ڷ���Ʈ â UI on
+            // 텔레포트 창 UI on
             UiManager.Instance.ToggleTeleportPanel(true);
         }
     }

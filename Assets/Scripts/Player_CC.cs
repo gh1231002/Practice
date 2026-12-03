@@ -236,15 +236,25 @@ public class Player_CC : MonoBehaviour, ITakeDamageWithReaction
         // CharacterController를 잠시 비활성화해 위치와 회전을 함께 적용한다.
         if (TryGetComponent<CharacterController>(out var cc))
         {
+            bool wasEnabled = cc.enabled;
             cc.enabled = false;
             transform.SetPositionAndRotation(pos, rotation);
-            cc.enabled = true;
+            cc.enabled = wasEnabled;
         }
         else
         {
             transform.SetPositionAndRotation(pos, rotation);
         }
     }
+
+    /// <summary>
+    /// 목적지 씬이 로드된 후 신규 게임의 시작 위치로 이동한다.
+    /// </summary>
+    public void TeleportToStartPos()
+    {
+        Teleport(StartPos);
+    }
+
     /// <summary>
     /// 플레이어 조작 가능 여부를 켜고 끄는 함수
     /// </summary>
@@ -297,6 +307,15 @@ public class Player_CC : MonoBehaviour, ITakeDamageWithReaction
             Destroy(gameObject);
             return;
         }
+        // Bootstrap 진입 시 목적지 씬 로드 전까지 플레이어 이동과 물리 처리를 차단한다.
+        if(pendingExternalTeleport)
+        {
+            isCanMove = false;
+            if(ContPlayer != null)
+            {
+                ContPlayer.enabled = false;
+            }
+        }
         // 최초 1회 생성된 플레이어만 파괴방지 처리
         DontDestroyOnLoad(gameObject);
     }
@@ -305,12 +324,6 @@ public class Player_CC : MonoBehaviour, ITakeDamageWithReaction
     {
         ContPlayer = GetComponent<CharacterController>();
         Anim = GetComponent<Animator>();
-
-        // 시작 위치 설정 (씬 로드 직후 외부 Teleport가 이미 호출되었거나 예정된 경우 덮어쓰지 않음)
-        if (!hasTeleportedBeforeStart && !pendingExternalTeleport)
-        {
-            Teleport(StartPos);
-        }
 
         //인풋액션이 연결되있다면 활성화
         OnInputAction();

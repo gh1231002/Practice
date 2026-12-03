@@ -4472,9 +4472,6 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 4fe3fdb6c2e26fd4caa6e179e640e61a, type: 3}
       insertIndex: -1
       addedObject: {fileID: 525513627}
-    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 4fe3fdb6c2e26fd4caa6e179e640e61a, type: 3}
-      insertIndex: -1
-      addedObject: {fileID: 525513626}
   m_SourcePrefab: {fileID: 100100000, guid: 4fe3fdb6c2e26fd4caa6e179e640e61a, type: 3}
 --- !u!1 &525513622 stripped
 GameObject:
@@ -4496,14 +4493,6 @@ Transform:
   m_CorrespondingSourceObject: {fileID: -8679921383154817045, guid: 4fe3fdb6c2e26fd4caa6e179e640e61a, type: 3}
   m_PrefabInstance: {fileID: 525513621}
   m_PrefabAsset: {fileID: 0}
---- !u!81 &525513626
-AudioListener:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 525513622}
-  m_Enabled: 1
 --- !u!114 &525513627
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -13741,7 +13730,7 @@ Transform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 0}
+  m_Father: {fileID: 2008417589}
   m_LocalEulerAnglesHint: {x: 90, y: 0, z: 0}
 --- !u!114 &1596013316
 MonoBehaviour:
@@ -17974,6 +17963,7 @@ Transform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
+  - {fileID: 1596013315}
   - {fileID: 1963107396}
   - {fileID: 975518666}
   - {fileID: 1405640427}
@@ -19830,4 +19820,3 @@ SceneRoots:
   - {fileID: 362117560}
   - {fileID: 2137287026}
   - {fileID: 886352434}
-  - {fileID: 1596013315}

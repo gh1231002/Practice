@@ -1654,6 +1654,7 @@ GameObject:
   - component: {fileID: 322433480}
   - component: {fileID: 322433482}
   - component: {fileID: 322433483}
+  - component: {fileID: 322433484}
   m_Layer: 0
   m_Name: Main Camera
   m_TagString: MainCamera
@@ -1803,6 +1804,14 @@ MonoBehaviour:
       m_PostInfinity: 2
       m_RotationOrder: 4
   CustomBlends: {fileID: 0}
+--- !u!81 &322433484
+AudioListener:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 322433478}
+  m_Enabled: 1
 --- !u!1 &326303275
 GameObject:
   m_ObjectHideFlags: 0
@@ -7344,6 +7353,52 @@ RectTransform:
   m_CorrespondingSourceObject: {fileID: 5641166479489758695, guid: 288713fcb909cff4c9526f8e039b5199, type: 3}
   m_PrefabInstance: {fileID: 824588424}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &824944094
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 824944096}
+  - component: {fileID: 824944095}
+  m_Layer: 0
+  m_Name: SceneAudioController
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &824944095
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 824944094}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a2c82edc2917eef459eeed952e0d123f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::SceneAudioController
+  bgmClip: {fileID: 0}
+  fadeDuration: 1
+--- !u!4 &824944096
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 824944094}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1001 &832850176
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -15682,3 +15737,4 @@ SceneRoots:
   - {fileID: 1975980559}
   - {fileID: 824588424}
   - {fileID: 808847678}
+  - {fileID: 824944096}

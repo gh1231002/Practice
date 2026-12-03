@@ -769,7 +769,7 @@ public class TitleScreenController : MonoBehaviour
         }
         else
         {
-            LoadingSceneManager.LoadSceneFromTitle(targetScene);
+            LoadingSceneManager.LoadContinueSceneFromTitle(targetScene);
         }
     }
 }
