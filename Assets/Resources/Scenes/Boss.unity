@@ -4479,6 +4479,9 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 9137032837993464747, guid: 4534b9cc6330aed499be54b02abf5283, type: 3}
       insertIndex: -1
       addedObject: {fileID: 2110263276}
+    - targetCorrespondingSourceObject: {fileID: 9137032837993464747, guid: 4534b9cc6330aed499be54b02abf5283, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 2110263278}
   m_SourcePrefab: {fileID: 100100000, guid: 4534b9cc6330aed499be54b02abf5283, type: 3}
 --- !u!1 &509350803 stripped
 GameObject:
@@ -6518,7 +6521,7 @@ MonoBehaviour:
         value:
           x: 0.00000004397199
           y: 0.8291303
-          z: 0.000000029648875
+          z: 0.000000029648872
           w: 0.55905545
     - Position:
         x: 7.4299927
@@ -15462,6 +15465,20 @@ MonoBehaviour:
   warningGroundOffset: 0.01
   shockWavePrefab: {fileID: 1921079115439858272, guid: ff41eb19cba73e64c97eeb32bbdd749b, type: 3}
   earthShatter: {fileID: 1314945738539566, guid: 32c9fd11a72259d45aa26ae41c34c5aa, type: 3}
+--- !u!114 &2110263278
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 509350803}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a0731f6ab001954469e64d846a9dd1e1, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::MonsterAudioController
+  hitAudioData: {fileID: 11400000, guid: e6c5cffd8323a23479bd2df0ee3874c8, type: 2}
+  minGlobalPlayInterval: 0.04
 --- !u!1001 &2111685361
 PrefabInstance:
   m_ObjectHideFlags: 0

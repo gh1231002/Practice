@@ -3012,7 +3012,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::QuestManager
   ActiveQuests: []
   CompletedQuests: []
-  questUi: {fileID: 0}
+  questUi: {fileID: 1341744622}
 --- !u!1 &362412720
 GameObject:
   m_ObjectHideFlags: 0
@@ -4472,15 +4472,22 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 4fe3fdb6c2e26fd4caa6e179e640e61a, type: 3}
       insertIndex: -1
       addedObject: {fileID: 525513627}
+    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 4fe3fdb6c2e26fd4caa6e179e640e61a, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 525513632}
+    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 4fe3fdb6c2e26fd4caa6e179e640e61a, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 525513633}
+    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 4fe3fdb6c2e26fd4caa6e179e640e61a, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 525513634}
+    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 4fe3fdb6c2e26fd4caa6e179e640e61a, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 525513636}
   m_SourcePrefab: {fileID: 100100000, guid: 4fe3fdb6c2e26fd4caa6e179e640e61a, type: 3}
 --- !u!1 &525513622 stripped
 GameObject:
   m_CorrespondingSourceObject: {fileID: 919132149155446097, guid: 4fe3fdb6c2e26fd4caa6e179e640e61a, type: 3}
-  m_PrefabInstance: {fileID: 525513621}
-  m_PrefabAsset: {fileID: 0}
---- !u!4 &525513623 stripped
-Transform:
-  m_CorrespondingSourceObject: {fileID: 4675408295691341778, guid: 4fe3fdb6c2e26fd4caa6e179e640e61a, type: 3}
   m_PrefabInstance: {fileID: 525513621}
   m_PrefabAsset: {fileID: 0}
 --- !u!4 &525513624 stripped
@@ -4574,66 +4581,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 823758d4b7e3ce649ad2f91d35cff574, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Player_CC
-  IapMove:
-    m_UseReference: 1
-    m_Action:
-      m_Name: Iap Move
-      m_Type: 0
-      m_ExpectedControlType: 
-      m_Id: aefdb7de-d2d8-495d-9079-c25f263c6426
-      m_Processors: 
-      m_Interactions: 
-      m_SingletonActionBindings: []
-      m_Flags: 0
-    m_Reference: {fileID: -1680190386980627800, guid: 052faaac586de48259a63d0c4782560b, type: 3}
-  IapJump:
-    m_UseReference: 1
-    m_Action:
-      m_Name: Iap Jump
-      m_Type: 0
-      m_ExpectedControlType: 
-      m_Id: b8beab5f-6b7a-4d6d-b37a-608402105944
-      m_Processors: 
-      m_Interactions: 
-      m_SingletonActionBindings: []
-      m_Flags: 0
-    m_Reference: {fileID: -2099379676528639254, guid: 052faaac586de48259a63d0c4782560b, type: 3}
-  IapWalk:
-    m_UseReference: 1
-    m_Action:
-      m_Name: Iap Walk
-      m_Type: 0
-      m_ExpectedControlType: 
-      m_Id: 3f0c3c97-5a10-491d-a964-9dd4cdf5f1d9
-      m_Processors: 
-      m_Interactions: 
-      m_SingletonActionBindings: []
-      m_Flags: 0
-    m_Reference: {fileID: -7395479114819591472, guid: 052faaac586de48259a63d0c4782560b, type: 3}
-  IapRoll:
-    m_UseReference: 1
-    m_Action:
-      m_Name: Iap Roll
-      m_Type: 0
-      m_ExpectedControlType: 
-      m_Id: afb99a52-7351-4637-ac1c-7bf32764adcd
-      m_Processors: 
-      m_Interactions: 
-      m_SingletonActionBindings: []
-      m_Flags: 0
-    m_Reference: {fileID: -7471211009204490832, guid: 052faaac586de48259a63d0c4782560b, type: 3}
-  IapCrouch:
-    m_UseReference: 1
-    m_Action:
-      m_Name: Iap Crouch
-      m_Type: 0
-      m_ExpectedControlType: 
-      m_Id: f43c85b6-a533-4a03-8a2b-88f054b6ecab
-      m_Processors: 
-      m_Interactions: 
-      m_SingletonActionBindings: []
-      m_Flags: 0
-    m_Reference: {fileID: 7040659881675835329, guid: 052faaac586de48259a63d0c4782560b, type: 3}
   IapCombat:
     m_UseReference: 1
     m_Action:
@@ -4646,30 +4593,6 @@ MonoBehaviour:
       m_SingletonActionBindings: []
       m_Flags: 0
     m_Reference: {fileID: 5379541197445322605, guid: 052faaac586de48259a63d0c4782560b, type: 3}
-  IapLeftAttack:
-    m_UseReference: 1
-    m_Action:
-      m_Name: Iap Left Attack
-      m_Type: 0
-      m_ExpectedControlType: 
-      m_Id: 001dafd1-b206-4dd8-957f-435368a5965c
-      m_Processors: 
-      m_Interactions: 
-      m_SingletonActionBindings: []
-      m_Flags: 0
-    m_Reference: {fileID: 1120369429361536294, guid: 052faaac586de48259a63d0c4782560b, type: 3}
-  IapRightAttack:
-    m_UseReference: 1
-    m_Action:
-      m_Name: Iap Right Attack
-      m_Type: 0
-      m_ExpectedControlType: 
-      m_Id: 93888bdd-65c6-4091-84ac-4d73e311bfbb
-      m_Processors: 
-      m_Interactions: 
-      m_SingletonActionBindings: []
-      m_Flags: 0
-    m_Reference: {fileID: 1158847215851963535, guid: 052faaac586de48259a63d0c4782560b, type: 3}
   IapLook:
     m_UseReference: 1
     m_Action:
@@ -4697,23 +4620,159 @@ MonoBehaviour:
   NonCombatController: {fileID: 9100000, guid: 4820773a53b08c044a310c5dea448c53, type: 2}
   OneHandSwordController: {fileID: 9100000, guid: b15e76791ff764b4791f8772093c1130, type: 2}
   TwoHandAxeController: {fileID: 9100000, guid: 8c41500987c7edc4092351d75a9b6f5a, type: 2}
+  AtkPower: 10
+  isHaveWeapon: 0
+  isAttack: 0
+--- !u!114 &525513632
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 525513622}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 40fb4d20d39a11c449455740f3565cbe, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlayerAudioController
+--- !u!114 &525513633
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 525513622}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: cb0293d08c65dba47af0b6e378264b87, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlayerHealthController
+  MaxHp: 500
+  CurHp: 0
+  PlayerDef: 20
+  InvincibleTime: 0.5
+  KnockBackSpeed: 5
+  isHit: 0
+--- !u!114 &525513634
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 525513622}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c9ccd22e892d768428de3d31b7881eb8, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlayerCombat
+  IapLeftAttack:
+    m_UseReference: 1
+    m_Action:
+      m_Name: 
+      m_Type: 0
+      m_ExpectedControlType: 
+      m_Id: d63a9f4a-8fea-4546-9565-6deb9f7bd3f2
+      m_Processors: 
+      m_Interactions: 
+      m_SingletonActionBindings: []
+      m_Flags: 0
+    m_Reference: {fileID: 1120369429361536294, guid: 052faaac586de48259a63d0c4782560b, type: 3}
+  IapRightAttack:
+    m_UseReference: 1
+    m_Action:
+      m_Name: 
+      m_Type: 0
+      m_ExpectedControlType: 
+      m_Id: c3e37fc3-90eb-4429-9049-b4fceac99927
+      m_Processors: 
+      m_Interactions: 
+      m_SingletonActionBindings: []
+      m_Flags: 0
+    m_Reference: {fileID: 1158847215851963535, guid: 052faaac586de48259a63d0c4782560b, type: 3}
   TrsWeapons: {fileID: 1533050493}
   TargetLayer:
     serializedVersion: 2
     m_Bits: 1024
   SimultaneousInputTime: 0.08
+  CanCombo: 0
+--- !u!114 &525513636
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 525513622}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3071c52931cbe8d469c80b7fad9112e8, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlayerMovement
+  IapMove:
+    m_UseReference: 1
+    m_Action:
+      m_Name: 
+      m_Type: 0
+      m_ExpectedControlType: 
+      m_Id: 52d01d55-845a-4a25-9726-ba708234199d
+      m_Processors: 
+      m_Interactions: 
+      m_SingletonActionBindings: []
+      m_Flags: 0
+    m_Reference: {fileID: -1680190386980627800, guid: 052faaac586de48259a63d0c4782560b, type: 3}
+  IapJump:
+    m_UseReference: 1
+    m_Action:
+      m_Name: 
+      m_Type: 0
+      m_ExpectedControlType: 
+      m_Id: 2e2d7154-f400-4692-bcaf-0c31cb129d1e
+      m_Processors: 
+      m_Interactions: 
+      m_SingletonActionBindings: []
+      m_Flags: 0
+    m_Reference: {fileID: -2099379676528639254, guid: 052faaac586de48259a63d0c4782560b, type: 3}
+  IapWalk:
+    m_UseReference: 1
+    m_Action:
+      m_Name: 
+      m_Type: 0
+      m_ExpectedControlType: 
+      m_Id: aa041852-4802-41cf-bb4f-b0ce5d215850
+      m_Processors: 
+      m_Interactions: 
+      m_SingletonActionBindings: []
+      m_Flags: 0
+    m_Reference: {fileID: -7395479114819591472, guid: 052faaac586de48259a63d0c4782560b, type: 3}
+  IapRoll:
+    m_UseReference: 1
+    m_Action:
+      m_Name: 
+      m_Type: 0
+      m_ExpectedControlType: 
+      m_Id: 8485eaa0-db58-4a37-b1eb-e271ad4142b2
+      m_Processors: 
+      m_Interactions: 
+      m_SingletonActionBindings: []
+      m_Flags: 0
+    m_Reference: {fileID: -7471211009204490832, guid: 052faaac586de48259a63d0c4782560b, type: 3}
+  IapCrouch:
+    m_UseReference: 1
+    m_Action:
+      m_Name: 
+      m_Type: 0
+      m_ExpectedControlType: 
+      m_Id: 2c118759-7119-4bfc-bd0b-8563e48cb7f5
+      m_Processors: 
+      m_Interactions: 
+      m_SingletonActionBindings: []
+      m_Flags: 0
+    m_Reference: {fileID: 7040659881675835329, guid: 052faaac586de48259a63d0c4782560b, type: 3}
   StartPos: {x: -56, y: 15, z: 247}
-  MaxHp: 500
-  CurHp: 0
-  AtkPower: 10
-  PlayerDef: 20
-  InvincibleTime: 0.5
   MoveSpeed: 5.5
   JumpForce: 12
   BackJumpForce: 6.5
   BackJumpSpeed: 5
-  KnockBackSpeed: 5
-  ikFootRoot: {fileID: 525513623}
+  ikFootRoot: {fileID: 525513625}
   DampTime: 0.15
   RotationSpeed: 360
   Gravity: -30
@@ -4727,10 +4786,6 @@ MonoBehaviour:
   VelocityY: 0
   DelayTime: 0.3
   isGround: 0
-  CanCombo: 0
-  isHit: 0
-  isHaveWeapon: 0
-  isAttack: 0
 --- !u!1001 &532891898
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -19795,7 +19850,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 5b22e26ed118b794ba584afe9356e57e, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::RewardManager
-  TrsWeapon: {fileID: 0}
+  TrsWeapon: {fileID: 1533050493}
 --- !u!4 &2137287026
 Transform:
   m_ObjectHideFlags: 0

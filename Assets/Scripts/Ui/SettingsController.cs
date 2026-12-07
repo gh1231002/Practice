@@ -1,24 +1,160 @@
+using System;
 using UnityEngine;
+using UnityEngine.UI;
+using TMPro;
 
 public class SettingsController : MonoBehaviour
 {
     [Header("설정 화면 패널 UI")]
     [SerializeField] GameObject settingsPanel;
 
-    /// <summary>
-    /// 설정 패널이 현재 열려 있는지 여부
-    /// </summary>
+    [Header("오디오 볼륨 슬라이더")]
+    [SerializeField] Slider masterSlider;
+    [SerializeField] Slider bgmSlider;
+    [SerializeField] Slider sfxSlider;
+
+    [Header("볼륨 값 텍스트")]
+    [SerializeField] TextMeshProUGUI masterValueText;
+    [SerializeField] TextMeshProUGUI bgmValueText;
+    [SerializeField] TextMeshProUGUI sfxValueText;
+
+    const string MasterVolumeKey = "Audio.MasterVolume";
+    const string BGMVolumeKey = "Audio.BGMVolume";
+    const string SFXVolumeKey = "Audio.SFXVolume";
+
+    bool isInitializing = false;
+
     public bool IsOpen => settingsPanel != null && settingsPanel.activeInHierarchy;
 
-    /// <summary>
-    /// UiManager에서 제어할때 호출하는 변수
-    /// </summary>
     public GameObject panel => settingsPanel;
 
     void Start()
     {
-        // 설정 화면 패널 비활성화
-        settingsPanel.SetActive(false);
+        if (settingsPanel != null)
+        {
+            settingsPanel.SetActive(false);
+        }
+
+        InitializeAudioSettings();
+    }
+
+    void InitializeAudioSettings()
+    {
+        if (SoundManager.Instance == null)
+        {
+            Debug.LogWarning("SoundManager 인스턴스를 찾을 수 없습니다. 오디오 설정을 초기화할 수 없습니다.", this);
+            return;
+        }
+
+        isInitializing = true;
+
+        try
+        {
+            if (masterSlider != null && masterValueText != null)
+            {
+                float masterVol = LoadVolume(MasterVolumeKey, 1.0f);
+                masterSlider.value = masterVol;
+                UpdateValueText(masterSlider, masterValueText);
+                SoundManager.Instance.SetMasterVolume(masterVol);
+                masterSlider.onValueChanged.AddListener(OnMasterVolumeChanged);
+            }
+            else
+            {
+                Debug.LogWarning("Master Volume Slider 또는 ValueText가 Inspector에 연결되지 않았습니다.", this);
+            }
+
+            if (bgmSlider != null && bgmValueText != null)
+            {
+                float bgmVol = LoadVolume(BGMVolumeKey, 1.0f);
+                bgmSlider.value = bgmVol;
+                UpdateValueText(bgmSlider, bgmValueText);
+                SoundManager.Instance.SetBGMVolume(bgmVol);
+                bgmSlider.onValueChanged.AddListener(OnBGMVolumeChanged);
+            }
+            else
+            {
+                Debug.LogWarning("BGM Volume Slider 또는 ValueText가 Inspector에 연결되지 않았습니다.", this);
+            }
+
+            if (sfxSlider != null && sfxValueText != null)
+            {
+                float sfxVol = LoadVolume(SFXVolumeKey, 1.0f);
+                sfxSlider.value = sfxVol;
+                UpdateValueText(sfxSlider, sfxValueText);
+                SoundManager.Instance.SetSFXVolume(sfxVol);
+                sfxSlider.onValueChanged.AddListener(OnSFXVolumeChanged);
+            }
+            else
+            {
+                Debug.LogWarning("SFX Volume Slider 또는 ValueText가 Inspector에 연결되지 않았습니다.", this);
+            }
+
+        }
+        finally
+        {
+            isInitializing = false;
+        }
+    }
+
+    float LoadVolume(string key, float defaultValue)
+    {
+        if (!PlayerPrefs.HasKey(key))
+        {
+            return defaultValue;
+        }
+
+        float value = PlayerPrefs.GetFloat(key);
+        return Mathf.Clamp01(value);
+    }
+
+    void SaveVolume(string key, float value)
+    {
+        PlayerPrefs.SetFloat(key, value);
+    }
+
+    void UpdateValueText(Slider slider, TextMeshProUGUI text)
+    {
+        if (text == null) return;
+        int percent = Mathf.RoundToInt(slider.value * 100f);
+        text.text = $"{percent}%";
+    }
+
+    void OnMasterVolumeChanged(float value)
+    {
+        if (isInitializing) return;
+        if (SoundManager.Instance == null) return;
+
+        UpdateValueText(masterSlider, masterValueText);
+        SoundManager.Instance.SetMasterVolume(value);
+        SaveVolume(MasterVolumeKey, value);
+    }
+
+    void OnBGMVolumeChanged(float value)
+    {
+        if (isInitializing) return;
+        if (SoundManager.Instance == null) return;
+
+        UpdateValueText(bgmSlider, bgmValueText);
+        SoundManager.Instance.SetBGMVolume(value);
+        SaveVolume(BGMVolumeKey, value);
+    }
+
+    void OnSFXVolumeChanged(float value)
+    {
+        if (isInitializing) return;
+        if (SoundManager.Instance == null) return;
+
+        UpdateValueText(sfxSlider, sfxValueText);
+        SoundManager.Instance.SetSFXVolume(value);
+        SaveVolume(SFXVolumeKey, value);
+    }
+
+    /// <summary>
+    /// 오디오 설정값을 디스크에 저장합니다.
+    /// </summary>
+    public void SaveAudioSettings()
+    {
+        PlayerPrefs.Save();
     }
 
     public void OffSettingsPanel()
@@ -28,7 +164,8 @@ public class SettingsController : MonoBehaviour
             settingsPanel.SetActive(false);
         }
 
-        // 열린 패널 목록에도 등록된 루트를 닫아 ESC 입력 상태를 함께 정리한다.
+        SaveAudioSettings();
+
         if (UiManager.Instance != null)
         {
             UiManager.Instance.ClosePanel(gameObject);
@@ -43,7 +180,6 @@ public class SettingsController : MonoBehaviour
     {
         if (settingsPanel == null) return;
 
-        // 루트를 열고 패널 목록에 등록해 같은 부모의 마지막 sibling으로 이동한다.
         if (UiManager.Instance != null)
         {
             UiManager.Instance.OpenPanel(gameObject);
@@ -54,5 +190,18 @@ public class SettingsController : MonoBehaviour
         }
 
         settingsPanel.SetActive(true);
+    }
+
+    void OnApplicationPause(bool pauseStatus)
+    {
+        if (pauseStatus)
+        {
+            PlayerPrefs.Save();
+        }
+    }
+
+    void OnApplicationQuit()
+    {
+        PlayerPrefs.Save();
     }
 }

@@ -644,6 +644,15 @@ public class UiManager : MonoBehaviour
             {
                 Time.timeScale = 1f;
             }
+
+            // 설정 패널인 경우 오디오 설정값을 디스크에 저장한다.
+            // OffSettingsPanel()을 호출하지 않아 ClosePanel() 중복 실행 및 재진입을 방지한다.
+            var settingsController = PanelList[lastIndex].GetComponent<SettingsController>();
+            if (settingsController != null)
+            {
+                settingsController.SaveAudioSettings();
+            }
+
             PanelList[lastIndex].gameObject.SetActive(false);
             PanelList.RemoveAt(lastIndex);
 

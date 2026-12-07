@@ -44,6 +44,11 @@ public class QuestManager : MonoBehaviour
             Scene originScene = gameObject.scene;
             DontDestroyOnLoad(gameObject);
 
+            if (questUi == null)
+            {
+                questUi = FindAnyObjectByType<QuestUi>(FindObjectsInactive.Include);
+            }
+
             // Bootstrap은 공통 오브젝트 준비 단계이므로 목적지 씬 전까지 저장 퀘스트를 복원하지 않습니다.
             if (SaveManager.Instance != null && originScene.name != "Bootstrap")
             {
@@ -205,7 +210,7 @@ public class QuestManager : MonoBehaviour
         //새로운 진행 객체 생성 및 리스트 추가
         QuestProgress newProgress = new QuestProgress(quest);
         ActiveQuests.Add(newProgress);
-        questUi.UpdateTrackerUi(ActiveQuests);
+        RefreshQuestUi();
     }
     /// <summary>
     /// 퀘스트 Ui 진행 상황 업데이트
@@ -227,7 +232,7 @@ public class QuestManager : MonoBehaviour
                 progress.currentCount = targetQuest.targetCount;
                 progress.questState = QuestState.CanComplete;
 
-                questUi.UpdateTrackerUi(ActiveQuests);
+                RefreshQuestUi();
             }
         }
     }
@@ -248,7 +253,7 @@ public class QuestManager : MonoBehaviour
             //완료 목록에 저장
             CompletedQuests.Add(quest);
 
-            questUi.UpdateTrackerUi(ActiveQuests);
+            RefreshQuestUi();
         }
     }
     /// <summary>
@@ -323,7 +328,20 @@ public class QuestManager : MonoBehaviour
             }
         }
 
-        if(isAnyQuestUpdated && questUi != null)
+        if (isAnyQuestUpdated)
+        {
+            RefreshQuestUi();
+        }
+    }
+
+    private void RefreshQuestUi()
+    {
+        if (questUi == null)
+        {
+            questUi = FindAnyObjectByType<QuestUi>(FindObjectsInactive.Include);
+        }
+
+        if (questUi != null)
         {
             questUi.UpdateTrackerUi(ActiveQuests);
         }
@@ -344,10 +362,7 @@ public class QuestManager : MonoBehaviour
         if (catalog == null)
         {
             Debug.LogWarning("[QuestManager] QuestDataCatalog가 null이어서 퀘스트 상태를 복원할 수 없습니다.");
-            if (questUi != null)
-            {
-                questUi.UpdateTrackerUi(ActiveQuests);
-            }
+            RefreshQuestUi();
             return;
         }
 
@@ -421,9 +436,6 @@ public class QuestManager : MonoBehaviour
             }
         }
 
-        if (questUi != null)
-        {
-            questUi.UpdateTrackerUi(ActiveQuests);
-        }
+        RefreshQuestUi();
     }
 }

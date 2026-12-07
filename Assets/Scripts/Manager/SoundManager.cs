@@ -16,12 +16,10 @@ public class SoundManager : MonoBehaviour
     [SerializeField] AudioMixer audioMixer;
     [SerializeField] AudioMixerGroup bgmMixerGroup;
     [SerializeField] AudioMixerGroup sfxMixerGroup;
-    [SerializeField] AudioMixerGroup uiMixerGroup;
 
     [Header("Audio Sources")]
     [SerializeField] AudioSource bgmSource;
     [SerializeField] AudioSource sfxSource;
-    [SerializeField] AudioSource uiSource;
 
     [Header("3D SFX Settings")]
     [SerializeField, Min(0.1f)] float spatialMinDistance = 1f;
@@ -63,7 +61,6 @@ public class SoundManager : MonoBehaviour
     {
         ConfigureAudioSource(bgmSource, bgmMixerGroup, "BGM", true);
         ConfigureAudioSource(sfxSource, sfxMixerGroup, "SFX", false);
-        ConfigureAudioSource(uiSource, uiMixerGroup, "UI", false);
     }
 
     /// <summary>
@@ -94,6 +91,71 @@ public class SoundManager : MonoBehaviour
 
         // 해당 AudioSource의 출력 그룹 지정
         source.outputAudioMixerGroup = mixerGroup;
+    }
+
+    // ==========================================
+    // 볼륨 제어 (AudioMixer 연동)
+    // ==========================================
+
+    const float MinDb = -80f;
+    const float MaxDb = 0f;
+    const float MinVolume = 0.0001f;
+
+    /// <summary>
+    /// 슬라이더 값(0~1)을 dB로 변환하여 AudioMixer 마스터 볼륨을 설정합니다.
+    /// </summary>
+    public void SetMasterVolume(float volume)
+    {
+        SetMixerFloat("MasterVolume", volume);
+    }
+
+    /// <summary>
+    /// 슬라이더 값(0~1)을 dB로 변환하여 AudioMixer BGM 볼륨을 설정합니다.
+    /// </summary>
+    public void SetBGMVolume(float volume)
+    {
+        SetMixerFloat("BGMVolume", volume);
+    }
+
+    /// <summary>
+    /// 슬라이더 값(0~1)을 dB로 변환하여 AudioMixer SFX 볼륨을 설정합니다.
+    /// </summary>
+    public void SetSFXVolume(float volume)
+    {
+        SetMixerFloat("SFXVolume", volume);
+    }
+
+    /// <summary>
+    /// 0~1 슬라이더 값을 -80~0 dB로 변환합니다.
+    /// volume이 0에 가까우면 -80 dB, 1이면 0 dB를 반환합니다.
+    /// </summary>
+    float VolumeToDecibel(float volume)
+    {
+        if (volume <= MinVolume) return MinDb;
+        float dB = Mathf.Log10(volume) * 20f;
+        return Mathf.Clamp(dB, MinDb, MaxDb);
+    }
+
+    /// <summary>
+    /// AudioMixer의 노출된 파라미터에 dB 값을 설정하고 성공 여부를 반환합니다.
+    /// </summary>
+    bool SetMixerFloat(string parameterName, float volume)
+    {
+        if (audioMixer == null)
+        {
+            Debug.LogWarning("AudioMixer가 연결되지 않았습니다.", this);
+            return false;
+        }
+
+        float dB = VolumeToDecibel(volume);
+        bool success = audioMixer.SetFloat(parameterName, dB);
+
+        if (!success)
+        {
+            Debug.LogWarning($"AudioMixer에 '{parameterName}' 파라미터가 노출되어 있지 않거나 설정 실패했습니다.", this);
+        }
+
+        return success;
     }
 
     // ==========================================
@@ -224,25 +286,6 @@ public class SoundManager : MonoBehaviour
         if(clip == null || sfxSource == null) return;
 
         sfxSource.PlayOneShot(clip, Mathf.Clamp01(volumeScale));
-    }
-
-    // ==========================================
-    // UI SFX
-    // ==========================================
-
-    /// <summary>
-    /// UI 전용 효과음 재생
-    /// </summary>
-    public void PlayUISFX(AudioClip clip, float volumeScale = 1f)
-    {
-        if (clip == null || uiSource == null)
-        {
-            return;
-        }
-
-        uiSource.PlayOneShot(
-            clip, Mathf.Clamp01(volumeScale)
-        );
     }
 
     // ==========================================
