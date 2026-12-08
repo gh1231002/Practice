@@ -2,37 +2,37 @@ using System;
 using UnityEngine;
 
 /// <summary>
-/// ¿ÜºÎ Æ®¸®°Å ¼¾¼­ ¼ö½Å ¹× Á¤¹Ğ ½Ã¾ß°¢/·¹ÀÌÄ³½ºÆ® °Ë»ç¸¦ Àü´ãÇÕ´Ï´Ù.
+/// ì™¸ë¶€ íŠ¸ë¦¬ê±° ì„¼ì„œ ìˆ˜ì‹  ë° ì •ë°€ ì‹œì•¼ê°/ë ˆì´ìºìŠ¤íŠ¸ ê²€ì‚¬ë¥¼ ì „ë‹´í•©ë‹ˆë‹¤.
 /// </summary>
 public class MonsterDetect : MonoBehaviour
 {
-    [Header("¼¾¼­ ¿¬µ¿")]
-    // °¨Áö ¹üÀ§ Æ®¸®°Å ¼¾¼­
+    [Header("ì„¼ì„œ ì—°ë™")]
+    // ê°ì§€ ë²”ìœ„ íŠ¸ë¦¬ê±° ì„¼ì„œ
     [SerializeField] MonsterSensor monSensor;
-    // ¼øÂû ÀÌÅ» ¹üÀ§ Æ®¸®°Å ¼¾¼­
+    // ìˆœì°° ì´íƒˆ ë²”ìœ„ íŠ¸ë¦¬ê±° ì„¼ì„œ
     [SerializeField] MonsterSensor patrolSensor;
 
-    [Header("½Ã¾ß°¢ ¹× ·¹ÀÌÄ³½ºÆ® ¼³Á¤")]
-    [SerializeField, Tooltip("·¹ÀÌÄ³½ºÆ® ¹ß»ç À§Ä¡")] Transform trsEyes;
-    [SerializeField, Tooltip("½Ã¾ß°¢ (Á¤¸é ±âÁØ ÁÂ¿ì ÇÕ»ê)")] float fovAngle;
-    [SerializeField, Tooltip("Àå¾Ö¹° ¹× ÇÃ·¹ÀÌ¾î Æ÷ÇÔ ·¹ÀÌ¾î ¸¶½ºÅ©")] LayerMask obstacleAndPlayerMask;
+    [Header("ì‹œì•¼ê° ë° ë ˆì´ìºìŠ¤íŠ¸ ì„¤ì •")]
+    [SerializeField, Tooltip("ë ˆì´ìºìŠ¤íŠ¸ ë°œì‚¬ ìœ„ì¹˜")] Transform trsEyes;
+    [SerializeField, Tooltip("ì‹œì•¼ê° (ì •ë©´ ê¸°ì¤€ ì¢Œìš° í•©ì‚°)")] float fovAngle;
+    [SerializeField, Tooltip("ì¥ì• ë¬¼ ë° í”Œë ˆì´ì–´ í¬í•¨ ë ˆì´ì–´ ë§ˆìŠ¤í¬")] LayerMask obstacleAndPlayerMask;
 
-    // ÇöÀç Æ÷ÂøµÈ ÇÃ·¹ÀÌ¾î Transform
+    // í˜„ì¬ í¬ì°©ëœ í”Œë ˆì´ì–´ Transform
     public Transform TargetPlayer {  get; private set; }
-    // ½Ã¾ß ³»¿¡ ¿Ïº®ÇÏ°Ô Æ÷ÂøµÇ¾ú´ÂÁö ¿©ºÎ
+    // ì‹œì•¼ ë‚´ì— ì™„ë²½í•˜ê²Œ í¬ì°©ë˜ì—ˆëŠ”ì§€ ì—¬ë¶€
     public bool IsPlayerInSight { get; private set; }
 
     float checkTimer = 0f;
     float Check_Interval = 0.1f;
 
-    // Å½Áö »óÅÂ º¯È­ ¾Ë¸² ÀÌº¥Æ®
+    // íƒì§€ ìƒíƒœ ë³€í™” ì•Œë¦¼ ì´ë²¤íŠ¸
     public event Action<Transform> OnPlayerDetected;
     public event Action OnPlayerLost;
     public event Action OnPatrolLost;
 
     private void Start()
     {
-        // 1Â÷ °¨Áö ¼¾¼­ ÀÌº¥Æ® ±¸µ¶
+        // 1ì°¨ ê°ì§€ ì„¼ì„œ ì´ë²¤íŠ¸ êµ¬ë…
         if(monSensor != null)
         {
             monSensor.OnSensorEnter += SensorDetected;
@@ -41,18 +41,18 @@ public class MonsterDetect : MonoBehaviour
     }
 
     /// <summary>
-    /// ½ºÆ÷³Ê¿¡¼­ ¼øÂû ±¸¿ª ¼¾¼­¸¦ Àü´Ş¹Ş¾Æ ÀÌº¥Æ®¸¦ ¾ÈÀüÇÏ°Ô ¿¬°áÇÕ´Ï´Ù.
+    /// ìŠ¤í¬ë„ˆì—ì„œ ìˆœì°° êµ¬ì—­ ì„¼ì„œë¥¼ ì „ë‹¬ë°›ì•„ ì´ë²¤íŠ¸ë¥¼ ì•ˆì „í•˜ê²Œ ì—°ê²°í•©ë‹ˆë‹¤.
     /// </summary>
     /// <param name="sensor"></param>
     public void SetPatrolSensor(MonsterSensor sensor)
     {
-        // Áßº¹ ±¸µ¶ ¹æÁö
+        // ì¤‘ë³µ êµ¬ë… ë°©ì§€
         if(patrolSensor != null)
         {
             patrolSensor.OnSensorLost -= PatrolLost;
         }
         patrolSensor = sensor;
-        // µ¿ÀûÀ¸·Î ÇÒ´çµÈ ¾À ¼¾¼­ÀÇ ÀÌº¥Æ® ±¸µ¶
+        // ë™ì ìœ¼ë¡œ í• ë‹¹ëœ ì”¬ ì„¼ì„œì˜ ì´ë²¤íŠ¸ êµ¬ë…
         if(patrolSensor != null)
         {
             patrolSensor.OnSensorLost += PatrolLost;
@@ -61,7 +61,7 @@ public class MonsterDetect : MonoBehaviour
 
     private void SensorDetected(Collider collider)
     {
-        // ÀÚ½Ä Äİ¶óÀÌ´õ°¡ °¨ÁöµÇ¾îµµ Ç×»ó ÃÖ»óÀ§ Player ¿ÀºêÁ§Æ® TransformÀ» ÇÒ´ç
+        // ìì‹ ì½œë¼ì´ë”ê°€ ê°ì§€ë˜ì–´ë„ í•­ìƒ ìµœìƒìœ„ Player ì˜¤ë¸Œì íŠ¸ Transformì„ í• ë‹¹
         TargetPlayer = collider.transform.root;
     }
 
@@ -80,41 +80,41 @@ public class MonsterDetect : MonoBehaviour
     }
 
     /// <summary>
-    /// 3´Ü°è Á¤¹Ğ ½Ã¾ß °Ë»ç (°Å¸® -> °¢µµ -> ·¹ÀÌÄ³½ºÆ® Àå¾Ö¹° °¡¸²)
+    /// 3ë‹¨ê³„ ì •ë°€ ì‹œì•¼ ê²€ì‚¬ (ê±°ë¦¬ -> ê°ë„ -> ë ˆì´ìºìŠ¤íŠ¸ ì¥ì• ë¬¼ ê°€ë¦¼)
     /// </summary>
-    /// <param name="player">´ë»ó ÇÃ·¹ÀÌ¾î</param>
-    /// <param name="detectRadius">Å½Áö ¹İ°æ</param>
-    /// <returns>½Ã¾ß ³» Æ÷Âø ¿©ºÎ</returns>
+    /// <param name="player">ëŒ€ìƒ í”Œë ˆì´ì–´</param>
+    /// <param name="detectRadius">íƒì§€ ë°˜ê²½</param>
+    /// <returns>ì‹œì•¼ ë‚´ í¬ì°© ì—¬ë¶€</returns>
     public bool CheckLineOfSight(Transform player, float detectRadius)
     {
-        // ¸¸¾à player°¡ ¾ø´Ù¸é Á¾·á
+        // ë§Œì•½ playerê°€ ì—†ë‹¤ë©´ ì¢…ë£Œ
         if (player == null) return false;
 
-        // ´« À§Ä¡°¡ ¹ÌÁöÁ¤µÈ °æ¿ì º»ÀÎ ³ôÀÌ ±âÁØ ÀÚµ¿ ¼³Á¤
+        // ëˆˆ ìœ„ì¹˜ê°€ ë¯¸ì§€ì •ëœ ê²½ìš° ë³¸ì¸ ë†’ì´ ê¸°ì¤€ ìë™ ì„¤ì •
         Vector3 eyePos = trsEyes != null ? trsEyes.position : transform.position + Vector3.up * 1.1f;
 
         Vector3 targetPos = player.position + Vector3.up * 1.0f;
         Vector3 dirToPlayer = targetPos - eyePos;
 
-        // 1´Ü°è °Å¸® °Ë»ç : sqrMagnitude ¿¬»êÀ¸·Î Á¦°ö±Ù ¿¬»ê ºÎÇÏ Á¦°Å
+        // 1ë‹¨ê³„ ê±°ë¦¬ ê²€ì‚¬ : sqrMagnitude ì—°ì‚°ìœ¼ë¡œ ì œê³±ê·¼ ì—°ì‚° ë¶€í•˜ ì œê±°
         if (dirToPlayer.sqrMagnitude > detectRadius * detectRadius) return false;
 
-        // 2´Ü°è ½Ã¾ß°¢ °Ë»ç : ¸ó½ºÅÍ Á¤¸é°ú ÇÃ·¹ÀÌ¾î ¹æÇâ °£ ½Ã¾ß°¢ ¼³Á¤
+        // 2ë‹¨ê³„ ì‹œì•¼ê° ê²€ì‚¬ : ëª¬ìŠ¤í„° ì •ë©´ê³¼ í”Œë ˆì´ì–´ ë°©í–¥ ê°„ ì‹œì•¼ê° ì„¤ì •
         float angle = Vector3.Angle(transform.forward, dirToPlayer.normalized);
-        // angle °ªÀÌ ÁÂ / ¿ì ½Ã¾ß°¢ º¸´Ù Å©´Ù¸é ÇÃ·¹ÀÌ¾î °¨Áö ½ÇÆĞ
+        // angle ê°’ì´ ì¢Œ / ìš° ì‹œì•¼ê° ë³´ë‹¤ í¬ë‹¤ë©´ í”Œë ˆì´ì–´ ê°ì§€ ì‹¤íŒ¨
         if (angle > fovAngle * 0.5f) return false;
 
-        // 3´Ü°è ½Ã¼± °¡¸² °Ë»ç : ·¹ÀÌ¸¦ ½î¾Æ Àå¾Ö¹°¿¡ °¡·ÁÁ³´ÂÁö È®ÀÎ
+        // 3ë‹¨ê³„ ì‹œì„  ê°€ë¦¼ ê²€ì‚¬ : ë ˆì´ë¥¼ ì˜ì•„ ì¥ì• ë¬¼ì— ê°€ë ¤ì¡ŒëŠ”ì§€ í™•ì¸
         RaycastHit[] hits = Physics.RaycastAll(eyePos, dirToPlayer.normalized, detectRadius, obstacleAndPlayerMask, QueryTriggerInteraction.Ignore);
-        // °Å¸®¿¡ µû¶ó Á¤·ÄÇÏ¿© °¡Àå °¡±î¿î Ãæµ¹Ã¼ ¼ø¼­´ë·Î °Ë»ç
+        // ê±°ë¦¬ì— ë”°ë¼ ì •ë ¬í•˜ì—¬ ê°€ì¥ ê°€ê¹Œìš´ ì¶©ëŒì²´ ìˆœì„œëŒ€ë¡œ ê²€ì‚¬
         Array.Sort(hits, (x, y) => x.distance.CompareTo(y.distance));
 
         foreach(var target in hits)
         {
-            // ¸ó½ºÅÍ ÀÚ±â ÀÚ½Å¿¡ ºÎµúÈù °æ¿ì ¹«½ÃÇÏ°í ´ÙÀ½ ´ë»ó °Ë»ç
+            // ëª¬ìŠ¤í„° ìê¸° ìì‹ ì— ë¶€ë”ªíŒ ê²½ìš° ë¬´ì‹œí•˜ê³  ë‹¤ìŒ ëŒ€ìƒ ê²€ì‚¬
             if(target.transform.root == transform.root) continue;
 
-            // °¡Àå ¸ÕÀú ºÎµúÈù ´ë»óÀÌ ÇÃ·¹ÀÌ¾îÀÎ °æ¿ì ½Ã¾ß È®º¸ ¼º°ø
+            // ê°€ì¥ ë¨¼ì € ë¶€ë”ªíŒ ëŒ€ìƒì´ í”Œë ˆì´ì–´ì¸ ê²½ìš° ì‹œì•¼ í™•ë³´ ì„±ê³µ
             if(target.transform.CompareTag("Player") || target.transform.root.CompareTag("Player"))
             {
                 return true;
@@ -126,7 +126,7 @@ public class MonsterDetect : MonoBehaviour
     }
 
     /// <summary>
-    /// monSensorÀÇ Äİ¶óÀÌ´õ Å©±â¸¦ ÀÚµ¿À¸·Î °¡Á®¿Í °¨Áö °Å¸®·Î »ç¿ëÇÏ´Â ¿À¹ö·Îµù ÇÔ¼ö
+    /// monSensorì˜ ì½œë¼ì´ë” í¬ê¸°ë¥¼ ìë™ìœ¼ë¡œ ê°€ì ¸ì™€ ê°ì§€ ê±°ë¦¬ë¡œ ì‚¬ìš©í•˜ëŠ” ì˜¤ë²„ë¡œë”© í•¨ìˆ˜
     /// </summary>
     /// <param name="player"></param>
     /// <returns></returns>
@@ -145,7 +145,7 @@ public class MonsterDetect : MonoBehaviour
         if (checkTimer < Check_Interval) return;
         checkTimer = 0f;
 
-        // ¼¾¼­ ¹üÀ§ ¾È¿¡ ÇÃ·¹ÀÌ¾î°¡ ÀÖÀ» ¶§, ½Ã¾ß°¢ ¹× º® °¡¸² Á¤¹Ğ °Ë»ç
+        // ì„¼ì„œ ë²”ìœ„ ì•ˆì— í”Œë ˆì´ì–´ê°€ ìˆì„ ë•Œ, ì‹œì•¼ê° ë° ë²½ ê°€ë¦¼ ì •ë°€ ê²€ì‚¬
         bool canSee = CheckLineOfSight(TargetPlayer);
 
         if(canSee && !IsPlayerInSight)
@@ -162,18 +162,18 @@ public class MonsterDetect : MonoBehaviour
 
     private void OnDrawGizmosSelected()
     {
-        // ´« À§Ä¡ °è»ê
+        // ëˆˆ ìœ„ì¹˜ ê³„ì‚°
         Vector3 eyePos = trsEyes != null ? trsEyes.position : transform.position + Vector3.up * 1.2f;
-        // monSensorÀÇ Äİ¶óÀÌ´õ Å©±â °¡Á®¿À±â
+        // monSensorì˜ ì½œë¼ì´ë” í¬ê¸° ê°€ì ¸ì˜¤ê¸°
         float radius = (monSensor != null) ? monSensor.GetSensorRadius() : 5f;
-        // ½Ã¾ß Á¤¸é ±âÁØ ÁÂ/¿ì ¿Ü°û¼± °è»ê
+        // ì‹œì•¼ ì •ë©´ ê¸°ì¤€ ì¢Œ/ìš° ì™¸ê³½ì„  ê³„ì‚°
         Vector3 leftDir = Quaternion.Euler(0, -fovAngle * 0.5f, 0) * transform.forward;
         Vector3 rightDir = Quaternion.Euler(0, fovAngle * 0.5f, 0) * transform.forward;
-        // ºÎÃ¤²Ã ½Ã¾ß°¢ °æ°è¼± ±×¸®±â
+        // ë¶€ì±„ê¼´ ì‹œì•¼ê° ê²½ê³„ì„  ê·¸ë¦¬ê¸°
         Gizmos.color = Color.yellow;
         Gizmos.DrawRay(eyePos, leftDir * radius);
         Gizmos.DrawRay(eyePos, rightDir * radius);
-        // Á¤¸é ¹Ù¶óº¸´Â ¹æÇâ¼±
+        // ì •ë©´ ë°”ë¼ë³´ëŠ” ë°©í–¥ì„ 
         Gizmos.color = Color.blue;
         Gizmos.DrawRay(eyePos, transform.forward * radius);
     }

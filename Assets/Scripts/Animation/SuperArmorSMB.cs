@@ -1,9 +1,8 @@
-using Unity.VisualScripting;
 using UnityEngine;
 
 public class SuperArmorSMB : StateMachineBehaviour
 {
-    // 애니메이션 노드 진입 시 실행
+    // ?븷?땲硫붿씠?뀡 ?끂?뱶 吏꾩엯 ?떆 ?떎?뻾
     public override void OnStateEnter(Animator animator, AnimatorStateInfo stateInfo, int layerIndex)
     {
         if(animator.TryGetComponent<Player_CC>(out var player))
@@ -12,7 +11,7 @@ public class SuperArmorSMB : StateMachineBehaviour
         }
     }
 
-    // 애니메이션 노드가 끝나거나 캔슬되어 나갈 때 실행
+    // ?븷?땲硫붿씠?뀡 ?끂?뱶媛? ?걹?굹嫄곕굹 罹붿뒳?릺?뼱 ?굹媛? ?븣 ?떎?뻾
     public override void OnStateExit(Animator animator, AnimatorStateInfo stateInfo, int layerIndex)
     {
         if (animator.TryGetComponent<Player_CC>(out var player))

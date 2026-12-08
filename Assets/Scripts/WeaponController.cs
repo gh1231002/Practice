@@ -2,9 +2,9 @@ using UnityEngine;
 
 public class WeaponController : MonoBehaviour
 {
-    [Header("¹«±â µ¥ÀÌÅÍ")]
+    [Header("ë¬´ê¸° ë°ì´í„°")]
     [SerializeField] WeaponData Data;
-    [Header("°ø°İ ÆÇÁ¤ ÁöÁ¡")]
+    [Header("ê³µê²© íŒì • ì§€ì ")]
     [SerializeField] Transform AtkPoint;
 
     public WeaponData weaponData => Data;

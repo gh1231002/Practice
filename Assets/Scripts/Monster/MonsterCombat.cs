@@ -2,15 +2,15 @@ using System.Collections.Generic;
 using UnityEngine;
 
 /// <summary>
-/// ÀüÅõ ¹× È÷Æ®¹Ú½º ¸ğµâ
-/// °ø°İ ¹üÀ§ ÆÇÁ¤ ¹× ÇÇ°İ ´ë»ó¿¡ ´ëÇÑ µ¥¹ÌÁö ¿¬»êÀ» Àü´ãÇÕ´Ï´Ù.
+/// ì „íˆ¬ ë° íˆíŠ¸ë°•ìŠ¤ ëª¨ë“ˆ
+/// ê³µê²© ë²”ìœ„ íŒì • ë° í”¼ê²© ëŒ€ìƒì— ëŒ€í•œ ë°ë¯¸ì§€ ì—°ì‚°ì„ ì „ë‹´í•©ë‹ˆë‹¤.
 /// </summary>
 public class MonsterCombat : MonoBehaviour
 {
-    [Header("°ø°İ È÷Æ®¹Ú½º ¼³Á¤")]
-    [SerializeField, Tooltip("°ø°İ È÷Æ®¹Ú½º À§Ä¡")] Transform atkPoint;
-    [SerializeField, Tooltip("°ø°İ °¡´É »ç°Å¸® ¹× ÀÓÆÑÆ® ¹üÀ§ ¹İÁö¸§")] float atkDistance;
-    [SerializeField, Tooltip("Å¸°İ ´ë»ó ·¹ÀÌ¾î")] LayerMask targetLayer;
+    [Header("ê³µê²© íˆíŠ¸ë°•ìŠ¤ ì„¤ì •")]
+    [SerializeField, Tooltip("ê³µê²© íˆíŠ¸ë°•ìŠ¤ ìœ„ì¹˜")] Transform atkPoint;
+    [SerializeField, Tooltip("ê³µê²© ê°€ëŠ¥ ì‚¬ê±°ë¦¬ ë° ì„íŒ©íŠ¸ ë²”ìœ„ ë°˜ì§€ë¦„")] float atkDistance;
+    [SerializeField, Tooltip("íƒ€ê²© ëŒ€ìƒ ë ˆì´ì–´")] LayerMask targetLayer;
 
     public float AtkDistance => atkDistance;
 
@@ -18,7 +18,7 @@ public class MonsterCombat : MonoBehaviour
     float currentMotionValue;
 
     /// <summary>
-    /// AIController¿¡¼­ ÃÊ±âÈ­ ½Ã È£Ãâ
+    /// AIControllerì—ì„œ ì´ˆê¸°í™” ì‹œ í˜¸ì¶œ
     /// </summary>
     /// <param name="defaultAtkPower"></param>
     public void Init(float defaultAtkPower)
@@ -27,29 +27,29 @@ public class MonsterCombat : MonoBehaviour
     }
 
     /// <summary>
-    /// °ø°İ ¾Ö´Ï¸ŞÀÌ¼ÇÀÇ Å¸°İ ÇÁ·¹ÀÓ¿¡¼­ 1È¸ È£ÃâÇÕ´Ï´Ù.
+    /// ê³µê²© ì• ë‹ˆë©”ì´ì…˜ì˜ íƒ€ê²© í”„ë ˆì„ì—ì„œ 1íšŒ í˜¸ì¶œí•©ë‹ˆë‹¤.
     /// </summary>
     public void OnHitImpact(float damageMultiplier)
     {
-        // ¸ó½ºÅÍ ¸ğ¼Ç °è¼ö °¡Á®¿È
+        // ëª¬ìŠ¤í„° ëª¨ì…˜ ê³„ìˆ˜ ê°€ì ¸ì˜´
         currentMotionValue = damageMultiplier;
 
-        // atkPoint ¹ÌÁöÁ¤ ½Ã ¸ó½ºÅÍ Á¤¸é 1.5m, ³ôÀÌ 1.0m¸¦ ±âÁØÁ¡À¸·Î ÀÚµ¿ ¼³Á¤
+        // atkPoint ë¯¸ì§€ì • ì‹œ ëª¬ìŠ¤í„° ì •ë©´ 1.5m, ë†’ì´ 1.0më¥¼ ê¸°ì¤€ì ìœ¼ë¡œ ìë™ ì„¤ì •
         Vector3 center = atkPoint != null
             ? atkPoint.position
             : transform.position + transform.forward * 1.5f + Vector3.up * 1.0f;
 
-        // ÀÓÆÑÆ® ¼ø°£ ±¸Çü ¹üÀ§¸¦ ÅëÇÑ Å¸±ê °Ë»ç
+        // ì„íŒ©íŠ¸ ìˆœê°„ êµ¬í˜• ë²”ìœ„ë¥¼ í†µí•œ íƒ€ê¹ƒ ê²€ì‚¬
         Collider[] hitTargets = Physics.OverlapSphere(center, AtkDistance, targetLayer);
 
         foreach(Collider target in hitTargets)
         {
-            // ÀÚ½Ä Ãæµ¹Ã¼¿Í ÃÖ»óÀ§ ¿ÀºêÁ§Æ® ¸ğµÎ¿¡¼­ ITakeDamage È®ÀÎ
+            // ìì‹ ì¶©ëŒì²´ì™€ ìµœìƒìœ„ ì˜¤ë¸Œì íŠ¸ ëª¨ë‘ì—ì„œ ITakeDamage í™•ì¸
             ITakeDamageWithReaction damage = target.GetComponent<ITakeDamageWithReaction>() ?? target.GetComponentInParent<ITakeDamageWithReaction>();
 
             if(damage != null)
             {
-                // ¸ó½ºÅÍ °ø°İ µ¥¹ÌÁö °è»ê
+                // ëª¬ìŠ¤í„° ê³µê²© ë°ë¯¸ì§€ ê³„ì‚°
                 float finalDamage = currentAtkPower * currentMotionValue;
                 damage.TakeDamage(gameObject, finalDamage, HitReactionType.Normal);
                 break;
@@ -57,7 +57,7 @@ public class MonsterCombat : MonoBehaviour
         }
     }
 
-    // ¿¡µğÅÍ ¾À ºä¿¡¼­ °ø°İ ¹üÀ§¸¦ ½Ã°¢È­ÇÏ´Â ±âÁî¸ğ
+    // ì—ë””í„° ì”¬ ë·°ì—ì„œ ê³µê²© ë²”ìœ„ë¥¼ ì‹œê°í™”í•˜ëŠ” ê¸°ì¦ˆëª¨
     private void OnDrawGizmosSelected()
     {
         if (atkPoint == null) return;

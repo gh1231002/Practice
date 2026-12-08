@@ -36667,7 +36667,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: a2c82edc2917eef459eeed952e0d123f, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::SceneAudioController
-  bgmClip: {fileID: 0}
+  bgmClip: {fileID: 8300000, guid: b9b7c43619c072b4188a6daa422f47ee, type: 3}
   fadeDuration: 1
 --- !u!4 &844490203
 Transform:

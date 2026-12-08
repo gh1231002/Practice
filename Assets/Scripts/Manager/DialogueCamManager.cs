@@ -5,9 +5,9 @@ public class DialogueCamManager : MonoBehaviour
 {
     public static DialogueCamManager Instance { get; private set; }
 
-    [Header("½Ã³×¸Ó½Å ´ëÈ­ Ä«¸Ş¶ó")]
+    [Header("ì‹œë„¤ë¨¸ì‹  ëŒ€í™” ì¹´ë©”ë¼")]
     [SerializeField] CinemachineCamera DialogueCam;
-    [Header("Ä«¸Ş¶ó ¿ÀÇÁ¼Â ¼³Á¤")]
+    [Header("ì¹´ë©”ë¼ ì˜¤í”„ì…‹ ì„¤ì •")]
     [SerializeField] Vector3 CamOffset;
 
 
@@ -26,8 +26,8 @@ public class DialogueCamManager : MonoBehaviour
     public void StartDialogueCam(InteractNpc npc)
     {
         if (DialogueCam == null) return;
-        //npcÀ§Ä¡¸¦ ±âÁØÀ¸·Î Ä«¸Ş¶óÀÇ À§Ä¡¸¦ °è»êÇØ¼­ ¹èÄ¡
-        //npc°¡ ¹Ù¶óº¸´Â ¹æÇâ ±âÁØÀ¸·Î
+        //npcìœ„ì¹˜ë¥¼ ê¸°ì¤€ìœ¼ë¡œ ì¹´ë©”ë¼ì˜ ìœ„ì¹˜ë¥¼ ê³„ì‚°í•´ì„œ ë°°ì¹˜
+        //npcê°€ ë°”ë¼ë³´ëŠ” ë°©í–¥ ê¸°ì¤€ìœ¼ë¡œ
         Transform HeadTrs = npc.LookTarget;
         Vector3 targetPos = HeadTrs.position
                           + (HeadTrs.forward * CamOffset.z)
@@ -35,9 +35,9 @@ public class DialogueCamManager : MonoBehaviour
                           + (Vector3.up * CamOffset.y);
 
         DialogueCam.transform.position = targetPos;
-        //npc¸¦ ¹Ù¶óº¸°Ô ¼³Á¤
+        //npcë¥¼ ë°”ë¼ë³´ê²Œ ì„¤ì •
         DialogueCam.LookAt = HeadTrs;
-        //ÇÃ·¹ÀÌ¾î Ä«¸Ş¶óº¸´Ù °ªÀ» ¿Ã·Á¼­ ÀüÈ¯
+        //í”Œë ˆì´ì–´ ì¹´ë©”ë¼ë³´ë‹¤ ê°’ì„ ì˜¬ë ¤ì„œ ì „í™˜
         DialogueCam.Priority.Value = 20;
     }
 

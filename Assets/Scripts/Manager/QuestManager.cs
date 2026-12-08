@@ -26,6 +26,31 @@ public class QuestManager : MonoBehaviour
     [SerializeField] List<QuestData> CompletedQuests = new List<QuestData>();
     public IReadOnlyList<QuestProgress> ActiveQuestList => ActiveQuests;
     public IReadOnlyList<QuestData> CompletedQuestList => CompletedQuests;
+
+    /// <summary>
+    /// 무기 선택 보상이 있는 퀘스트를 하나 이상 완료했는지 확인한다.
+    /// 초반 무기 지급 퀘스트 완료 후 상점 무기 구매를 해금하는 데 사용한다.
+    /// </summary>
+    public bool HasCompletedWeaponRewardQuest
+    {
+        get
+        {
+            foreach (QuestData quest in CompletedQuests)
+            {
+                if (quest == null || quest.choices == null)
+                    continue;
+
+                foreach (QuestData.ChoiceData choice in quest.choices)
+                {
+                    if (choice != null && choice.WeaponDate != null)
+                        return true;
+                }
+            }
+
+            return false;
+        }
+    }
+    
     [Header("QuestTrackerUi 스크립트")]
     [SerializeField] QuestUi questUi;
 

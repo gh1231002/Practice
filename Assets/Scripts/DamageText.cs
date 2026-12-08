@@ -5,9 +5,9 @@ using UnityEngine.Pool;
 
 public class DamageText : MonoBehaviour
 {
-    [Header("ÅØ½ºÆ® ¼³Á¤")]
-    [SerializeField, Tooltip("ÅØ½ºÆ® À¯Áö ½Ã°£")] float Duration;
-    [SerializeField, Tooltip("ÅØ½ºÆ®°¡ ¿Ã¶ó°¡´Â ³ôÀÌ")] float RisingHeight;
+    [Header("í…ìŠ¤íŠ¸ ì„¤ì •")]
+    [SerializeField, Tooltip("í…ìŠ¤íŠ¸ ìœ ì§€ ì‹œê°„")] float Duration;
+    [SerializeField, Tooltip("í…ìŠ¤íŠ¸ê°€ ì˜¬ë¼ê°€ëŠ” ë†’ì´")] float RisingHeight;
 
 
     TextMeshPro textMesh;
@@ -25,13 +25,13 @@ public class DamageText : MonoBehaviour
         targetPool = pool;
 
         textMesh.text = Mathf.RoundToInt(damageAmount).ToString();
-        textMesh.color = color; // »ö»ó/Åõ¸íµµ ÃÊ±âÈ­
+        textMesh.color = color; // ìƒ‰ìƒ/íˆ¬ëª…ë„ ì´ˆê¸°í™”
 
         StartCoroutine(AnimateRoutine());
     }
 
     /// <summary>
-    /// ÇÁ¸®ÆÕ »ı¼º ÈÄ À§·Î ¿Ã¶ó°¡´Â ¿¬ÃâÀ» À§ÇÑ ÄÚ·çÆ¾
+    /// í”„ë¦¬íŒ¹ ìƒì„± í›„ ìœ„ë¡œ ì˜¬ë¼ê°€ëŠ” ì—°ì¶œì„ ìœ„í•œ ì½”ë£¨í‹´
     /// </summary>
     /// <returns></returns>
     private IEnumerator AnimateRoutine()
@@ -43,16 +43,16 @@ public class DamageText : MonoBehaviour
 
         while(timer < duration)
         {
-            // Ç×»ó Ä«¸Ş¶ó¸¦ ¹Ù¶óº¸µµ·Ï ¼³Á¤
+            // í•­ìƒ ì¹´ë©”ë¼ë¥¼ ë°”ë¼ë³´ë„ë¡ ì„¤ì •
             if(Camera.main != null)
             {
                 transform.rotation = Camera.main.transform.rotation;
             }
 
-            // À§·Î ÀÌµ¿
+            // ìœ„ë¡œ ì´ë™
             transform.position = Vector3.Lerp(startPos, targetPos, timer / duration);
 
-            // ¾ËÆÄ°ª ÆäÀÌµå ¾Æ¿ô
+            // ì•ŒíŒŒê°’ í˜ì´ë“œ ì•„ì›ƒ
             Color c = textMesh.color;
             c.a = Mathf.Lerp(1f, 0f, timer / duration);
             textMesh.color = c;
@@ -61,8 +61,8 @@ public class DamageText : MonoBehaviour
             yield return null;
         }
 
-        // ¿¬Ãâ ¿Ï·á ÈÄ ¿ÀºêÁ§Æ® ºñÈ°¼ºÈ­
-        // ¿ÀºêÁ§Æ® Ç®·Î ¹İ³³
+        // ì—°ì¶œ ì™„ë£Œ í›„ ì˜¤ë¸Œì íŠ¸ ë¹„í™œì„±í™”
+        // ì˜¤ë¸Œì íŠ¸ í’€ë¡œ ë°˜ë‚©
         targetPool?.Release(this);
     }
 }

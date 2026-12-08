@@ -5,27 +5,27 @@ using UnityEngine.AI;
 using UnityEngine.Pool;
 
 /// <summary>
-/// ¸ó½ºÅÍ ½ºÆù ¹× ¸®½ºÆù °ü¸®ÀÚ
-/// ÁöÁ¤µÈ Æ®¸®°Å ¿µ¿ª ³»¿¡¼­ NavMesh À§Ä¡¸¦ °Ë»çÇÏ¿© ¿ÀºêÁ§Æ® Ç® ¹æ½ÄÀ¸·Î ¸ó½ºÅÍ¸¦ ½ºÆùÇÕ´Ï´Ù.
+/// ëª¬ìŠ¤í„° ìŠ¤í° ë° ë¦¬ìŠ¤í° ê´€ë¦¬ì
+/// ì§€ì •ëœ íŠ¸ë¦¬ê±° ì˜ì—­ ë‚´ì—ì„œ NavMesh ìœ„ì¹˜ë¥¼ ê²€ì‚¬í•˜ì—¬ ì˜¤ë¸Œì íŠ¸ í’€ ë°©ì‹ìœ¼ë¡œ ëª¬ìŠ¤í„°ë¥¼ ìŠ¤í°í•©ë‹ˆë‹¤.
 /// </summary>
 public class MonsterSpawner : MonoBehaviour
 {
-    [Header("½ºÆù ¼³Á¤")]
-    [SerializeField, Tooltip("¼ÒÈ¯ÇÒ ¸ó½ºÅÍ ÇÁ¸®ÆÕ")] GameObject monsterPrefab;
-    [SerializeField, Tooltip("¸ó½ºÅÍ ¼øÂû ¹× ½ºÆù ¹üÀ§")] Collider spawnAreaCollider;
-    [SerializeField, Tooltip("ÃÖÃÊ ¾À ½ÃÀÛ½Ã »ı¼ºÇÒ ¸ó½ºÅÍ ¼ö·®")] int initialCount = 5;
-    [SerializeField, Tooltip("¿ÀºêÁ§Æ® Ç®¿¡¼­ °ü¸®ÇÒ ÃÖ´ë ¸ó½ºÅÍ ¼ö·®")] int maxCapacity = 10;
-    [SerializeField, Tooltip("»ç¸Á ¸ğ¼Ç Àç»ı ÈÄ Ç® ¼ö³³ ´ë±â½Ã°£")] float deathDelay = 3f;
-    [SerializeField, Tooltip("¸®½ºÆù ´ë±â½Ã°£")] float respawnDelay = 5f;
+    [Header("ìŠ¤í° ì„¤ì •")]
+    [SerializeField, Tooltip("ì†Œí™˜í•  ëª¬ìŠ¤í„° í”„ë¦¬íŒ¹")] GameObject monsterPrefab;
+    [SerializeField, Tooltip("ëª¬ìŠ¤í„° ìˆœì°° ë° ìŠ¤í° ë²”ìœ„")] Collider spawnAreaCollider;
+    [SerializeField, Tooltip("ìµœì´ˆ ì”¬ ì‹œì‘ì‹œ ìƒì„±í•  ëª¬ìŠ¤í„° ìˆ˜ëŸ‰")] int initialCount = 5;
+    [SerializeField, Tooltip("ì˜¤ë¸Œì íŠ¸ í’€ì—ì„œ ê´€ë¦¬í•  ìµœëŒ€ ëª¬ìŠ¤í„° ìˆ˜ëŸ‰")] int maxCapacity = 10;
+    [SerializeField, Tooltip("ì‚¬ë§ ëª¨ì…˜ ì¬ìƒ í›„ í’€ ìˆ˜ë‚© ëŒ€ê¸°ì‹œê°„")] float deathDelay = 3f;
+    [SerializeField, Tooltip("ë¦¬ìŠ¤í° ëŒ€ê¸°ì‹œê°„")] float respawnDelay = 5f;
 
-    [Header("NavMesh »ùÇÃ¸µ ¼³Á¤")]
-    [SerializeField, Tooltip("¹«ÀÛÀ§ ÁÂÇ¥ ÃßÃâ ½Ã NavMesh ÁöÇüÀ» ÀÎ½ÄÇÒ Å½»ö ¹İ°æ")] float navMeshSampleDistance = 2f;
+    [Header("NavMesh ìƒ˜í”Œë§ ì„¤ì •")]
+    [SerializeField, Tooltip("ë¬´ì‘ìœ„ ì¢Œí‘œ ì¶”ì¶œ ì‹œ NavMesh ì§€í˜•ì„ ì¸ì‹í•  íƒìƒ‰ ë°˜ê²½")] float navMeshSampleDistance = 2f;
 
     private IObjectPool<GameObject> monsterPool;
 
     private void Awake()
     {
-        // À¯´ÏÆ¼ ³»Àå ObjectPool ÃÊ±âÈ­
+        // ìœ ë‹ˆí‹° ë‚´ì¥ ObjectPool ì´ˆê¸°í™”
         monsterPool = new ObjectPool<GameObject>(
             createFunc: CreateMonster,
             actionOnGet: OnGetMonster,
@@ -38,7 +38,7 @@ public class MonsterSpawner : MonoBehaviour
 
     private void Start()
     {
-        // ÃÊ±â ¹èÄ¡
+        // ì´ˆê¸° ë°°ì¹˜
         for( int i = 0; i < initialCount; i++ )
         {
             SpawnMonster();
@@ -66,34 +66,34 @@ public class MonsterSpawner : MonoBehaviour
     }
 
     /// <summary>
-    /// NavMesh °Ë»ç ÈÄ Ç®¿¡¼­ ¸ó½ºÅÍ ÃßÃâ ¹× ¹èÄ¡
+    /// NavMesh ê²€ì‚¬ í›„ í’€ì—ì„œ ëª¬ìŠ¤í„° ì¶”ì¶œ ë° ë°°ì¹˜
     /// </summary>
     public void SpawnMonster()
     {
-        // ½ºÆù ¿µ¿ª ³»¿¡¼­ À¯È¿ÇÑ NavMesh ÁÂÇ¥ °Ë»ö
+        // ìŠ¤í° ì˜ì—­ ë‚´ì—ì„œ ìœ íš¨í•œ NavMesh ì¢Œí‘œ ê²€ìƒ‰
         if(TryGetNavMeshPosition(out Vector3 spawnPos))
         {
-            // ¿ÀºêÁ§Æ® Ç®¿¡¼­ ¸ó½ºÅÍ °¡Á®¿À±â
+            // ì˜¤ë¸Œì íŠ¸ í’€ì—ì„œ ëª¬ìŠ¤í„° ê°€ì ¸ì˜¤ê¸°
             GameObject monsterObj = monsterPool.Get();
 
             monsterObj.transform.position = spawnPos;
 
             monsterObj.SetActive(true);
 
-            // NavMeshAgent Warp Ã³¸®·Î À§Ä¡ ÀÌµ¿ ¹ö±× ¹æÁö
+            // NavMeshAgent Warp ì²˜ë¦¬ë¡œ ìœ„ì¹˜ ì´ë™ ë²„ê·¸ ë°©ì§€
             if (monsterObj.TryGetComponent<NavMeshAgent>(out var agent))
             {
                 agent.enabled = true;
                 agent.Warp(spawnPos);
             }
 
-            // AI ½ºÅ©¸³Æ® ¹× ¼øÂû ¿µ¿ª ÇÒ´ç
+            // AI ìŠ¤í¬ë¦½íŠ¸ ë° ìˆœì°° ì˜ì—­ í• ë‹¹
             if (monsterObj.TryGetComponent<MonsterAIController>(out var ai))
             {
                 ai.SetPatrolRange(spawnAreaCollider);
             }
 
-            // spawnAreaCollider¿¡ MonsterSensor ÄÄÆ÷³ÍÆ®°¡ ºÙ¾îÀÖ´Ù¸é Àü´Ş
+            // spawnAreaColliderì— MonsterSensor ì»´í¬ë„ŒíŠ¸ê°€ ë¶™ì–´ìˆë‹¤ë©´ ì „ë‹¬
             if(monsterObj.TryGetComponent<MonsterDetect>(out var detect))
             {
                 if(spawnAreaCollider.TryGetComponent<MonsterSensor>(out var sensor))
@@ -102,19 +102,19 @@ public class MonsterSpawner : MonoBehaviour
                 }
             }
 
-            // AI ¹× ½ºÅÈ »óÅÂ ÃÊ±âÈ­
+            // AI ë° ìŠ¤íƒ¯ ìƒíƒœ ì´ˆê¸°í™”
             if(ai != null)
             {
                 ai.InitAI();
             }
 
-            // »ç¸Á ÀÌº¥Æ® ÀÏÈ¸¼º ±¸µ¶ ¿¬µ¿
+            // ì‚¬ë§ ì´ë²¤íŠ¸ ì¼íšŒì„± êµ¬ë… ì—°ë™
             if(monsterObj.TryGetComponent<MonsterStats>(out var stats))
             {
                 Action death = null;
                 death = () =>
                 {
-                    // ÀÌº¥Æ® Áßº¹ È£Ãâ ¹× ¸Ş¸ğ¸® ´©¼ö¸¦ ¸·±â À§ÇØ ±¸µ¶ ÇØÁ¦
+                    // ì´ë²¤íŠ¸ ì¤‘ë³µ í˜¸ì¶œ ë° ë©”ëª¨ë¦¬ ëˆ„ìˆ˜ë¥¼ ë§‰ê¸° ìœ„í•´ êµ¬ë… í•´ì œ
                     stats.OnDeath -= death;
                     StartCoroutine(DespawnAndRespawnRountine(monsterObj));
                 };
@@ -123,31 +123,31 @@ public class MonsterSpawner : MonoBehaviour
         }
         else
         {
-            Debug.LogWarning("[MonsterSpawner] À¯È¿ÇÑ NavMesh ½ºÆù À§Ä¡¸¦ Ã£Áö ¸øÇß½À´Ï´Ù.");
+            Debug.LogWarning("[MonsterSpawner] ìœ íš¨í•œ NavMesh ìŠ¤í° ìœ„ì¹˜ë¥¼ ì°¾ì§€ ëª»í–ˆìŠµë‹ˆë‹¤.");
         }
     }
 
     /// <summary>
-    /// Äİ¶óÀÌ´õ Æ®¸®°Å ¹üÀ§ ³» ¹«ÀÛÀ§ ÁÂÇ¥ ÃßÃâ ÈÄ À¯È¿ NavMesh °Ë»ç
+    /// ì½œë¼ì´ë” íŠ¸ë¦¬ê±° ë²”ìœ„ ë‚´ ë¬´ì‘ìœ„ ì¢Œí‘œ ì¶”ì¶œ í›„ ìœ íš¨ NavMesh ê²€ì‚¬
     /// </summary>
     /// <param name="resultPos"></param>
     /// <returns></returns>
     private bool TryGetNavMeshPosition(out Vector3 resultPos)
     {
         Bounds bounds = spawnAreaCollider.bounds;
-        // ÃÖ´ë Àç½Ãµµ È½¼ö
+        // ìµœëŒ€ ì¬ì‹œë„ íšŸìˆ˜
         int maxAttempts = 30;
 
         for( int i = 0;i < maxAttempts; i++ )
         {
-            // Äİ¶óÀÌ´õ Bounds ÃÖ¼Ò/ÃÖ´ë ¹üÀ§ ¾È¿¡¼­ ¹«ÀÛÀ§ x, z ÃßÃâ
+            // ì½œë¼ì´ë” Bounds ìµœì†Œ/ìµœëŒ€ ë²”ìœ„ ì•ˆì—ì„œ ë¬´ì‘ìœ„ x, z ì¶”ì¶œ
             Vector3 randomPoint = new Vector3(
                 UnityEngine.Random.Range(bounds.min.x, bounds.max.x),
                 bounds.min.y,
                 UnityEngine.Random.Range(bounds.min.z, bounds.max.z)
                 );
 
-            // ÇØ´ç ÁÂÇ¥°¡ À¯È¿ÇÑ NavMesh ¿µ¿ª³»¿¡ ÀÖ´ÂÁö È®ÀÎ
+            // í•´ë‹¹ ì¢Œí‘œê°€ ìœ íš¨í•œ NavMesh ì˜ì—­ë‚´ì— ìˆëŠ”ì§€ í™•ì¸
             if(NavMesh.SamplePosition(randomPoint, out NavMeshHit hit, navMeshSampleDistance, NavMesh.AllAreas))
             {
                 resultPos = hit.position;
@@ -160,22 +160,22 @@ public class MonsterSpawner : MonoBehaviour
     }
 
     /// <summary>
-    /// »ç¸Á ¾Ö´Ï¸ŞÀÌ¼Ç -> Ç® ¼ö³³ -> ¸®½ºÆù ´ë±â -> Àç¼ÒÈ¯ Èå¸§ Á¦¾î
+    /// ì‚¬ë§ ì• ë‹ˆë©”ì´ì…˜ -> í’€ ìˆ˜ë‚© -> ë¦¬ìŠ¤í° ëŒ€ê¸° -> ì¬ì†Œí™˜ íë¦„ ì œì–´
     /// </summary>
     /// <param name="monsterObj"></param>
     /// <returns></returns>
     private IEnumerator DespawnAndRespawnRountine(GameObject monsterObj)
     {
-        // »ç¸Á ¸ğ¼ÇÀÌ ³¡³¯ ¶§±îÁö ´ë±â
+        // ì‚¬ë§ ëª¨ì…˜ì´ ëë‚  ë•Œê¹Œì§€ ëŒ€ê¸°
         yield return new WaitForSeconds(deathDelay);
 
-        // ¿ÀºêÁ§Æ® Ç®·Î ¹İÈ¯
+        // ì˜¤ë¸Œì íŠ¸ í’€ë¡œ ë°˜í™˜
         monsterPool.Release(monsterObj);
 
-        // ¸®½ºÆù ½Ã°£ ´ë±â
+        // ë¦¬ìŠ¤í° ì‹œê°„ ëŒ€ê¸°
         yield return new WaitForSeconds(respawnDelay);
 
-        // Àç¼ÒÈ¯
+        // ì¬ì†Œí™˜
         SpawnMonster();
     }
 }

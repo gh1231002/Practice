@@ -126,7 +126,7 @@ public class Player_CC : MonoBehaviour, ITakeDamageWithReaction
     }
     public bool ReturnWeaponUnlock()
     {
-        return false;
+        return QuestManager.instance != null && QuestManager.instance.HasCompletedWeaponRewardQuest;
     }
     public void OnSlashAttack()
     {

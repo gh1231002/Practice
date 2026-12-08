@@ -14,9 +14,9 @@ public class CinemachineInputController : MonoBehaviour
     private void Update()
     {
         if(UiManager.Instance == null || InputAxisController == null) return;
-        //ui¸Å´ÏÀúÀÇ Ä¿¼­ »óÅÂ¸¦ È®ÀÎÇÏ¿© input on/off Á¶Àı
+        //uië§¤ë‹ˆì €ì˜ ì»¤ì„œ ìƒíƒœë¥¼ í™•ì¸í•˜ì—¬ input on/off ì¡°ì ˆ
         isInputState = UiManager.Instance.CurrentCursorState();
-        //Ä¿¼­ onÀÌ¶ó¸é ÀÔ·Â ºñÈ°¼ºÈ­
+        //ì»¤ì„œ onì´ë¼ë©´ ì…ë ¥ ë¹„í™œì„±í™”
         InputAxisController.enabled = !isInputState;
     }
 }

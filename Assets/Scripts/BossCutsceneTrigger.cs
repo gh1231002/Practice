@@ -18,7 +18,7 @@ public class BossCutsceneTrigger : MonoBehaviour
             {
                 cutsceneManager.StartBossCutscene();
             }
-            // Æ®¸®°Å Äİ¶óÀÌ´õ ºñÈ°¼ºÈ­ (Áßº¹ ½ÇÇà ¹æÁö)
+            // íŠ¸ë¦¬ê±° ì½œë¼ì´ë” ë¹„í™œì„±í™” (ì¤‘ë³µ ì‹¤í–‰ ë°©ì§€)
             GetComponent<Collider>().enabled = false;
         }
     }

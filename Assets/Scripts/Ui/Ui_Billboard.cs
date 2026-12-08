@@ -16,7 +16,7 @@ public class Ui_Billboard : MonoBehaviour
     {
         if (TrsCam == null) return;
 
-        // Ã¼·Â¹Ù°¡ Ç×»ó Ä«¸Ş¶óÀÇ ¹Ù¶óº¸´Â ¹æÇâ°ú ÆòÇàÇÏµµ·Ï È¸Àü °íÁ¤
+        // ì²´ë ¥ë°”ê°€ í•­ìƒ ì¹´ë©”ë¼ì˜ ë°”ë¼ë³´ëŠ” ë°©í–¥ê³¼ í‰í–‰í•˜ë„ë¡ íšŒì „ ê³ ì •
         transform.forward = TrsCam.forward;
     }
 }

@@ -11,13 +11,13 @@ public class BossHpBarUi : MonoBehaviour
     MonsterStats currentBossStats;
 
     /// <summary>
-    /// º¸½º MonsterStats¸¦ Àü´Ş¹Ş¾Æ ÀÌº¥Æ®¸¦ ±¸µ¶ÇÏ°í UI¸¦ ÃÊ±âÈ­ÇÕ´Ï´Ù.
+    /// ë³´ìŠ¤ MonsterStatsë¥¼ ì „ë‹¬ë°›ì•„ ì´ë²¤íŠ¸ë¥¼ êµ¬ë…í•˜ê³  UIë¥¼ ì´ˆê¸°í™”í•©ë‹ˆë‹¤.
     /// </summary>
     /// <param name="bossStats"></param>
     /// <param name="bossName"></param>
     public void BindBoss(MonsterStats bossStats, string bossName)
     {
-        // ±âÁ¸ ±¸µ¶ ÇØÁ¦
+        // ê¸°ì¡´ êµ¬ë… í•´ì œ
         UnbindBoss();
 
         currentBossStats = bossStats;
@@ -26,11 +26,11 @@ public class BossHpBarUi : MonoBehaviour
         if (bossHpText != null) bossHpText.text = $"{currentBossStats.CurHp / currentBossStats.MaxHp}";
         if(currentBossStats != null)
         {
-            // MonsterStatsÀÇ ÀÌº¥Æ®¿¡ UI °»½Å ÇÔ¼ö µî·Ï
+            // MonsterStatsì˜ ì´ë²¤íŠ¸ì— UI ê°±ì‹  í•¨ìˆ˜ ë“±ë¡
             currentBossStats.OnHpChanged += UpdateHpBar;
             currentBossStats.OnDeath += OnBossDeath;
 
-            // ÃÊ±â Ã¼·Â »óÅÂ ¹İ¿µ
+            // ì´ˆê¸° ì²´ë ¥ ìƒíƒœ ë°˜ì˜
             UpdateHpBar(currentBossStats.CurHp, currentBossStats.MaxHp);
         }
 
@@ -43,8 +43,8 @@ public class BossHpBarUi : MonoBehaviour
         {
             hpBar.value = curHp / maxHp;
 
-            // ÅØ½ºÆ® Ç¥½Ã´Â Á¤¼ö·Î º¯È¯ÇÏ¿© °¡µ¶¼º È®º¸
-            // 0.1ÀÌ¶óµµ »ì¾ÆÀÖ´Ù¸é 1·Î Ç¥½Ã
+            // í…ìŠ¤íŠ¸ í‘œì‹œëŠ” ì •ìˆ˜ë¡œ ë³€í™˜í•˜ì—¬ ê°€ë…ì„± í™•ë³´
+            // 0.1ì´ë¼ë„ ì‚´ì•„ìˆë‹¤ë©´ 1ë¡œ í‘œì‹œ
             int displayCurHp = Mathf.CeilToInt(curHp);
             int displayMaxHp = Mathf.RoundToInt(maxHp);
 
@@ -55,7 +55,7 @@ public class BossHpBarUi : MonoBehaviour
     private void OnBossDeath()
     {
         UnbindBoss();
-        gameObject.SetActive(false); // º¸½º »ç¸Á½Ã UI²¨Áü
+        gameObject.SetActive(false); // ë³´ìŠ¤ ì‚¬ë§ì‹œ UIêº¼ì§
     }
 
     private void UnbindBoss()

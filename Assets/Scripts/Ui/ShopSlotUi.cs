@@ -4,7 +4,7 @@ using UnityEngine.UI;
 
 public class ShopSlotUi : MonoBehaviour
 {
-    [Header("Ui ¿¬°á")]
+    [Header("Ui ì—°ê²°")]
     [SerializeField] ItemData itemData;
     [SerializeField] Button BtnBuy;
     [SerializeField] TextMeshProUGUI BtnBuyText;
@@ -26,87 +26,87 @@ public class ShopSlotUi : MonoBehaviour
         }
     }
 
-    // ±¸¸Å ¹öÆ° Å¬¸¯ ½Ã
+    // êµ¬ë§¤ ë²„íŠ¼ í´ë¦­ ì‹œ
     private void BuyButtonClick()
     {
         if (inventory == null || itemData == null) return;
 
-        // ¹«±â ¾ÆÀÌÅÛÀÎ °æ¿ì ½ÇÁ¦ ±¸¸Å Á÷Àü¿¡µµ ¾ğ¶ô Á¶°Ç È®ÀÎ
+        // ë¬´ê¸° ì•„ì´í…œì¸ ê²½ìš° ì‹¤ì œ êµ¬ë§¤ ì§ì „ì—ë„ ì–¸ë½ ì¡°ê±´ í™•ì¸
         if(itemData is WeaponData && !CanPurchaseWeapon())
         {
-            // Á¶°ÇÀÌ ÃæÁ·µÇÁö ¾Ê¾Ò´Ù¸é ±¸¸ÅÇÏÁö ¾Ê°í ¹öÆ° »óÅÂ °»½Å
+            // ì¡°ê±´ì´ ì¶©ì¡±ë˜ì§€ ì•Šì•˜ë‹¤ë©´ êµ¬ë§¤í•˜ì§€ ì•Šê³  ë²„íŠ¼ ìƒíƒœ ê°±ì‹ 
             RefreshSlot();
             return;
         }
 
-        // ÀÎº¥Åä¸®¿¡ ¾ÆÀÌÅÛ Ãß°¡ÇÏ°í ¼º°ø ¿©ºÎ¸¦ È®ÀÎÇÑ´Ù
+        // ì¸ë²¤í† ë¦¬ì— ì•„ì´í…œ ì¶”ê°€í•˜ê³  ì„±ê³µ ì—¬ë¶€ë¥¼ í™•ì¸í•œë‹¤
         bool success = inventory.Additem(itemData, 1);
 
-        // ÀÎº¥Åä¸®¿¡ ¾ÆÀÌÅÛÀ» ³ÖÁö ¸øÇß´Ù¸é ±¸¸Å ¼º°ø Ã³¸®¸¦ ÇÏÁö ¾Ê´Â´Ù
+        // ì¸ë²¤í† ë¦¬ì— ì•„ì´í…œì„ ë„£ì§€ ëª»í–ˆë‹¤ë©´ êµ¬ë§¤ ì„±ê³µ ì²˜ë¦¬ë¥¼ í•˜ì§€ ì•ŠëŠ”ë‹¤
         if(!success)
         {
             RefreshSlot();
             if(UiManager.Instance != null)
             {
-                UiManager.Instance.StartNoticePanel("ÀÎº¥Åä¸® °ø°£ÀÌ ºÎÁ·ÇÕ´Ï´Ù.");
+                UiManager.Instance.StartNoticePanel("ì¸ë²¤í† ë¦¬ ê³µê°„ì´ ë¶€ì¡±í•©ë‹ˆë‹¤.");
             }
             return;
         }
 
-        // ±¸¸Å ¼º°ø notice panel ¶ç¿ò
-        UiManager.Instance.StartNoticePanel("±¸¸Å ¼º°ø");
-        // ±¸¸Å ÈÄ ¹öÆ° »óÅÂ Àç°»½Å ( ¹«±â ±¸¸Å½Ã Áï½Ã ¼ÒÀ¯ÁßÀ¸·Î º¯°æ )
+        // êµ¬ë§¤ ì„±ê³µ notice panel ë„ì›€
+        UiManager.Instance.StartNoticePanel("êµ¬ë§¤ ì„±ê³µ");
+        // êµ¬ë§¤ í›„ ë²„íŠ¼ ìƒíƒœ ì¬ê°±ì‹  ( ë¬´ê¸° êµ¬ë§¤ì‹œ ì¦‰ì‹œ ì†Œìœ ì¤‘ìœ¼ë¡œ ë³€ê²½ )
         RefreshSlot();
     }
 
-    // ½½·Ô °»½Å ÇÔ¼ö (»óÁ¡ Ã¢ÀÌ ¿­¸®°Å³ª ÀÎº¥Åä¸®°¡ º¯°æµÉ ¶§)
+    // ìŠ¬ë¡¯ ê°±ì‹  í•¨ìˆ˜ (ìƒì  ì°½ì´ ì—´ë¦¬ê±°ë‚˜ ì¸ë²¤í† ë¦¬ê°€ ë³€ê²½ë  ë•Œ)
     public void RefreshSlot()
     {
         if(itemData == null || inventory == null || player == null) return;
 
-        // ¹«±â ¾ÆÀÌÅÛÀÎ °æ¿ì ¼ÒÁö/ÀåÂø ¿©ºÎ È®ÀÎ
+        // ë¬´ê¸° ì•„ì´í…œì¸ ê²½ìš° ì†Œì§€/ì¥ì°© ì—¬ë¶€ í™•ì¸
         if(itemData is WeaponData weaponData)
         {
-            // ÇöÀç ÀåÂø ÁßÀÎÁö
+            // í˜„ì¬ ì¥ì°© ì¤‘ì¸ì§€
             bool isEquipped = (player.CurrentWeaponData == weaponData);
-            // ÀÎº¥Åä¸®¿¡ º¸°ü ÁßÀÎÁö
+            // ì¸ë²¤í† ë¦¬ì— ë³´ê´€ ì¤‘ì¸ì§€
             bool inInventory = inventory.HasItem(weaponData);
 
             if (isEquipped || inInventory)
             {
-                // ¹öÆ° Àá±İ
+                // ë²„íŠ¼ ì ê¸ˆ
                 BtnBuy.interactable = false;
-                BtnBuyText.text = isEquipped ? "ÀåÂøÁß" : "º¸À¯Áß";
+                BtnBuyText.text = isEquipped ? "ì¥ì°©ì¤‘" : "ë³´ìœ ì¤‘";
                 return;
             }
 
-            // ¹«±â ÇØ±İÀ» ¿Ï·áÇß°Å³ª µğ¹ö±×¸ğµå·Î ¾ğ¶ôÇß´ÂÁö È®ÀÎ
+            // ë¬´ê¸° í•´ê¸ˆì„ ì™„ë£Œí–ˆê±°ë‚˜ ë””ë²„ê·¸ëª¨ë“œë¡œ ì–¸ë½í–ˆëŠ”ì§€ í™•ì¸
             if (!CanPurchaseWeapon())
             {
                 BtnBuy.interactable = false;
-                BtnBuyText.text = "±¸¸ÅºÒ°¡";
+                BtnBuyText.text = "êµ¬ë§¤ë¶ˆê°€";
                 return;
             }
         }
 
-        // ¼Òºñ¼º ¾ÆÀÌÅÛÀÌ°Å³ª ¹Ì¼ÒÁö ¹«±âÀÎ °æ¿ì ±¸¸Å °¡´É
+        // ì†Œë¹„ì„± ì•„ì´í…œì´ê±°ë‚˜ ë¯¸ì†Œì§€ ë¬´ê¸°ì¸ ê²½ìš° êµ¬ë§¤ ê°€ëŠ¥
         BtnBuy.interactable = true;
-        BtnBuyText.text = "±¸ ¸Å";
+        BtnBuyText.text = "êµ¬ ë§¤";
     }
 
     /// <summary>
-    /// ÇöÀç ¹«±â¸¦ ±¸¸ÅÇÒ ¼ö ÀÖ´ÂÁö ÆÇ´ÜÇÏ´Â ÇÔ¼ö
+    /// í˜„ì¬ ë¬´ê¸°ë¥¼ êµ¬ë§¤í•  ìˆ˜ ìˆëŠ”ì§€ íŒë‹¨í•˜ëŠ” í•¨ìˆ˜
     /// </summary>
     /// <returns></returns>
     private bool CanPurchaseWeapon()
     {
-        // Á¤»óÀûÀÎ °ÔÀÓ ÁøÇàÀ¸·Î ¹«±â ±¸¸Å Á¶°ÇÀ» ÇØ±İÇß´ÂÁö È®ÀÎ
+        // ì •ìƒì ì¸ ê²Œì„ ì§„í–‰ìœ¼ë¡œ ë¬´ê¸° êµ¬ë§¤ ì¡°ê±´ì„ í•´ê¸ˆí–ˆëŠ”ì§€ í™•ì¸
         bool questUnlock = player != null && player.ReturnWeaponUnlock();
 
-        // µğ¹ö±× ¸Å´ÏÀú°¡ Á¸ÀçÇÏ°í ¹«±â ¾ğ¶ô Åä±ÛÀÌ ÄÑÁ® ÀÖ´ÂÁö È®ÀÎ
+        // ë””ë²„ê·¸ ë§¤ë‹ˆì €ê°€ ì¡´ì¬í•˜ê³  ë¬´ê¸° ì–¸ë½ í† ê¸€ì´ ì¼œì ¸ ìˆëŠ”ì§€ í™•ì¸
         bool debugUnlock = DebugManager.Instance != null && DebugManager.Instance.WeaponUnlock;
 
-        // Á¤»ó ÇØ±İ ¶Ç´Â µğ¹ö±× ÇØ±İ Áß ÇÏ³ª¶óµµ ¸¸Á·ÇÏ¸é ±¸¸Å °¡´É
+        // ì •ìƒ í•´ê¸ˆ ë˜ëŠ” ë””ë²„ê·¸ í•´ê¸ˆ ì¤‘ í•˜ë‚˜ë¼ë„ ë§Œì¡±í•˜ë©´ êµ¬ë§¤ ê°€ëŠ¥
         return questUnlock || debugUnlock;
     }
 }

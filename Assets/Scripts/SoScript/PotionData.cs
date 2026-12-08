@@ -3,8 +3,8 @@ using UnityEngine;
 [CreateAssetMenu(fileName = "PotionData", menuName = "Scriptable Objects/PotionData")]
 public class PotionData : ItemData
 {
-    [Header("Æ÷¼Ç Àü¿ë Á¤º¸")]
-    [Tooltip("ÃÖ´ë ÃÖ·Â ´ëºñ È¸º¹ ºñÀ²(0.1 = 10%, 1.0 = 100%)")]
+    [Header("í¬ì…˜ ì „ìš© ì •ë³´")]
+    [Tooltip("ìµœëŒ€ ìµœë ¥ ëŒ€ë¹„ íšŒë³µ ë¹„ìœ¨(0.1 = 10%, 1.0 = 100%)")]
     [Range(0f, 1f)]
     [SerializeField] float healPercent;
 
@@ -14,10 +14,10 @@ public class PotionData : ItemData
     {
         get
         {
-            //ÀÎ½ºÆåÅÍ¿¡ ÀûÀº ¿øº» ¹®±¸ °¡Á®¿À±â
+            //ì¸ìŠ¤í™í„°ì— ì ì€ ì›ë³¸ ë¬¸êµ¬ ê°€ì ¸ì˜¤ê¸°
             string originalInfo = base.itemInfo;
 
-            //¿øº» ¹®±¸¿¡ {0}ÀÌ Æ÷ÇÔµÇ¾î ÀÖ´Ù¸é ÆÛ¼¾Æ® ¼öÄ¡·Î Ä¡È¯
+            //ì›ë³¸ ë¬¸êµ¬ì— {0}ì´ í¬í•¨ë˜ì–´ ìˆë‹¤ë©´ í¼ì„¼íŠ¸ ìˆ˜ì¹˜ë¡œ ì¹˜í™˜
             if(!string.IsNullOrEmpty(originalInfo) && originalInfo.Contains("{0}"))
             {
                 return string.Format(originalInfo, healPercent * 100f);
@@ -31,7 +31,7 @@ public class PotionData : ItemData
     {
         if (player == null) return;
 
-        // ÃÖ´ë Ã¼·Â ´ëºñ È¸º¹·® °è»ê ÈÄ Heal È£Ãâ
+        // ìµœëŒ€ ì²´ë ¥ ëŒ€ë¹„ íšŒë³µëŸ‰ ê³„ì‚° í›„ Heal í˜¸ì¶œ
         float healAmount = player.ReturnMaxHp() * healPercent;
         player.Heal(healAmount);
     }

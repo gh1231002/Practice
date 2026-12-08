@@ -6,7 +6,7 @@ using UnityEngine.AI;
 
 public class GuardNPC : MonoBehaviour
 {
-    [Header("°æºñº´ ¼³Á¤")]
+    [Header("ê²½ë¹„ë³‘ ì„¤ì •")]
     [SerializeField] List<Transform> WayPoints;
     [SerializeField] float NpcSpeed;
     [SerializeField] float MinWaitTimer;
@@ -36,14 +36,14 @@ public class GuardNPC : MonoBehaviour
    
     void Start()
     {
-        //¿ì¼±¼øÀ§ ´Ù¸£°Ô ÇØ¼­ ¼­·Î È¸ÇÇ
+        //ìš°ì„ ìˆœìœ„ ë‹¤ë¥´ê²Œ í•´ì„œ ì„œë¡œ íšŒí”¼
         GuardAgent.avoidancePriority = Random.Range(50, 99);
         StartCoroutine(PatrolMove());
     }
 
     IEnumerator PatrolMove()
     {
-        //¼øÂû Æ÷ÀÎÆ® ¼ø¼­´ë·Î ÀÌµ¿
+        //ìˆœì°° í¬ì¸íŠ¸ ìˆœì„œëŒ€ë¡œ ì´ë™
         while(true)
         {
             isPatrol = false;
@@ -86,7 +86,7 @@ public class GuardNPC : MonoBehaviour
             yield return null;
             
 
-            ////¿şÀÌÆ÷ÀÎÆ® ¼ø¼­´ë·Î ÀÌµ¿
+            ////ì›¨ì´í¬ì¸íŠ¸ ìˆœì„œëŒ€ë¡œ ì´ë™
             //for (int WayPointsIndex = 0; WayPointsIndex < WayPoints.Count; WayPointsIndex++)
             //{
             //    Vector3 MovePos = WayPoints[WayPointsIndex].position;
@@ -102,7 +102,7 @@ public class GuardNPC : MonoBehaviour
             //        yield return null;
             //        continue;
             //    }
-            //    //1ÇÁ·¹ÀÓ´ë±â ÈÄ ±â´Ù¸²
+            //    //1í”„ë ˆì„ëŒ€ê¸° í›„ ê¸°ë‹¤ë¦¼
             //    yield return null;
             //    yield return new WaitUntil(() => !GuardAgent.pathPending
             //                               && GuardAgent.remainingDistance <= GuardAgent.stoppingDistance);
@@ -118,7 +118,7 @@ public class GuardNPC : MonoBehaviour
 
     private void SpeedMixMotion()
     {
-        //agent°¡ ²¨Á®ÀÖ°Å³ª ºñ¾îÁ®ÀÖÀ»¶§ Á¢±Ù½Ã
+        //agentê°€ êº¼ì ¸ìˆê±°ë‚˜ ë¹„ì–´ì ¸ìˆì„ë•Œ ì ‘ê·¼ì‹œ
         if(GuardAgent == null || !GuardAgent.enabled)
         {
             GuardAnim.SetFloat("Speed", 1.0f);
@@ -127,15 +127,15 @@ public class GuardNPC : MonoBehaviour
 
         if (CurSpeed > 0.1f)
         {
-            //ÇöÀç ¼Ó·Â / ÃÖ´ë ÁöÁ¤ ¼Óµµ ºñÀ²
+            //í˜„ì¬ ì†ë ¥ / ìµœëŒ€ ì§€ì • ì†ë„ ë¹„ìœ¨
             float SpeedRatio = CurSpeed / GuardAgent.speed;
-            //³Ê¹« ´À·Á¼­ ²÷°Üº¸ÀÌ´Â°É ¹æÁö
+            //ë„ˆë¬´ ëŠë ¤ì„œ ëŠê²¨ë³´ì´ëŠ”ê±¸ ë°©ì§€
             float finalAniSpeed = Mathf.Max(0.4f, SpeedRatio);
             GuardAnim.SetFloat("Speed", finalAniSpeed);
         }
         else
         {
-            //¸ØÃèÀ»¶§´Â ±âº»¹èÀ²
+            //ë©ˆì·„ì„ë•ŒëŠ” ê¸°ë³¸ë°°ìœ¨
             GuardAnim.SetFloat("Speed", 1.0f);
         }
     }

@@ -9,19 +9,19 @@ public class QuestUi : MonoBehaviour
     List<GameObject> spawnedSlots = new List<GameObject>();
 
     /// <summary>
-    /// QuestManagerÀÇ activeQuests¸ñ·Ï ¹Ş¾Æ¿È
+    /// QuestManagerì˜ activeQuestsëª©ë¡ ë°›ì•„ì˜´
     /// </summary>
     /// <param name="activeQuests"></param>
     public void UpdateTrackerUi(List<QuestProgress> activeQuests)
     {
-        // ºÎÁ·ÇÑ ¸¸Å­¸¸ ÇÁ¸®ÆÕÀ» Ãß°¡ »ı¼ºÇÏ¿© ¸®½ºÆ®¿¡ º¸°ü
+        // ë¶€ì¡±í•œ ë§Œí¼ë§Œ í”„ë¦¬íŒ¹ì„ ì¶”ê°€ ìƒì„±í•˜ì—¬ ë¦¬ìŠ¤íŠ¸ì— ë³´ê´€
         while(spawnedSlots.Count <  activeQuests.Count)
         {
             GameObject obj = Instantiate(QuestPrefab, transform);
             spawnedSlots.Add(obj);
         }
 
-        // ½½·ÔµéÀ» ¼øÈ¸ÇÏ¸ç activeQuests µ¥ÀÌÅÍ °»½Ì ¹× È°¼ºÈ­/ºñÈ°¼ºÈ­
+        // ìŠ¬ë¡¯ë“¤ì„ ìˆœíšŒí•˜ë©° activeQuests ë°ì´í„° ê°±ì‹± ë° í™œì„±í™”/ë¹„í™œì„±í™”
         for(int i = 0; i < spawnedSlots.Count; i++)
         {
             if(i <  activeQuests.Count)
@@ -41,12 +41,12 @@ public class QuestUi : MonoBehaviour
                 }
                 else
                 {
-                    progressText.text = "¿Ï·á °¡´É";
+                    progressText.text = "ì™„ë£Œ ê°€ëŠ¥";
                 }
             }
             else
             {
-                // activeQuests ¼öº¸´Ù ³²´Â ±âÁ¸ ½½·ÔÀº ÆÄ±« ´ë½Å ºñÈ°¼ºÈ­ Ã³¸®
+                // activeQuests ìˆ˜ë³´ë‹¤ ë‚¨ëŠ” ê¸°ì¡´ ìŠ¬ë¡¯ì€ íŒŒê´´ ëŒ€ì‹  ë¹„í™œì„±í™” ì²˜ë¦¬
                 spawnedSlots[i].SetActive(false);
             }
         }

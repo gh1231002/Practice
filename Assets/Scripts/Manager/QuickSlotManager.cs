@@ -5,17 +5,17 @@ public class QuickSlotManager : MonoBehaviour
 {
     public static QuickSlotManager Instance { get; private set; }
 
-    [Header("Äü½½·Ô ¹è¿­")]
+    [Header("í€µìŠ¬ë¡¯ ë°°ì—´")]
     [SerializeField] QuickSlotUI[] quickSlotUIs;
 
-    [Header("Input System ¾×¼Ç ÂüÁ¶")]
+    [Header("Input System ì•¡ì…˜ ì°¸ì¡°")]
     [SerializeField] InputActionProperty[] quickSlotProperty;
 
     Player_CC player;
 
     private void Awake()
     {
-        // ½Ì±ÛÅæ ÃÊ±âÈ­
+        // ì‹±ê¸€í†¤ ì´ˆê¸°í™”
         if(Instance == null)
         {
             Instance = this;
@@ -26,7 +26,7 @@ public class QuickSlotManager : MonoBehaviour
             return;
         }
 
-        // ÇÃ·¹ÀÌ¾î °¡Á®¿À±â
+        // í”Œë ˆì´ì–´ ê°€ì ¸ì˜¤ê¸°
         GameObject obj = GameObject.FindWithTag("Player");
         if(obj != null)
         {
@@ -36,7 +36,7 @@ public class QuickSlotManager : MonoBehaviour
 
     private void Start()
     {
-        // Äü½½·Ô ÃÊ±âÈ­ (ÀÎµ¦½º ¹× ´ÜÃàÅ° ¸ÅÇÎ)
+        // í€µìŠ¬ë¡¯ ì´ˆê¸°í™” (ì¸ë±ìŠ¤ ë° ë‹¨ì¶•í‚¤ ë§¤í•‘)
         for(int i = 0; i < quickSlotUIs.Length; i++)
         {
             if(quickSlotUIs[i] != null)
@@ -53,7 +53,7 @@ public class QuickSlotManager : MonoBehaviour
             quickSlotProperty[i].action?.Enable();
         }
 
-        // ÀÎº¥Åä¸® º¯È­ ÀÌº¥Æ® ±¸µ¶ (ÀÎº¥Åä¸® ¼ö·®ÀÌ ¹Ù²î¸é Äü½½·Ô UIµµ ÀÚµ¿ °»½Å)
+        // ì¸ë²¤í† ë¦¬ ë³€í™” ì´ë²¤íŠ¸ êµ¬ë… (ì¸ë²¤í† ë¦¬ ìˆ˜ëŸ‰ì´ ë°”ë€Œë©´ í€µìŠ¬ë¡¯ UIë„ ìë™ ê°±ì‹ )
         if (PlayerInventory.Instance != null)
         {
             PlayerInventory.Instance.OnInventoryChanged += RefreshAllQuickSlots;
@@ -67,7 +67,7 @@ public class QuickSlotManager : MonoBehaviour
             quickSlotProperty[i].action?.Disable();
         }
 
-        // ÀÌº¥Æ® ÇØÁ¦ (¸Ş¸ğ¸® ´©¼ö ¹æÁö)
+        // ì´ë²¤íŠ¸ í•´ì œ (ë©”ëª¨ë¦¬ ëˆ„ìˆ˜ ë°©ì§€)
         if (PlayerInventory.Instance != null)
         {
             PlayerInventory.Instance.OnInventoryChanged -= RefreshAllQuickSlots;
@@ -76,10 +76,10 @@ public class QuickSlotManager : MonoBehaviour
 
     private void Update()
     {
-        // UI Ã¢ÀÌ ÇÏ³ª¶óµµ ¿­·ÁÀÖ´Ù¸é ´ÜÃàÅ° ÀÔ·Â°¨Áö ¾ÈÇÔ
+        // UI ì°½ì´ í•˜ë‚˜ë¼ë„ ì—´ë ¤ìˆë‹¤ë©´ ë‹¨ì¶•í‚¤ ì…ë ¥ê°ì§€ ì•ˆí•¨
         if (UiManager.Instance != null && UiManager.Instance.HasOpenPanel) return;
 
-        // ´ÜÃàÅ° ÀÔ·Â °¨Áö
+        // ë‹¨ì¶•í‚¤ ì…ë ¥ ê°ì§€
         for(int i = 0; i < quickSlotProperty.Length; i++)
         {
             if (quickSlotProperty[i].action != null && quickSlotProperty[i].action.WasPressedThisFrame())
@@ -90,43 +90,43 @@ public class QuickSlotManager : MonoBehaviour
     }
 
     /// <summary>
-    /// Äü½½·Ô ´ÜÃàÅ° ÀÔ·Â½Ã ¾ÆÀÌÅÛ »ç¿ë
+    /// í€µìŠ¬ë¡¯ ë‹¨ì¶•í‚¤ ì…ë ¥ì‹œ ì•„ì´í…œ ì‚¬ìš©
     /// </summary>
     /// <param name="index"></param>
     private void UseQuickSlotItem(int index)
     {
-        // index °ªÀÌ 0º¸´Ù ÀÛ°Å³ª Äü½½·Ô °³¼öº¸´Ù Å« °ªÀÌ¸é ÀÛµ¿ ¾ÈÇÔ
+        // index ê°’ì´ 0ë³´ë‹¤ ì‘ê±°ë‚˜ í€µìŠ¬ë¡¯ ê°œìˆ˜ë³´ë‹¤ í° ê°’ì´ë©´ ì‘ë™ ì•ˆí•¨
         if (index < 0 || index >= quickSlotUIs.Length) return;
 
         QuickSlotUI cell = quickSlotUIs[index];
         ItemData item = cell.RegisteredItem;
 
-        // µî·ÏµÈ ¾ÆÀÌÅÛÀÌ ¾ø´Â °æ¿ì ¸®ÅÏ
+        // ë“±ë¡ëœ ì•„ì´í…œì´ ì—†ëŠ” ê²½ìš° ë¦¬í„´
         if (item == null)
         {
-            UiManager.Instance.StartNoticePanel("¾ÆÀÌÅÛÀ» µî·ÏÇÏ¼¼¿ä.");
+            UiManager.Instance.StartNoticePanel("ì•„ì´í…œì„ ë“±ë¡í•˜ì„¸ìš”.");
             return;
         }
 
-        // Æ÷¼Ç ¾ÆÀÌÅÛ »ç¿ë ½Ã Ã¼·Â Á¶°Ç°Ë»ç
+        // í¬ì…˜ ì•„ì´í…œ ì‚¬ìš© ì‹œ ì²´ë ¥ ì¡°ê±´ê²€ì‚¬
         if(item is PotionData potion)
         {
             if(player != null && player.ReturnCurHp() >= player.ReturnMaxHp())
             {
-                UiManager.Instance.StartNoticePanel("Ã¼·ÂÀÌ ÀÌ¹Ì °¡µæ Â÷ ÀÖ½À´Ï´Ù.");
+                UiManager.Instance.StartNoticePanel("ì²´ë ¥ì´ ì´ë¯¸ ê°€ë“ ì°¨ ìˆìŠµë‹ˆë‹¤.");
                 return;
             }
             
-            // Æ÷¼Ç È¿°ú ½ÇÇà
+            // í¬ì…˜ íš¨ê³¼ ì‹¤í–‰
             potion.UseItem(player);
 
-            // ÀÎº¥Åä¸® ¼ö·® 1°³ Â÷°¨
+            // ì¸ë²¤í† ë¦¬ ìˆ˜ëŸ‰ 1ê°œ ì°¨ê°
             PlayerInventory.Instance.ConsumeItem(item, 1);
         }
     }
 
     /// <summary>
-    /// ¸ğµç Äü½½·Ô UI¸¦ °»½Å
+    /// ëª¨ë“  í€µìŠ¬ë¡¯ UIë¥¼ ê°±ì‹ 
     /// </summary>
     public void RefreshAllQuickSlots()
     {

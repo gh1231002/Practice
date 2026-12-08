@@ -3,13 +3,13 @@ using UnityEngine;
 
 public class MonsterSensor : MonoBehaviour
 {
-    //ºÎ¸ğÅ¬·¡½º°¡ ¹ŞÀ» ¼ö ÀÖµµ·Ï ÀÌº¥Æ®
+    //ë¶€ëª¨í´ë˜ìŠ¤ê°€ ë°›ì„ ìˆ˜ ìˆë„ë¡ ì´ë²¤íŠ¸
     public event Action<Collider> OnSensorEnter;
     public event Action<Collider> OnSensorLost;
 
     private void OnTriggerEnter(Collider other)
     {
-        //¿µ¿ª ¾ÈÀ¸·Î ÇÃ·¹ÀÌ¾îÅÂ±× ¿ÀºêÁ§Æ®¶ó¸é ½ÅÈ£¸¦ º¸³¿
+        //ì˜ì—­ ì•ˆìœ¼ë¡œ í”Œë ˆì´ì–´íƒœê·¸ ì˜¤ë¸Œì íŠ¸ë¼ë©´ ì‹ í˜¸ë¥¼ ë³´ëƒ„
         if (other.CompareTag("Player"))
         {
             OnSensorEnter?.Invoke(other);
@@ -18,7 +18,7 @@ public class MonsterSensor : MonoBehaviour
 
     private void OnTriggerExit(Collider other)
     {
-        //¿µ¿ª ¹ÛÀ¸·Î ÇÃ·¹ÀÌ¾îÅÂ±× ¿ÀºêÁ§Æ®°¡ ³ª°¡¸é ½ÅÈ£¸¦ º¸³¿
+        //ì˜ì—­ ë°–ìœ¼ë¡œ í”Œë ˆì´ì–´íƒœê·¸ ì˜¤ë¸Œì íŠ¸ê°€ ë‚˜ê°€ë©´ ì‹ í˜¸ë¥¼ ë³´ëƒ„
         if (other.CompareTag("Player"))
         {
             OnSensorLost?.Invoke(other);
@@ -26,12 +26,12 @@ public class MonsterSensor : MonoBehaviour
     }
 
     /// <summary>
-    /// ¼¾¼­ Äİ¶óÀÌ´õÀÇ ½ÇÁ¦ ¿ùµå ½ºÄÉÀÏ ±âÁØ ¹İÁö¸§À» ¹İÈ¯ÇÕ´Ï´Ù.
+    /// ì„¼ì„œ ì½œë¼ì´ë”ì˜ ì‹¤ì œ ì›”ë“œ ìŠ¤ì¼€ì¼ ê¸°ì¤€ ë°˜ì§€ë¦„ì„ ë°˜í™˜í•©ë‹ˆë‹¤.
     /// </summary>
     /// <returns></returns>
     public float GetSensorRadius()
     {
-        // SphereColliderÀÎ °æ¿ì
+        // SphereColliderì¸ ê²½ìš°
         if(TryGetComponent<SphereCollider>(out var sphere))
         {
             Vector3 scale = transform.lossyScale;
@@ -40,13 +40,13 @@ public class MonsterSensor : MonoBehaviour
             return sphere.radius * maxScale;
         }
 
-        // ´Ù¸¥ Äİ¶óÀÌ´õÀÎ °æ¿ì bounds Å©±â·Î ´ëÃ¼
+        // ë‹¤ë¥¸ ì½œë¼ì´ë”ì¸ ê²½ìš° bounds í¬ê¸°ë¡œ ëŒ€ì²´
         if(TryGetComponent<Collider>(out var col))
         {
             return col.bounds.extents.x;
         }
 
-        // ±âº» ¿¹¿Ü°ª
+        // ê¸°ë³¸ ì˜ˆì™¸ê°’
         return 5f;
     }
 }

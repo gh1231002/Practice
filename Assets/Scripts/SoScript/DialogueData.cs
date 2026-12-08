@@ -3,7 +3,7 @@ using UnityEngine;
 [CreateAssetMenu(fileName = "NewScriptableObjectScript", menuName = "Scriptable Objects/DialogueData")]
 public class DialogueData : ScriptableObject
 {
-    [Header("NPC ´ëÈ­Á¤º¸")]
+    [Header("NPC ëŒ€í™”ì •ë³´")]
     [SerializeField] string NpcName;
 
     [TextArea(3, 5)]

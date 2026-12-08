@@ -3,110 +3,110 @@ using System.Collections.Generic;
 using UnityEngine;
 
 /// <summary>
-/// º¸½º Àü¿ë ÀüÅõ ¹× È÷Æ®¹Ú½º ¸ğµâ
-/// °ø°İ ¹üÀ§ ÆÇÁ¤, ÇÇ°İ ´ë»ó¿¡°Ô °ø°İ¿¡ µû¸¥ µ¥¹ÌÁö Àü´Ş
+/// ë³´ìŠ¤ ì „ìš© ì „íˆ¬ ë° íˆíŠ¸ë°•ìŠ¤ ëª¨ë“ˆ
+/// ê³µê²© ë²”ìœ„ íŒì •, í”¼ê²© ëŒ€ìƒì—ê²Œ ê³µê²©ì— ë”°ë¥¸ ë°ë¯¸ì§€ ì „ë‹¬
 /// </summary>
 public class BossCombat : MonoBehaviour
 {
-    // ¹ÙÀ§ ÇÏ³ªÀÇ ±âÁî¸ğ Á¤º¸¸¦ ÀúÀåÇÏ´Â ±¸Á¶Ã¼
+    // ë°”ìœ„ í•˜ë‚˜ì˜ ê¸°ì¦ˆëª¨ ì •ë³´ë¥¼ ì €ì¥í•˜ëŠ” êµ¬ì¡°ì²´
     private struct RockSpikeGizmoData
     {
-        // ÆÄÆ¼Å¬ÀÇ ¿ø·¡ À§Ä¡
+        // íŒŒí‹°í´ì˜ ì›ë˜ ìœ„ì¹˜
         public Vector3 particlePosition;
 
-        // PivotÀ» Àû¿ëÇÑ ¸Ş½ÃÀÇ ±âÁØ À§Ä¡
+        // Pivotì„ ì ìš©í•œ ë©”ì‹œì˜ ê¸°ì¤€ ìœ„ì¹˜
         public Vector3 renderedMeshPosition;
 
-        // ¹ÙÀ§¿Í Áö¸éÀÌ ¸¸³ª´Â À§Ä¡
+        // ë°”ìœ„ì™€ ì§€ë©´ì´ ë§Œë‚˜ëŠ” ìœ„ì¹˜
         public Vector3 groundPoint;
 
-        // Ãæµ¹ Ä¸½¶ÀÇ ¾Æ·¡ÂÊ°ú À§ÂÊ À§Ä¡
+        // ì¶©ëŒ ìº¡ìŠì˜ ì•„ë˜ìª½ê³¼ ìœ„ìª½ ìœ„ì¹˜
         public Vector3 capsuleBottom;
         public Vector3 capsuleTop;
 
-        // ¹ÙÀ§ÀÇ ¼ºÀå ¹æÇâ°ú Ãæµ¹ ¹İÁö¸§
+        // ë°”ìœ„ì˜ ì„±ì¥ ë°©í–¥ê³¼ ì¶©ëŒ ë°˜ì§€ë¦„
         public Vector3 growthDir;
         public float radius;
     }
-    // ÇöÀç È°¼ºÈ­µÈ ¸ğµç ¹ÙÀ§ÀÇ ±âÁî¸ğ Á¤º¸¸¦ ÀúÀåÇÑ´Ù.
+    // í˜„ì¬ í™œì„±í™”ëœ ëª¨ë“  ë°”ìœ„ì˜ ê¸°ì¦ˆëª¨ ì •ë³´ë¥¼ ì €ì¥í•œë‹¤.
     private List<RockSpikeGizmoData> rockSpikeGizmos = new List<RockSpikeGizmoData>();
 
-    [Header("°ø°İ °ü·Ã ¼³Á¤")]
-    [SerializeField, Tooltip("¿Ş¼Õ °ø°İ Æ÷ÀÎÆ®")] Transform leftHandAtkPoint;
-    [SerializeField, Tooltip("¿À¸¥¼Õ °ø°İ Æ÷ÀÎÆ®")] Transform rightHandAtkPoint;
-    [SerializeField, Tooltip("³»·ÁÂï±â °ø°İ Æ÷ÀÎÆ®")] Transform stompAtkPoint;
-    [SerializeField, Tooltip("È¸Àü °ø°İ Æ÷ÀÎÆ®")] Transform spinAtkPoint;
-    [SerializeField, Tooltip("Á¡ÇÁ °ø°İ Æ÷ÀÎÆ®")] Transform jumpAtkPoint;
+    [Header("ê³µê²© ê´€ë ¨ ì„¤ì •")]
+    [SerializeField, Tooltip("ì™¼ì† ê³µê²© í¬ì¸íŠ¸")] Transform leftHandAtkPoint;
+    [SerializeField, Tooltip("ì˜¤ë¥¸ì† ê³µê²© í¬ì¸íŠ¸")] Transform rightHandAtkPoint;
+    [SerializeField, Tooltip("ë‚´ë ¤ì°ê¸° ê³µê²© í¬ì¸íŠ¸")] Transform stompAtkPoint;
+    [SerializeField, Tooltip("íšŒì „ ê³µê²© í¬ì¸íŠ¸")] Transform spinAtkPoint;
+    [SerializeField, Tooltip("ì í”„ ê³µê²© í¬ì¸íŠ¸")] Transform jumpAtkPoint;
 
-    [SerializeField, Tooltip("¿Ş¼Õ ÀÓÆÑÆ® ¹üÀ§ ¹İÁö¸§")] float leftHandRadius;
-    [SerializeField, Tooltip("¿À¸¥¼Õ ÀÓÆÑÆ® ¹üÀ§ ¹İÁö¸§")] float rightHandRadius;
-    [SerializeField, Tooltip("³»·ÁÂï±â ÀÓÆÑÆ® ¹üÀ§ ¹İÁö¸§")] float stompRadius;
-    [SerializeField, Tooltip("È¸Àü °ø°İ ÀÓÆÑÆ® ¹üÀ§ ¹İÁö¸§")] float rotationRadius;
-    [SerializeField, Tooltip("Á¡ÇÁ °ø°İ ÀÓÆÑÆ® ¹üÀ§ ¹İÁö¸§")] float jumpRadius;
+    [SerializeField, Tooltip("ì™¼ì† ì„íŒ©íŠ¸ ë²”ìœ„ ë°˜ì§€ë¦„")] float leftHandRadius;
+    [SerializeField, Tooltip("ì˜¤ë¥¸ì† ì„íŒ©íŠ¸ ë²”ìœ„ ë°˜ì§€ë¦„")] float rightHandRadius;
+    [SerializeField, Tooltip("ë‚´ë ¤ì°ê¸° ì„íŒ©íŠ¸ ë²”ìœ„ ë°˜ì§€ë¦„")] float stompRadius;
+    [SerializeField, Tooltip("íšŒì „ ê³µê²© ì„íŒ©íŠ¸ ë²”ìœ„ ë°˜ì§€ë¦„")] float rotationRadius;
+    [SerializeField, Tooltip("ì í”„ ê³µê²© ì„íŒ©íŠ¸ ë²”ìœ„ ë°˜ì§€ë¦„")] float jumpRadius;
 
-    [SerializeField, Tooltip("°ø°İ °¡´É »ç°Å¸®")] float atkDistance;
-    [SerializeField, Tooltip("Å¸°İ ´ë»ó ·¹ÀÌ¾î")] LayerMask targetLayer;
-    [SerializeField, Tooltip("Áö¸é ·¹ÀÌ¾î")] LayerMask groundLayer;
-    [SerializeField, Tooltip("ÆÄÆ¼Å¬ À§Ä¡¸¦ ÀĞ°í ÇÇÇØ ÆÇÁ¤À» ¼öÇàÇÒ ½Ã°£")] float rockSpikeDamageWindow;
-    [SerializeField, Tooltip("¹ÙÀ§°¡ Áö¸éÀ» Ã£À» ¶§ »ç¿ëÇÒ Å½»ö °Å¸®")] float groundRayDistance;
+    [SerializeField, Tooltip("ê³µê²© ê°€ëŠ¥ ì‚¬ê±°ë¦¬")] float atkDistance;
+    [SerializeField, Tooltip("íƒ€ê²© ëŒ€ìƒ ë ˆì´ì–´")] LayerMask targetLayer;
+    [SerializeField, Tooltip("ì§€ë©´ ë ˆì´ì–´")] LayerMask groundLayer;
+    [SerializeField, Tooltip("íŒŒí‹°í´ ìœ„ì¹˜ë¥¼ ì½ê³  í”¼í•´ íŒì •ì„ ìˆ˜í–‰í•  ì‹œê°„")] float rockSpikeDamageWindow;
+    [SerializeField, Tooltip("ë°”ìœ„ê°€ ì§€ë©´ì„ ì°¾ì„ ë•Œ ì‚¬ìš©í•  íƒìƒ‰ ê±°ë¦¬")] float groundRayDistance;
 
-    [Header("°ø°İº° ÇÇÇØ ¹èÀ² ¼³Á¤")]
+    [Header("ê³µê²©ë³„ í”¼í•´ ë°°ìœ¨ ì„¤ì •")]
     [SerializeField, Min(0f)]
     float stompDamageMultiplier;
     [SerializeField, Min(0f)]
     float jumpDamageMultiplier;
     [SerializeField, Min(0f)]
     float spinDamageMultiplier;
-    [SerializeField, Min(0f), Tooltip("´ëÁö ºĞ¼â ÆÄÆ¼Å¬ÀÌ ´ë»ó¿¡°Ô ÁÙ ±âº» °ø°İ·ÂÀÇ ¹èÀ²")]
+    [SerializeField, Min(0f), Tooltip("ëŒ€ì§€ ë¶„ì‡„ íŒŒí‹°í´ì´ ëŒ€ìƒì—ê²Œ ì¤„ ê¸°ë³¸ ê³µê²©ë ¥ì˜ ë°°ìœ¨")]
     float rockSpikeDamageMultiplier;
 
-    // ¾Ö´Ï¸ŞÀÌ¼Ç ÀÌº¥Æ®¿¡¼­ Å¸¼öº° ÇÇÇØ ºñÀ² °ªÀ» ÀúÀåÇÑ´Ù.
+    // ì• ë‹ˆë©”ì´ì…˜ ì´ë²¤íŠ¸ì—ì„œ íƒ€ìˆ˜ë³„ í”¼í•´ ë¹„ìœ¨ ê°’ì„ ì €ì¥í•œë‹¤.
     float comboDamageMultiplier;
 
-    [Header("°æ°í ¿ø ½ºÇÁ¶óÀÌÆ®")]
+    [Header("ê²½ê³  ì› ìŠ¤í”„ë¼ì´íŠ¸")]
     [SerializeField] GameObject warningCirclePrefab;
-    [SerializeField, Tooltip("¹Ù´Ú°ú °ãÃÄ ±ôºıÀÌ´Â Çö»ó ¹æÁö")] float warningGroundOffset;
+    [SerializeField, Tooltip("ë°”ë‹¥ê³¼ ê²¹ì³ ê¹œë¹¡ì´ëŠ” í˜„ìƒ ë°©ì§€")] float warningGroundOffset;
 
-    [Header("ºĞ³ë ÆĞÅÏ - Á¡ÇÁ Ãæ°İÆÄ ÇÁ¸®ÆÕ")]
+    [Header("ë¶„ë…¸ íŒ¨í„´ - ì í”„ ì¶©ê²©íŒŒ í”„ë¦¬íŒ¹")]
     [SerializeField] GameObject shockWavePrefab;
 
-    [Header("ºĞ³ë ÆĞÅÏ - ´ëÁö ºĞ¼â ÇÁ¸®ÆÕ")]
+    [Header("ë¶„ë…¸ íŒ¨í„´ - ëŒ€ì§€ ë¶„ì‡„ í”„ë¦¬íŒ¹")]
     [SerializeField] GameObject earthShatter;
 
-    // ´ëÁö ºĞ¼â ÇÁ¸®ÆÕ ³»ºÎ RockSpike ÆÄÆ¼Å¬ ½Ã½ºÅÛ ÂüÁ¶
+    // ëŒ€ì§€ ë¶„ì‡„ í”„ë¦¬íŒ¹ ë‚´ë¶€ RockSpike íŒŒí‹°í´ ì‹œìŠ¤í…œ ì°¸ì¡°
     ParticleSystem rockSpikeParticle;
-    // ÇöÀç ÆÄÆ¼Å¬ À§Ä¡µéÀ» ÀÓ½Ã ÀúÀåÇÒ ¹è¿­
+    // í˜„ì¬ íŒŒí‹°í´ ìœ„ì¹˜ë“¤ì„ ì„ì‹œ ì €ì¥í•  ë°°ì—´
     ParticleSystem.Particle[] rockSpikeParticles;
-    // RockSpikeÀÇ MeshRenderer¸¦ Ä³½ÌÇÑ´Ù
+    // RockSpikeì˜ MeshRendererë¥¼ ìºì‹±í•œë‹¤
     ParticleSystemRenderer rockSpikeRenderer;
     
     public float AtkDistance => atkDistance;
 
     float currentAtkPower;
 
-    // ½ÇÁ¦ ÇÃ·¹ÀÌ¿¡¼­ »ç¿ëÇÒ ÇÁ¸®ÆÕ º¹»çº»µé
+    // ì‹¤ì œ í”Œë ˆì´ì—ì„œ ì‚¬ìš©í•  í”„ë¦¬íŒ¹ ë³µì‚¬ë³¸ë“¤
     GameObject warningCircleInstance;
     GameObject shockWaveInstance;
     GameObject earthShatterInstance;
 
-    // ÇÇÇØ ÆÇÁ¤ÀÌ È°¼ºÈ­µÇ¾î ÀÖ´ÂÁö È®ÀÎÇÑ´Ù.
+    // í”¼í•´ íŒì •ì´ í™œì„±í™”ë˜ì–´ ìˆëŠ”ì§€ í™•ì¸í•œë‹¤.
     bool isSpinDamageActive;
     bool isComboDamageActive;
 
-    // Á¡ÇÁ °ø°İ ½ÃÀÛ ½Ã Á¤ÇÑ ÂøÁö ¿¹Á¤ À§Ä¡¸¦ ÀúÀåÇÑ´Ù.
-    // °æ°í ¿ø°ú ½ÇÁ¦ ÇÇÇØ ÆÇÁ¤¿¡¼­ °°Àº ÁÂÇ¥¸¦ »ç¿ëÇÏ±â À§ÇÔÀÌ´Ù.
+    // ì í”„ ê³µê²© ì‹œì‘ ì‹œ ì •í•œ ì°©ì§€ ì˜ˆì • ìœ„ì¹˜ë¥¼ ì €ì¥í•œë‹¤.
+    // ê²½ê³  ì›ê³¼ ì‹¤ì œ í”¼í•´ íŒì •ì—ì„œ ê°™ì€ ì¢Œí‘œë¥¼ ì‚¬ìš©í•˜ê¸° ìœ„í•¨ì´ë‹¤.
     Vector3 jumpLandingPos;
 
-    // ÂøÁö À§Ä¡°¡ Á¤»óÀûÀ¸·Î ¼³Á¤µÇ¾ú´ÂÁö È®ÀÎÇÑ´Ù.
-    // À§Ä¡°¡ ¼³Á¤µÇÁö ¾Ê¾Ò´Âµ¥ ÇÇÇØ°¡ ¹ß»ıÇÏ´Â °ÍÀ» ¹æÁöÇÑ´Ù.
+    // ì°©ì§€ ìœ„ì¹˜ê°€ ì •ìƒì ìœ¼ë¡œ ì„¤ì •ë˜ì—ˆëŠ”ì§€ í™•ì¸í•œë‹¤.
+    // ìœ„ì¹˜ê°€ ì„¤ì •ë˜ì§€ ì•Šì•˜ëŠ”ë° í”¼í•´ê°€ ë°œìƒí•˜ëŠ” ê²ƒì„ ë°©ì§€í•œë‹¤.
     bool hasJumpLandingPos;
 
     BossAttackPattern attackPattern;
 
     BossAIController bossAi;
 
-    // ÀÌ¹Ì ÇÇÇØ¸¦ ¹ŞÀº ´ë»óÀ» ±â·ÏÇÑ´Ù.
-    // °°Àº ´ë»óÀÇ Äİ¶óÀÌ´õ°¡ ¿©·¯ °³¿©µµ Áßº¹ ÇÇÇØ¸¦ ¸·±â À§ÇÑ ¿ëµµÀÌ´Ù.
+    // ì´ë¯¸ í”¼í•´ë¥¼ ë°›ì€ ëŒ€ìƒì„ ê¸°ë¡í•œë‹¤.
+    // ê°™ì€ ëŒ€ìƒì˜ ì½œë¼ì´ë”ê°€ ì—¬ëŸ¬ ê°œì—¬ë„ ì¤‘ë³µ í”¼í•´ë¥¼ ë§‰ê¸° ìœ„í•œ ìš©ë„ì´ë‹¤.
     readonly HashSet<ITakeDamageWithReaction> jumpAndStompAttackTargets = new HashSet<ITakeDamageWithReaction>();
     readonly HashSet<ITakeDamageWithReaction> comboTargets = new HashSet<ITakeDamageWithReaction>();
     readonly HashSet<ITakeDamageWithReaction> spinTargets = new HashSet<ITakeDamageWithReaction>();
@@ -114,63 +114,63 @@ public class BossCombat : MonoBehaviour
 
     private void Awake()
     {
-        // Inspector¿¡ ÇÁ¸®ÆÕÀÌ ¿¬°áµÇ¾î ÀÖ´ÂÁö È®ÀÎÇÑ´Ù.
+        // Inspectorì— í”„ë¦¬íŒ¹ì´ ì—°ê²°ë˜ì–´ ìˆëŠ”ì§€ í™•ì¸í•œë‹¤.
         if (warningCirclePrefab == null)
         {
-            Debug.LogWarning("[BossCombat] ³»·ÁÂï±â ¿¹°í ¿ø ÇÁ¸®ÆÕÀÌ ¿¬°áµÇÁö ¾Ê¾Ò½À´Ï´Ù.", this);
+            Debug.LogWarning("[BossCombat] ë‚´ë ¤ì°ê¸° ì˜ˆê³  ì› í”„ë¦¬íŒ¹ì´ ì—°ê²°ë˜ì§€ ì•Šì•˜ìŠµë‹ˆë‹¤.", this);
             return;
         }
         if(shockWavePrefab == null)
         {
-            Debug.LogWarning("[BossCombat] Ãæ°İÆÄ ÇÁ¸®ÆÕÀÌ ¿¬°áµÇÁö ¾Ê¾Ò½À´Ï´Ù.", this);
+            Debug.LogWarning("[BossCombat] ì¶©ê²©íŒŒ í”„ë¦¬íŒ¹ì´ ì—°ê²°ë˜ì§€ ì•Šì•˜ìŠµë‹ˆë‹¤.", this);
             return;
         }
         if(earthShatter == null)
         {
-            Debug.LogWarning("[BossCombat] Áö¸é ºĞ¼â ÇÁ¸®ÆÕÀÌ ¿¬°áµÇÁö ¾Ê¾Ò½À´Ï´Ù.", this);
+            Debug.LogWarning("[BossCombat] ì§€ë©´ ë¶„ì‡„ í”„ë¦¬íŒ¹ì´ ì—°ê²°ë˜ì§€ ì•Šì•˜ìŠµë‹ˆë‹¤.", this);
             return;
         }
 
         bossAi = GetComponent<BossAIController>();
 
-        // ÇÁ¸®ÆÕÀ» ÇöÀç ¾À¿¡ ÇÑ¹ø¸¸ »ı¼ºÇÑ´Ù.
-        // ºÎ¸ğ¸¦ ÁöÁ¤ÇÏÁö ¾Ê¾Æ ºĞ¸®µÈ ¿ÀºêÁ§Æ®·Î À¯ÁöÇÑ´Ù.
+        // í”„ë¦¬íŒ¹ì„ í˜„ì¬ ì”¬ì— í•œë²ˆë§Œ ìƒì„±í•œë‹¤.
+        // ë¶€ëª¨ë¥¼ ì§€ì •í•˜ì§€ ì•Šì•„ ë¶„ë¦¬ëœ ì˜¤ë¸Œì íŠ¸ë¡œ ìœ ì§€í•œë‹¤.
         warningCircleInstance = Instantiate(warningCirclePrefab);
         shockWaveInstance = Instantiate(shockWavePrefab);
         earthShatterInstance = Instantiate(earthShatter);
 
-        // EarthShatter ÀÚ½Ä Áß RockSpikeÀÎ ¿ÀºêÁ§Æ®¸¦ Ã£´Â´Ù
+        // EarthShatter ìì‹ ì¤‘ RockSpikeì¸ ì˜¤ë¸Œì íŠ¸ë¥¼ ì°¾ëŠ”ë‹¤
         Transform rockSpikeTrs = earthShatterInstance.transform.Find("RockSpike");
-        // ParticleSystem ÄÄÆ÷³ÍÆ®¸¦ °¡Á®¿Â´Ù
+        // ParticleSystem ì»´í¬ë„ŒíŠ¸ë¥¼ ê°€ì ¸ì˜¨ë‹¤
         if(rockSpikeTrs != null)
         {
             rockSpikeParticle = rockSpikeTrs.GetComponent<ParticleSystem>();
 
-            // ¸Å ÇÁ·¹ÀÓ Renderer¸¦ ´Ù½Ã Ã£Áö ¾Êµµ·Ï ¹Ì¸® ÀúÀåÇÑ´Ù
+            // ë§¤ í”„ë ˆì„ Rendererë¥¼ ë‹¤ì‹œ ì°¾ì§€ ì•Šë„ë¡ ë¯¸ë¦¬ ì €ì¥í•œë‹¤
             if(rockSpikeParticle != null)
             {
                 rockSpikeRenderer = rockSpikeParticle.GetComponent<ParticleSystemRenderer>();
             }
         }
-        // ÇÁ¸®ÆÕ ±¸Á¶³ª ÀÌ¸§ÀÌ ´Ù¸£¸é ·Î±× Ãâ·Â
+        // í”„ë¦¬íŒ¹ êµ¬ì¡°ë‚˜ ì´ë¦„ì´ ë‹¤ë¥´ë©´ ë¡œê·¸ ì¶œë ¥
         if(rockSpikeParticle == null || rockSpikeRenderer == null)
         {
-            Debug.LogWarning("[BossCombat] EarthShatter ÇÁ¸®ÆÕ¿¡¼­ RockSpike ÆÄÆ¼Å¬ ½Ã½ºÅÛ ¶Ç´Â Renderer Ã£Áö ¸øÇß½À´Ï´Ù.", this);
+            Debug.LogWarning("[BossCombat] EarthShatter í”„ë¦¬íŒ¹ì—ì„œ RockSpike íŒŒí‹°í´ ì‹œìŠ¤í…œ ë˜ëŠ” Renderer ì°¾ì§€ ëª»í–ˆìŠµë‹ˆë‹¤.", this);
         }
 
-        // Hierarchy¿¡¼­ ¿øº»°ú ½ÇÇà Áß ÀÎ½ºÅÏ½º¸¦ ±¸º°ÇÏ±â À§ÇÑ ÀÌ¸§¼³Á¤
+        // Hierarchyì—ì„œ ì›ë³¸ê³¼ ì‹¤í–‰ ì¤‘ ì¸ìŠ¤í„´ìŠ¤ë¥¼ êµ¬ë³„í•˜ê¸° ìœ„í•œ ì´ë¦„ì„¤ì •
         warningCircleInstance.name = warningCirclePrefab.name + "_Runtime";
         shockWaveInstance.name = shockWavePrefab.name + "_Runtime";
         earthShatterInstance.name = earthShatter.name + "_Runtime";
 
-        // °ÔÀÓ ½ÃÀÛ ½Ã¿¡´Â È­¸é¿¡ ³ªÅ¸³ªÁö ¾Êµµ·Ï ºñÈ°¼ºÈ­ÇÑ´Ù.
+        // ê²Œì„ ì‹œì‘ ì‹œì—ëŠ” í™”ë©´ì— ë‚˜íƒ€ë‚˜ì§€ ì•Šë„ë¡ ë¹„í™œì„±í™”í•œë‹¤.
         warningCircleInstance.SetActive(false);
         shockWaveInstance.SetActive(false);
         earthShatterInstance.SetActive(false);
     }
 
     /// <summary>
-    /// AIController¿¡¼­ ÃÊ±âÈ­ ½Ã È£Ãâ
+    /// AIControllerì—ì„œ ì´ˆê¸°í™” ì‹œ í˜¸ì¶œ
     /// </summary>
     /// <param name="defaultAtkPower"></param>
     public void Init(float defaultAtkPower)
@@ -179,18 +179,18 @@ public class BossCombat : MonoBehaviour
     }
 
     /// <summary>
-    /// °æ°í ¿ø ÇÁ¸®ÆÕÀ» ¹èÄ¡ÇÒ¶§ È£ÃâÇÑ´Ù.
-    /// ¿øÀÇ Å©±â, Ç¥½Ã ¼³Á¤
+    /// ê²½ê³  ì› í”„ë¦¬íŒ¹ì„ ë°°ì¹˜í• ë•Œ í˜¸ì¶œí•œë‹¤.
+    /// ì›ì˜ í¬ê¸°, í‘œì‹œ ì„¤ì •
     /// </summary>
     public void SetWarningCircle(BossAttackPattern attackType, Transform targetPlayer = null)
     {
-        // °æ°í ¿ø ¿ÀºêÁ§Æ®°¡ ¾ø´Ù¸é ½ÇÇàÇÏÁö ¾Ê´Â´Ù.
+        // ê²½ê³  ì› ì˜¤ë¸Œì íŠ¸ê°€ ì—†ë‹¤ë©´ ì‹¤í–‰í•˜ì§€ ì•ŠëŠ”ë‹¤.
         if (warningCircleInstance == null) return;
 
-        // °ø°İ º° À§Ä¡°ú ¹İ°æÀ» ÀúÀåÇÑ ´ÙÀ½ °øÅë Ã³¸®ÇÑ´Ù.
+        // ê³µê²© ë³„ ìœ„ì¹˜ê³¼ ë°˜ê²½ì„ ì €ì¥í•œ ë‹¤ìŒ ê³µí†µ ì²˜ë¦¬í•œë‹¤.
         Vector3 warningPos = Vector3.zero;
         float waringRadius = 0f;
-        // ¿¹°í ¿øÀ» °ø°İ Å¸ÀÔ¿¡ µû¶ó À§Ä¡·Î ÀÌµ¿ÇÑ´Ù.
+        // ì˜ˆê³  ì›ì„ ê³µê²© íƒ€ì…ì— ë”°ë¼ ìœ„ì¹˜ë¡œ ì´ë™í•œë‹¤.
         switch (attackType)
         {
             case BossAttackPattern.StompAttack:
@@ -206,8 +206,8 @@ public class BossCombat : MonoBehaviour
                     return;
                 }
 
-                // ÇÃ·¹ÀÌ¾î À§Ä¡¸¦ Á¡ÇÁ °ø°İ ÂøÁö ¿¹Á¤ À§Ä¡·Î »ç¿ëÇÑ´Ù.
-                // ½ÇÁ¦ ÇÇÇØ ÆÇÁ¤¿¡¼­µµ ÀÌ ÁÂÇ¥¸¦ Àç»ç¿ëÇÑ´Ù.
+                // í”Œë ˆì´ì–´ ìœ„ì¹˜ë¥¼ ì í”„ ê³µê²© ì°©ì§€ ì˜ˆì • ìœ„ì¹˜ë¡œ ì‚¬ìš©í•œë‹¤.
+                // ì‹¤ì œ í”¼í•´ íŒì •ì—ì„œë„ ì´ ì¢Œí‘œë¥¼ ì¬ì‚¬ìš©í•œë‹¤.
                 jumpLandingPos = targetPlayer.position;
                 hasJumpLandingPos = true;
 
@@ -216,48 +216,48 @@ public class BossCombat : MonoBehaviour
                 break;
         }
 
-        // °æ°í ¿ø Ç¥½Ã À§Ä¡¸¸ ³ôÀÌ ¿ÀÇÁ¼ÂÀ» Àû¿ëÇÑ´Ù.
-        // ½ÇÁ¦ ÇÇÇØ ÆÇÁ¤ ÁÂÇ¥¿¡´Â ÀÌ ¿ÀÇÁ¼ÂÀ» ´õÇÏÁö ¾Ê´Â´Ù.
+        // ê²½ê³  ì› í‘œì‹œ ìœ„ì¹˜ë§Œ ë†’ì´ ì˜¤í”„ì…‹ì„ ì ìš©í•œë‹¤.
+        // ì‹¤ì œ í”¼í•´ íŒì • ì¢Œí‘œì—ëŠ” ì´ ì˜¤í”„ì…‹ì„ ë”í•˜ì§€ ì•ŠëŠ”ë‹¤.
         warningPos.y += warningGroundOffset;
         warningCircleInstance.transform.position = warningPos;
 
-        // ¿ø Áö¸§À» °è»ê
+        // ì› ì§€ë¦„ì„ ê³„ì‚°
         float diameter = waringRadius * 2f;
 
-        // Scale °ª º¯°æ ÈÄ Àû¿ë
+        // Scale ê°’ ë³€ê²½ í›„ ì ìš©
         Vector3 scale = warningCircleInstance.transform.localScale;
         scale.x = diameter;
         scale.y = diameter;
         warningCircleInstance.transform.localScale = scale;
 
-        // °æ°í ¿ø È°¼ºÈ­
+        // ê²½ê³  ì› í™œì„±í™”
         warningCircleInstance.SetActive(true);
     }
 
     /// <summary>
-    /// °ËÃâµÈ Äİ¶óÀÌ´õ¸¦ ´ë»óÀ¸·Î ÇÇÇØ¸¦ Àû¿ëÇÑ´Ù.
-    /// ÁöÁ¤µÈ °ø°İ ±¸°£¿¡¼­ °°Àº ´ë»óÀº ÇÑ ¹ø¸¸ ÇÇÇØ¸¦ ¹Ş´Â´Ù.
+    /// ê²€ì¶œëœ ì½œë¼ì´ë”ë¥¼ ëŒ€ìƒìœ¼ë¡œ í”¼í•´ë¥¼ ì ìš©í•œë‹¤.
+    /// ì§€ì •ëœ ê³µê²© êµ¬ê°„ì—ì„œ ê°™ì€ ëŒ€ìƒì€ í•œ ë²ˆë§Œ í”¼í•´ë¥¼ ë°›ëŠ”ë‹¤.
     /// </summary>
     private void ApplyDamageToTargets(Collider[] hitColliders, HashSet<ITakeDamageWithReaction> hitTargets, float damageMultiplier, HitReactionType reactionType = HitReactionType.Normal)
     {
         foreach (Collider col in hitColliders)
         {
-            // Äİ¶óÀÌ´õ°¡ ÀÚ½Ä¿¡ ÀÖ´õ¶óµµ ºÎ¸ğ¿¡¼­ ÇÇÇØ Ã³¸® ÀÎÅÍÆäÀÌ½º¸¦ Ã£´Â´Ù.
+            // ì½œë¼ì´ë”ê°€ ìì‹ì— ìˆë”ë¼ë„ ë¶€ëª¨ì—ì„œ í”¼í•´ ì²˜ë¦¬ ì¸í„°í˜ì´ìŠ¤ë¥¼ ì°¾ëŠ”ë‹¤.
             ITakeDamageWithReaction damage = col.GetComponentInParent<ITakeDamageWithReaction>();
 
-            // ÇÇÇØ Ã³¸® ÀÎÅÍÆäÀÌ½º°¡ ¾øÀ¸¸é °Ç³Ê¶Ú´Ù.
+            // í”¼í•´ ì²˜ë¦¬ ì¸í„°í˜ì´ìŠ¤ê°€ ì—†ìœ¼ë©´ ê±´ë„ˆë›´ë‹¤.
             if (damage == null)
                 continue;
 
-            // HashSet.Add()´Â »õ ´ë»óÀÌ¸é true, ÀÌ¹Ì µî·ÏµÈ ´ë»óÀÌ¸é false¸¦ ¹İÈ¯ÇÑ´Ù.
-            // µû¶ó¼­ °°Àº ±¸°£¿¡¼­ µ¿ÀÏ ´ë»ó¿¡°Ô Áßº¹ ÇÇÇØ¸¦ ÁÖÁö ¾Ê´Â´Ù.
+            // HashSet.Add()ëŠ” ìƒˆ ëŒ€ìƒì´ë©´ true, ì´ë¯¸ ë“±ë¡ëœ ëŒ€ìƒì´ë©´ falseë¥¼ ë°˜í™˜í•œë‹¤.
+            // ë”°ë¼ì„œ ê°™ì€ êµ¬ê°„ì—ì„œ ë™ì¼ ëŒ€ìƒì—ê²Œ ì¤‘ë³µ í”¼í•´ë¥¼ ì£¼ì§€ ì•ŠëŠ”ë‹¤.
             if (!hitTargets.Add(damage))
                 continue;
 
-            // ±âº» °ø°İ·Â°ú ÇØ´ç °ø°İÀÇ ¹èÀ²À» Àû¿ëÇÑ ÇÇÇØ¸¦ Àü´ŞÇÑ´Ù.
+            // ê¸°ë³¸ ê³µê²©ë ¥ê³¼ í•´ë‹¹ ê³µê²©ì˜ ë°°ìœ¨ì„ ì ìš©í•œ í”¼í•´ë¥¼ ì „ë‹¬í•œë‹¤.
             float finalDamage = currentAtkPower * damageMultiplier;
 
-            // ÇÇ°İ ¹İÀÀÀ» Áö¿øÇÏ´ÂÁö¿¡ µû¶ó ±¸ºĞÇÏ¿© µ¥¹ÌÁö Àü´Ş
+            // í”¼ê²© ë°˜ì‘ì„ ì§€ì›í•˜ëŠ”ì§€ì— ë”°ë¼ êµ¬ë¶„í•˜ì—¬ ë°ë¯¸ì§€ ì „ë‹¬
             if(damage is ITakeDamageWithReaction reactionTarget)
             {
                 reactionTarget.TakeDamage(gameObject, finalDamage, reactionType);
@@ -266,7 +266,7 @@ public class BossCombat : MonoBehaviour
     }
 
     /// <summary>
-    /// ÇÇÇØ ÆÇÁ¤ÀÌ ÀÏ¾î³ª´Â ½ÃÁ¡¿¡ È£ÃâµÇ¾î °æ°í ¿øÀ» ºñÈ°¼ºÈ­ÇÑ´Ù.
+    /// í”¼í•´ íŒì •ì´ ì¼ì–´ë‚˜ëŠ” ì‹œì ì— í˜¸ì¶œë˜ì–´ ê²½ê³  ì›ì„ ë¹„í™œì„±í™”í•œë‹¤.
     /// </summary>
     public void HideWarningCircle()
     {
@@ -276,7 +276,7 @@ public class BossCombat : MonoBehaviour
         }
     }
 
-    // ¾Ö´Ï¸ŞÀÌ¼ÇÀÌ ¹İ¿µµÈ µÚÀÇ À§Ä¡¸¦ È®ÀÎÇÏ±â À§ÇÔ
+    // ì• ë‹ˆë©”ì´ì…˜ì´ ë°˜ì˜ëœ ë’¤ì˜ ìœ„ì¹˜ë¥¼ í™•ì¸í•˜ê¸° ìœ„í•¨
     private void LateUpdate()
     {
         if(isComboDamageActive)
@@ -291,7 +291,7 @@ public class BossCombat : MonoBehaviour
     }
 
     /// <summary>
-    /// ÇöÀç ÄŞº¸ °ø°İ Á¾·ù¿¡ ¸Â´Â Ãæµ¹ ÆÇÁ¤À» ½ÇÇàÇÑ´Ù.
+    /// í˜„ì¬ ì½¤ë³´ ê³µê²© ì¢…ë¥˜ì— ë§ëŠ” ì¶©ëŒ íŒì •ì„ ì‹¤í–‰í•œë‹¤.
     /// </summary>
     private void CheckComboDamage()
     {
@@ -299,7 +299,7 @@ public class BossCombat : MonoBehaviour
 
         Collider[] hits;
 
-        // ÇöÀç Å¸°İ Á¾·ù¿¡ µû¶ó ¿Ã¹Ù¸¥ °ø°İ Æ÷ÀÎÆ®¿Í ¹İ°æÀ» ¼±ÅÃÇÑ´Ù.
+        // í˜„ì¬ íƒ€ê²© ì¢…ë¥˜ì— ë”°ë¼ ì˜¬ë°”ë¥¸ ê³µê²© í¬ì¸íŠ¸ì™€ ë°˜ê²½ì„ ì„ íƒí•œë‹¤.
         switch (attackPattern)
         {
             case BossAttackPattern.leftHandAttack:
@@ -319,15 +319,15 @@ public class BossCombat : MonoBehaviour
                 break;
 
             default:
-                // Áö¿øÇÏÁö ¾Ê´Â °ø°İ À¯ÇüÀÌ¸é ÇÇÇØ ÆÇÁ¤À» ½ÇÇàÇÏÁö ¾Ê´Â´Ù.
+                // ì§€ì›í•˜ì§€ ì•ŠëŠ” ê³µê²© ìœ í˜•ì´ë©´ í”¼í•´ íŒì •ì„ ì‹¤í–‰í•˜ì§€ ì•ŠëŠ”ë‹¤.
                 return;
         }
 
-        // ÄŞº¸ °ø°İ Àü¿ë ´ë»ó ¸ñ·Ï°ú ÇÇÇØ ¹èÀ²À» »ç¿ëÇÑ´Ù.
+        // ì½¤ë³´ ê³µê²© ì „ìš© ëŒ€ìƒ ëª©ë¡ê³¼ í”¼í•´ ë°°ìœ¨ì„ ì‚¬ìš©í•œë‹¤.
         ApplyDamageToTargets(hits, comboTargets, comboDamageMultiplier);
     }
 
-    // ¿¡µğÅÍ ¾À¿¡¼­ °ø°İ ¹üÀ§¸¦ ½Ã°¢È­ ÇÏ´Â ±âÁî¸ğ ÇÔ¼ö
+    // ì—ë””í„° ì”¬ì—ì„œ ê³µê²© ë²”ìœ„ë¥¼ ì‹œê°í™” í•˜ëŠ” ê¸°ì¦ˆëª¨ í•¨ìˆ˜
     private void OnDrawGizmosSelected()
     {
         if(leftHandAtkPoint != null)
@@ -356,7 +356,7 @@ public class BossCombat : MonoBehaviour
             Gizmos.DrawWireSphere(jumpAtkPoint.position, jumpRadius);
         }
 
-        // ´ëÁö ºĞ¼â ±âÁî¸ğ
+        // ëŒ€ì§€ ë¶„ì‡„ ê¸°ì¦ˆëª¨
         foreach(RockSpikeGizmoData data in rockSpikeGizmos)
         {
             Vector3 axis = data.growthDir.normalized;
@@ -369,25 +369,25 @@ public class BossCombat : MonoBehaviour
 
             Vector3 otherSide = Vector3.Cross(axis, side).normalized;
 
-            // Ãæµ¹ Ä¸½¶ÀÇ ¾çÂÊ ³¡À» ÀÚÈ«»öÀ¸·Î Ç¥½ÃÇÑ´Ù.
+            // ì¶©ëŒ ìº¡ìŠì˜ ì–‘ìª½ ëì„ ìí™ìƒ‰ìœ¼ë¡œ í‘œì‹œí•œë‹¤.
             Gizmos.color = Color.magenta;
 
             Gizmos.DrawWireSphere(data.capsuleBottom, data.radius);
             Gizmos.DrawWireSphere(data.capsuleTop, data.radius);
 
-            // ÆÄÆ¼Å¬ÀÇ ¿ø·¡ À§Ä¡¸¦ ³ë¶õ»öÀ¸·Î Ç¥½ÃÇÑ´Ù.
+            // íŒŒí‹°í´ì˜ ì›ë˜ ìœ„ì¹˜ë¥¼ ë…¸ë€ìƒ‰ìœ¼ë¡œ í‘œì‹œí•œë‹¤.
             Gizmos.color = Color.yellow;
             Gizmos.DrawSphere(data.particlePosition, 0.2f);
 
-            // PivotÀ» Àû¿ëÇÑ ¸Ş½ÃÀÇ ±âÁØ À§Ä¡¸¦ ÁÖÈ²»öÀ¸·Î Ç¥½ÃÇÑ´Ù.
+            // Pivotì„ ì ìš©í•œ ë©”ì‹œì˜ ê¸°ì¤€ ìœ„ì¹˜ë¥¼ ì£¼í™©ìƒ‰ìœ¼ë¡œ í‘œì‹œí•œë‹¤.
             Gizmos.color = new Color(1f, 0.5f, 0f);
             Gizmos.DrawSphere(data.renderedMeshPosition, 0.2f);
 
-            // ½ÇÁ¦ Áö¸é°ú ¸¸³ª´Â ÁöÁ¡À» Èò»öÀ¸·Î Ç¥½ÃÇÑ´Ù.
+            // ì‹¤ì œ ì§€ë©´ê³¼ ë§Œë‚˜ëŠ” ì§€ì ì„ í°ìƒ‰ìœ¼ë¡œ í‘œì‹œí•œë‹¤.
             Gizmos.color = Color.white;
             Gizmos.DrawSphere(data.groundPoint, 0.15f);
 
-            // Ä¸½¶ÀÇ ¿·¸éÀ» ³× ¹æÇâÀÇ ¼±À¸·Î Ç¥½ÃÇÑ´Ù.
+            // ìº¡ìŠì˜ ì˜†ë©´ì„ ë„¤ ë°©í–¥ì˜ ì„ ìœ¼ë¡œ í‘œì‹œí•œë‹¤.
             Vector3 sideOffset = side * data.radius;
             Vector3 otherSideOffset = otherSide * data.radius;
 
@@ -411,15 +411,15 @@ public class BossCombat : MonoBehaviour
         }
     }
 
-    // ¾Ö´Ï¸ŞÀÌ¼Ç ÀÌº¥Æ® ÇÔ¼ö
-    // Á¡ÇÁ °ø°İ
+    // ì• ë‹ˆë©”ì´ì…˜ ì´ë²¤íŠ¸ í•¨ìˆ˜
+    // ì í”„ ê³µê²©
     public void OnJumpLanding()
     {
         jumpAndStompAttackTargets.Clear();
         attackPattern = BossAttackPattern.JumpAttack;
         JumpImpact();
 
-        // ÀÌ¹ø °ø°İÀÌ ±¤ÆøÈ­ »óÅÂ¿¡¼­ ½ÃÀÛÇÑ °æ¿ì¿¡¸¸ Ãæ°İÆÄ¸¦ Àç»ıÇÑ´Ù.
+        // ì´ë²ˆ ê³µê²©ì´ ê´‘í­í™” ìƒíƒœì—ì„œ ì‹œì‘í•œ ê²½ìš°ì—ë§Œ ì¶©ê²©íŒŒë¥¼ ì¬ìƒí•œë‹¤.
         if(bossAi != null && bossAi.IsCurrentAttackEnraged)
         {
             StartCoroutine(PlayShockWaveRoutine());
@@ -428,28 +428,28 @@ public class BossCombat : MonoBehaviour
     }
 
     /// <summary>
-    /// Á¡ÇÁ°ø°İ ¾Ö´Ï¸ŞÀÌ¼ÇÀÇ ½ÇÁ¦ Ãæ°İ ÇÁ·¹ÀÓ¿¡¼­ È£ÃâÇÑ´Ù.
+    /// ì í”„ê³µê²© ì• ë‹ˆë©”ì´ì…˜ì˜ ì‹¤ì œ ì¶©ê²© í”„ë ˆì„ì—ì„œ í˜¸ì¶œí•œë‹¤.
     /// </summary>
     private void JumpImpact()
     {
-        // ÂøÁö À§Ä¡°¡ ¼³Á¤µÇÁö ¾Ê¾Ò´Ù¸é ½ÇÇàÇÏÁö ¾Ê´Â´Ù.
+        // ì°©ì§€ ìœ„ì¹˜ê°€ ì„¤ì •ë˜ì§€ ì•Šì•˜ë‹¤ë©´ ì‹¤í–‰í•˜ì§€ ì•ŠëŠ”ë‹¤.
         if(!hasJumpLandingPos) return;
 
         Collider[] hits = Physics.OverlapSphere(jumpLandingPos, jumpRadius, targetLayer);
         ApplyDamageToTargets(hits, jumpAndStompAttackTargets, jumpDamageMultiplier, HitReactionType.Knockback);
 
-        // °°Àº ÂøÁö À§Ä¡°¡ ´ÙÀ½ °ø°İ¿¡¼­ Àß¸ø Àç»ç¿ëµÇÁö ¾Êµµ·Ï Á¤¸®ÇÑ´Ù.
+        // ê°™ì€ ì°©ì§€ ìœ„ì¹˜ê°€ ë‹¤ìŒ ê³µê²©ì—ì„œ ì˜ëª» ì¬ì‚¬ìš©ë˜ì§€ ì•Šë„ë¡ ì •ë¦¬í•œë‹¤.
         hasJumpLandingPos = false;
     }
 
-    // ³»·ÁÂï±â °ø°İ
+    // ë‚´ë ¤ì°ê¸° ê³µê²©
     public void OnStompLanding()
     {
         jumpAndStompAttackTargets.Clear();
         attackPattern = BossAttackPattern.StompAttack;
         StompImpact();
         HideWarningCircle();
-        // ÀÌ¹ø °ø°İÀÌ ±¤ÆøÈ­ »óÅÂ¶ó¸é ´ëÁö ºĞ¼â ÆĞÅÏ Ãß°¡
+        // ì´ë²ˆ ê³µê²©ì´ ê´‘í­í™” ìƒíƒœë¼ë©´ ëŒ€ì§€ ë¶„ì‡„ íŒ¨í„´ ì¶”ê°€
         if(bossAi != null && bossAi.IsCurrentAttackEnraged)
         {
             rockSpikeTargets.Clear();
@@ -458,29 +458,29 @@ public class BossCombat : MonoBehaviour
     }
 
     /// <summary>
-    /// ³»·ÁÂï±â ¾Ö´Ï¸ŞÀÌ¼ÇÀÇ ½ÇÁ¦ Ãæ°İ ÇÁ·¹ÀÓ¿¡¼­ È£ÃâÇÑ´Ù.
+    /// ë‚´ë ¤ì°ê¸° ì• ë‹ˆë©”ì´ì…˜ì˜ ì‹¤ì œ ì¶©ê²© í”„ë ˆì„ì—ì„œ í˜¸ì¶œí•œë‹¤.
     /// </summary>
     private void StompImpact()
     {
-        // °ø°İ Æ÷ÀÎÆ®°¡ ¿¬°áµÇÁö ¾Ê¾Ò´Ù¸é ½ÇÇàÇÏÁö ¾Ê´Â´Ù.
+        // ê³µê²© í¬ì¸íŠ¸ê°€ ì—°ê²°ë˜ì§€ ì•Šì•˜ë‹¤ë©´ ì‹¤í–‰í•˜ì§€ ì•ŠëŠ”ë‹¤.
         if(stompAtkPoint == null) return;
 
         Collider[] hits = Physics.OverlapSphere(stompAtkPoint.position, stompRadius, targetLayer);
-        // ÇÇÇØ ÇÔ¼ö È£Ãâ
+        // í”¼í•´ í•¨ìˆ˜ í˜¸ì¶œ
         ApplyDamageToTargets(hits, jumpAndStompAttackTargets, stompDamageMultiplier, HitReactionType.Knockback);
     }
 
     /// <summary>
-    /// ´ëÁö ºĞ¼â ÆÄÆ¼Å¬À» Àç»ıÇÏ°í
-    /// ¸ğµç ÆÄÆ¼Å¬ÀÌ Àç»ıÀ» ¸¶Ä¡¸é ¿ÀºêÁ§Æ®¸¦ ºñÈ°¼ºÈ­ÇÑ´Ù.
+    /// ëŒ€ì§€ ë¶„ì‡„ íŒŒí‹°í´ì„ ì¬ìƒí•˜ê³ 
+    /// ëª¨ë“  íŒŒí‹°í´ì´ ì¬ìƒì„ ë§ˆì¹˜ë©´ ì˜¤ë¸Œì íŠ¸ë¥¼ ë¹„í™œì„±í™”í•œë‹¤.
     /// </summary>
     /// <returns></returns>
     private IEnumerator PlayEarthShatterRoutine()
     {
-        // ÀÎ½ºÆåÅÍ ´©¶ô½Ã ¿À·ù ¹æÁö
+        // ì¸ìŠ¤í™í„° ëˆ„ë½ì‹œ ì˜¤ë¥˜ ë°©ì§€
         if(earthShatterInstance == null)
         {
-            Debug.LogWarning("[BossCombat] ´ëÁöºĞ¼â ¿ÀºêÁ§Æ®°¡ ¿¬°áµÇÁö ¾Ê¾Ò½À´Ï´Ù.");
+            Debug.LogWarning("[BossCombat] ëŒ€ì§€ë¶„ì‡„ ì˜¤ë¸Œì íŠ¸ê°€ ì—°ê²°ë˜ì§€ ì•Šì•˜ìŠµë‹ˆë‹¤.");
             yield break;
         }
 
@@ -489,18 +489,18 @@ public class BossCombat : MonoBehaviour
 
         ParticleSystem particle = earthShatterInstance.GetComponent<ParticleSystem>();
 
-        // ÀÌÀü¿¡ ³²¾ÆÀÖ´Â ÆÄÆ¼Å¬À» Á¦°ÅÇÏ°í »õ·Î Àç»ıÇÑ´Ù.
+        // ì´ì „ì— ë‚¨ì•„ìˆëŠ” íŒŒí‹°í´ì„ ì œê±°í•˜ê³  ìƒˆë¡œ ì¬ìƒí•œë‹¤.
         particle.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
         particle.Play();
-        // RockSpike ÆÄÆ¼Å¬À» Ã£¾ÒÀ» ¶§¸¸ À§Ä¡ ÃßÀû ÄÚ·çÆ¾ ½ÃÀÛ
+        // RockSpike íŒŒí‹°í´ì„ ì°¾ì•˜ì„ ë•Œë§Œ ìœ„ì¹˜ ì¶”ì  ì½”ë£¨í‹´ ì‹œì‘
         if(rockSpikeParticle != null)
         {
-            // ÆÄÆ¼Å¬ÀÌ »ı¼ºµÇ´Â À§Ä¡¸¦ ÀĞ¾î ÇÇÇØ ÆÇÁ¤ÇÑ´Ù
+            // íŒŒí‹°í´ì´ ìƒì„±ë˜ëŠ” ìœ„ì¹˜ë¥¼ ì½ì–´ í”¼í•´ íŒì •í•œë‹¤
             StartCoroutine(DetectRockSpikeDamage());
         }
         yield return null;
 
-        // ·çÆ®¿Í ÀÚ½Ä ÆÄÆ¼Å¬ÀÇ Àç»ıÀÌ ¸ğµÎ ³¡³¯ ¶§±îÁö ±â´Ù¸°´Ù.
+        // ë£¨íŠ¸ì™€ ìì‹ íŒŒí‹°í´ì˜ ì¬ìƒì´ ëª¨ë‘ ëë‚  ë•Œê¹Œì§€ ê¸°ë‹¤ë¦°ë‹¤.
         while(particle.IsAlive(true))
         {
             yield return null;
@@ -510,21 +510,21 @@ public class BossCombat : MonoBehaviour
 
     private IEnumerator DetectRockSpikeDamage()
     {
-        // ¼³Á¤µÈ ½Ã°£ µ¿¾È RockSpikeÀÇ ÆÄÆ¼Å¬ À§Ä¡¸¦ È®ÀÎÇÑ´Ù
+        // ì„¤ì •ëœ ì‹œê°„ ë™ì•ˆ RockSpikeì˜ íŒŒí‹°í´ ìœ„ì¹˜ë¥¼ í™•ì¸í•œë‹¤
         float elapsed = 0f;
         while(elapsed < rockSpikeDamageWindow)
         {
             if(rockSpikeParticle == null) yield break;
-            // ÇöÀç »ì¾ÆÀÖ´Â ÆÄÆ¼Å¬ ¼ö¸¸Å­ ¹è¿­ °ø°£À» ÁØºñÇÑ´Ù
+            // í˜„ì¬ ì‚´ì•„ìˆëŠ” íŒŒí‹°í´ ìˆ˜ë§Œí¼ ë°°ì—´ ê³µê°„ì„ ì¤€ë¹„í•œë‹¤
             int particleCount = rockSpikeParticle.particleCount;
             if(rockSpikeParticles == null || rockSpikeParticles.Length < particleCount)
             {
                 rockSpikeParticles = new ParticleSystem.Particle[particleCount];
             }
 
-            // ÇöÀç »ì¾ÆÀÖ´Â ÆÄÆ¼Å¬ Á¤º¸¸¦ ¹è¿­¿¡ °¡Á®¿Â´Ù
+            // í˜„ì¬ ì‚´ì•„ìˆëŠ” íŒŒí‹°í´ ì •ë³´ë¥¼ ë°°ì—´ì— ê°€ì ¸ì˜¨ë‹¤
             int count = rockSpikeParticle.GetParticles(rockSpikeParticles);
-            // ÆÄÆ¼Å¬ À§Ä¡°¡ ¿ùµå ÁÂÇ¥ÀÎÁö ·ÎÄÃ ÁÂÇ¥ÀÎÁö È®ÀÎÇÒ¶§ »ç¿ëÇÑ´Ù
+            // íŒŒí‹°í´ ìœ„ì¹˜ê°€ ì›”ë“œ ì¢Œí‘œì¸ì§€ ë¡œì»¬ ì¢Œí‘œì¸ì§€ í™•ì¸í• ë•Œ ì‚¬ìš©í•œë‹¤
             var main = rockSpikeParticle.main;
 
             rockSpikeGizmos.Clear();
@@ -533,40 +533,40 @@ public class BossCombat : MonoBehaviour
             {
                 ParticleSystem.Particle particle = rockSpikeParticles[i];
 
-                // ÆÄÆ¼Å¬ÀÇ ÇöÀç À§Ä¡¸¦ °¡Á®¿Â´Ù
+                // íŒŒí‹°í´ì˜ í˜„ì¬ ìœ„ì¹˜ë¥¼ ê°€ì ¸ì˜¨ë‹¤
                 Vector3 hitPos;
 
-                // ÆÄÆ¼Å¬ ½Ã½ºÅÛÀÇ Simulation Space¿¡ ¸ÂÃç ¿ùµå ÁÂÇ¥·Î º¯È¯ÇÑ´Ù
+                // íŒŒí‹°í´ ì‹œìŠ¤í…œì˜ Simulation Spaceì— ë§ì¶° ì›”ë“œ ì¢Œí‘œë¡œ ë³€í™˜í•œë‹¤
                 switch(main.simulationSpace)
                 {
                     case ParticleSystemSimulationSpace.World:
-                    // ÀÌ¹Ì ¿ùµå ÁÂÇ¥ÀÌ¹Ç·Î ±×´ë·Î »ç¿ëÇÑ´Ù
+                    // ì´ë¯¸ ì›”ë“œ ì¢Œí‘œì´ë¯€ë¡œ ê·¸ëŒ€ë¡œ ì‚¬ìš©í•œë‹¤
                     hitPos = particle.position;
                     break;
 
                     case ParticleSystemSimulationSpace.Custom:
-                    // Custom ¼³Á¤¿¡ ÁöÁ¤µÈ TransForm ±âÁØ ÁÂÇ¥¸¦ ¿ùµå ÁÂÇ¥·Î ¹Ù²Û´Ù
+                    // Custom ì„¤ì •ì— ì§€ì •ëœ TransForm ê¸°ì¤€ ì¢Œí‘œë¥¼ ì›”ë“œ ì¢Œí‘œë¡œ ë°”ê¾¼ë‹¤
                     hitPos = main.customSimulationSpace != null
                      ? main.customSimulationSpace.TransformPoint(particle.position)
-                    // Custom TransformÀÌ ºüÁ³À¸¸é ÆÄÆ¼Å¬ TransformÀ» ±âÁØÀ¸·Î Ã³¸®ÇÑ´Ù.
+                    // Custom Transformì´ ë¹ ì¡Œìœ¼ë©´ íŒŒí‹°í´ Transformì„ ê¸°ì¤€ìœ¼ë¡œ ì²˜ë¦¬í•œë‹¤.
                     : rockSpikeParticle.transform.TransformPoint(particle.position);
                     break;
 
                     default: // Local
-                    // ÆÄÆ¼Å¬ ½Ã½ºÅÛÀÇ ·ÎÄÃ ÁÂÇ¥¸¦ ¿ùµå ÁÂÇ¥·Î ¹Ù²Û´Ù
+                    // íŒŒí‹°í´ ì‹œìŠ¤í…œì˜ ë¡œì»¬ ì¢Œí‘œë¥¼ ì›”ë“œ ì¢Œí‘œë¡œ ë°”ê¾¼ë‹¤
                     hitPos = rockSpikeParticle.transform.TransformPoint(particle.position);
                     break;
                 }
 
-                // ÆÄÆ¼Å¬ÀÇ È¸Àü°ªÀ» ÀÌ¿ëÇØ ¹ÙÀ§ÀÇ ¼ºÀå ¹æÇâÀ» °è»êÇÑ´Ù
+                // íŒŒí‹°í´ì˜ íšŒì „ê°’ì„ ì´ìš©í•´ ë°”ìœ„ì˜ ì„±ì¥ ë°©í–¥ì„ ê³„ì‚°í•œë‹¤
                 Vector3 localGrowthAxis = Vector3.right;
                 Vector3 growthDir = Quaternion.Euler(particle.rotation3D) * localGrowthAxis;
 
-                // ÆÄÆ¼Å¬ ½Ã¹Ä·¹ÀÌ¼Ç °ø°£¿¡ ¸ÂÃç ¿ùµå ¹æÇâÀ¸·Î ¹İÈ¯ÇÑ´Ù
+                // íŒŒí‹°í´ ì‹œë®¬ë ˆì´ì…˜ ê³µê°„ì— ë§ì¶° ì›”ë“œ ë°©í–¥ìœ¼ë¡œ ë°˜í™˜í•œë‹¤
                 switch(main.simulationSpace)
                 {
                     case ParticleSystemSimulationSpace.World:
-                    // ÀÌ¹Ì ¿ùµå ¹æÇâÀ¸·Î °è»êÇÑ °ªÀ» »ç¿ëÇÑ´Ù.
+                    // ì´ë¯¸ ì›”ë“œ ë°©í–¥ìœ¼ë¡œ ê³„ì‚°í•œ ê°’ì„ ì‚¬ìš©í•œë‹¤.
                     break;
 
                     case ParticleSystemSimulationSpace.Custom:
@@ -586,48 +586,48 @@ public class BossCombat : MonoBehaviour
                 }
                 growthDir.Normalize();
 
-                // Renderer PivotÀ» Àû¿ëÇØ ¹ÙÀ§ÀÇ ¹ØºÎºĞ À§Ä¡¸¦ °è»êÇÑ´Ù
+                // Renderer Pivotì„ ì ìš©í•´ ë°”ìœ„ì˜ ë°‘ë¶€ë¶„ ìœ„ì¹˜ë¥¼ ê³„ì‚°í•œë‹¤
                 Vector3 particleSize = particle.GetCurrentSize3D(rockSpikeParticle);
-                // ¸Ş½ÃÀÇ ¿øº» Å©±â¸¦ °¡Á®¿Â´Ù.
+                // ë©”ì‹œì˜ ì›ë³¸ í¬ê¸°ë¥¼ ê°€ì ¸ì˜¨ë‹¤.
                 Vector3 meshSize = rockSpikeRenderer.mesh.bounds.size;
 
-                // ¸Ş½ÃÀÇ Áß½É¿¡¼­ XÃà °¡ÀåÀÚ¸®±îÁöÀÇ °Å¸®¸¦ ±¸ÇÑ´Ù.
-                // ÇöÀç ¸Ş½Ã¿¡¼­´Â XÃàÀÌ ¹ÙÀ§ÀÇ ¼ºÀå ¹æÇâÀÌ´Ù.
+                // ë©”ì‹œì˜ ì¤‘ì‹¬ì—ì„œ Xì¶• ê°€ì¥ìë¦¬ê¹Œì§€ì˜ ê±°ë¦¬ë¥¼ êµ¬í•œë‹¤.
+                // í˜„ì¬ ë©”ì‹œì—ì„œëŠ” Xì¶•ì´ ë°”ìœ„ì˜ ì„±ì¥ ë°©í–¥ì´ë‹¤.
                 float halfMeshLength = meshSize.x * 0.5f;
 
-                // ¸Ş½ÃÀÇ °¡Àå ¾Æ·¡ÂÊ¿¡ ÇØ´çÇÏ´Â ·ÎÄÃ ¿ÀÇÁ¼ÂÀ» °è»êÇÑ´Ù.
-                // ±âÁ¸ Renderer Pivot(-0.32) ´ë½Å ¸Ş½ÃÀÇ ½ÇÁ¦ Àı¹İ ±æÀÌ¸¦ »ç¿ëÇÑ´Ù.
+                // ë©”ì‹œì˜ ê°€ì¥ ì•„ë˜ìª½ì— í•´ë‹¹í•˜ëŠ” ë¡œì»¬ ì˜¤í”„ì…‹ì„ ê³„ì‚°í•œë‹¤.
+                // ê¸°ì¡´ Renderer Pivot(-0.32) ëŒ€ì‹  ë©”ì‹œì˜ ì‹¤ì œ ì ˆë°˜ ê¸¸ì´ë¥¼ ì‚¬ìš©í•œë‹¤.
                 Vector3 scaledPivot = new Vector3(-halfMeshLength * particleSize.x, 0f, 0f);
 
-                // ÆÄÆ¼Å¬ÀÇ È¸ÀüÀ» Àû¿ëÇØ ·ÎÄÃ ¿ÀÇÁ¼ÂÀ» ¿ùµå ¹æÇâÀ¸·Î º¯È¯ÇÑ´Ù.
+                // íŒŒí‹°í´ì˜ íšŒì „ì„ ì ìš©í•´ ë¡œì»¬ ì˜¤í”„ì…‹ì„ ì›”ë“œ ë°©í–¥ìœ¼ë¡œ ë³€í™˜í•œë‹¤.
                 Vector3 worldPivotOffset = Quaternion.Euler(particle.rotation3D) * scaledPivot;
 
-                // Ãæµ¹ °è»ê¿¡ »ç¿ëÇÒ ¹ÙÀ§ÀÇ ½ÃÀÛ À§Ä¡¸¦ ±¸ÇÑ´Ù.
+                // ì¶©ëŒ ê³„ì‚°ì— ì‚¬ìš©í•  ë°”ìœ„ì˜ ì‹œì‘ ìœ„ì¹˜ë¥¼ êµ¬í•œë‹¤.
                 Vector3 meshBasePos = hitPos + worldPivotOffset;
 
-                // ¹ÙÀ§ÀÇ ÀüÃ¼ ±æÀÌ¸¦ °è»êÇÏ°í ²À´ë±â À§Ä¡¸¦ ±¸ÇÑ´Ù
+                // ë°”ìœ„ì˜ ì „ì²´ ê¸¸ì´ë¥¼ ê³„ì‚°í•˜ê³  ê¼­ëŒ€ê¸° ìœ„ì¹˜ë¥¼ êµ¬í•œë‹¤
                 float spikeHeight = meshSize.x * particleSize.x;
-                // Y/ZÃà Áß Å« °ªÀ» ¹ÙÀ§ÀÇ ´Ü¸é Å©±â·Î »ç¿ëÇÑ´Ù
+                // Y/Zì¶• ì¤‘ í° ê°’ì„ ë°”ìœ„ì˜ ë‹¨ë©´ í¬ê¸°ë¡œ ì‚¬ìš©í•œë‹¤
                 float spikeWidth = Mathf.Max(meshSize.y * particleSize.y, meshSize.z * particleSize.z);
                 Vector3 meshTopPos = meshBasePos + growthDir * spikeHeight;
 
-                // ¹ÙÀ§ÀÇ ¼ºÀå ¹æÇâÀ» µû¶ó Áö¸é°ú ¸¸³ª´Â À§Ä¡¸¦ Ã£´Â´Ù
+                // ë°”ìœ„ì˜ ì„±ì¥ ë°©í–¥ì„ ë”°ë¼ ì§€ë©´ê³¼ ë§Œë‚˜ëŠ” ìœ„ì¹˜ë¥¼ ì°¾ëŠ”ë‹¤
                 if(!TryGetRockGroundPoint(meshBasePos, growthDir, out Vector3 groundPoint)) continue;
                 
-                // Áö¸éºÎÅÍ ¹ÙÀ§ ²À´ë±â±îÁö ½ÇÁ¦ ³ëÃâµÈ ±æÀÌ¸¦ °è»êÇÑ´Ù
+                // ì§€ë©´ë¶€í„° ë°”ìœ„ ê¼­ëŒ€ê¸°ê¹Œì§€ ì‹¤ì œ ë…¸ì¶œëœ ê¸¸ì´ë¥¼ ê³„ì‚°í•œë‹¤
                 float exposedLength = Vector3.Dot(meshTopPos - groundPoint, growthDir);
 
-                // Áö¸é À§·Î ³ëÃâµÈ ¿µ¿ªÀÌ ¾ø´Ù¸é Ãæµ¹ ÆÇÁ¤À» »ı·«ÇÑ´Ù
+                // ì§€ë©´ ìœ„ë¡œ ë…¸ì¶œëœ ì˜ì—­ì´ ì—†ë‹¤ë©´ ì¶©ëŒ íŒì •ì„ ìƒëµí•œë‹¤
                 if(exposedLength <= 0f) continue;
 
-                // ³ëÃâµÈ ¹ÙÀ§ Å©±â¿¡ ¸ÂÃç Ä¸½¶ ¹İÁö¸§À» °è»êÇÑ´Ù
+                // ë…¸ì¶œëœ ë°”ìœ„ í¬ê¸°ì— ë§ì¶° ìº¡ìŠ ë°˜ì§€ë¦„ì„ ê³„ì‚°í•œë‹¤
                 float radius = Mathf.Min(spikeWidth * 0.5f, exposedLength * 0.5f);
 
-                // Ä¸½¶ÀÇ ¾ç ³¡ ±¸ Áß½ÉÀ» °è»êÇÑ´Ù
+                // ìº¡ìŠì˜ ì–‘ ë êµ¬ ì¤‘ì‹¬ì„ ê³„ì‚°í•œë‹¤
                 Vector3 capsuleBottom = groundPoint + growthDir * radius;
                 Vector3 capsuleTop = meshTopPos - growthDir * radius;
                 
-                // ±âÁî¸ğ Á¤º¸¸¦ ¸®½ºÆ®¿¡ Ãß°¡ÇÑ´Ù
+                // ê¸°ì¦ˆëª¨ ì •ë³´ë¥¼ ë¦¬ìŠ¤íŠ¸ì— ì¶”ê°€í•œë‹¤
                 RockSpikeGizmoData gizmoData = new RockSpikeGizmoData();
                 gizmoData.particlePosition = hitPos;
                 gizmoData.renderedMeshPosition = meshBasePos;
@@ -638,47 +638,47 @@ public class BossCombat : MonoBehaviour
                 gizmoData.radius = radius;
                 rockSpikeGizmos.Add(gizmoData);
 
-                // ÆÄÆ¼Å¬ À§Ä¡¸¦ Áß½ÉÀ¸·Î ±¸Çü ¹°¸® ÆÇÁ¤À» ½ÇÇàÇÑ´Ù
-                // targetLayer¿¡ Æ÷ÇÔµÈ Äİ¶óÀÌ´õ¸¸ °Ë»öÇÑ´Ù
+                // íŒŒí‹°í´ ìœ„ì¹˜ë¥¼ ì¤‘ì‹¬ìœ¼ë¡œ êµ¬í˜• ë¬¼ë¦¬ íŒì •ì„ ì‹¤í–‰í•œë‹¤
+                // targetLayerì— í¬í•¨ëœ ì½œë¼ì´ë”ë§Œ ê²€ìƒ‰í•œë‹¤
                 Collider[] hits = Physics.OverlapCapsule(capsuleBottom, capsuleTop, radius, targetLayer);
 
-                // ±âÁ¸ ÇÇÇØ Ã³¸® ÇÔ¼ö¸¦ »ç¿ëÇØ ÇÇÇØ¿Í ³Ë¹éÀ» Àû¿ëÇÑ´Ù
-                // ³»·ÁÂï±â¿¡ ÀÌ¹Ì ¸ÂÀº ´ë»óÀº °°Àº HashSet¿¡ µî·ÏµÇ¾î
-                // ÀÌ¹ø ´ëÁö ºĞ¼â °ø°İ¿¡¼­ Áßº¹ ÇÇÇØ¸¦ ¹ŞÁö ¾Ê´Â´Ù
+                // ê¸°ì¡´ í”¼í•´ ì²˜ë¦¬ í•¨ìˆ˜ë¥¼ ì‚¬ìš©í•´ í”¼í•´ì™€ ë„‰ë°±ì„ ì ìš©í•œë‹¤
+                // ë‚´ë ¤ì°ê¸°ì— ì´ë¯¸ ë§ì€ ëŒ€ìƒì€ ê°™ì€ HashSetì— ë“±ë¡ë˜ì–´
+                // ì´ë²ˆ ëŒ€ì§€ ë¶„ì‡„ ê³µê²©ì—ì„œ ì¤‘ë³µ í”¼í•´ë¥¼ ë°›ì§€ ì•ŠëŠ”ë‹¤
                 ApplyDamageToTargets(hits, rockSpikeTargets, rockSpikeDamageMultiplier, HitReactionType.Knockback);
             }
-            // ´ÙÀ½ ÇÁ·¹ÀÓ¿¡ ÆÄÆ¼Å¬ À§Ä¡¸¦ ´Ù½Ã È®ÀÎÇÏµµ·Ï ´ë±âÇÑ´Ù
+            // ë‹¤ìŒ í”„ë ˆì„ì— íŒŒí‹°í´ ìœ„ì¹˜ë¥¼ ë‹¤ì‹œ í™•ì¸í•˜ë„ë¡ ëŒ€ê¸°í•œë‹¤
             elapsed += Time.deltaTime;
             yield return null;
         }
     }
 
     /// <summary>
-    /// ¹ÙÀ§ÀÇ ¹ØºÎºĞ¿¡¼­ ¼ºÀå ¹æÇâÀ¸·Î ÀÌ¾îÁö´Â Á÷¼±°ú Áö¸éÀÌ ¸¸³ª´Â À§Ä¡¸¦ Ã£´Â´Ù
+    /// ë°”ìœ„ì˜ ë°‘ë¶€ë¶„ì—ì„œ ì„±ì¥ ë°©í–¥ìœ¼ë¡œ ì´ì–´ì§€ëŠ” ì§ì„ ê³¼ ì§€ë©´ì´ ë§Œë‚˜ëŠ” ìœ„ì¹˜ë¥¼ ì°¾ëŠ”ë‹¤
     /// </summary>
     private bool TryGetRockGroundPoint(Vector3 meshBasePos, Vector3 growthDir, out Vector3 groundPoint)
     {
         groundPoint = Vector3.zero;
-        // ¹ÙÀ§°¡ °ÅÀÇ ¼öÆò ¶Ç´Â ¾Æ·¡ÂÊÀ» ÇâÇÑ´Ù¸é
-        // Áö¸é ±³Â÷Á¡À» ¾ÈÁ¤ÀûÀ¸·Î ±¸ÇÏ±â ¾î·Á¿ì¹Ç·Î Á¦¿ÜÇÑ´Ù
+        // ë°”ìœ„ê°€ ê±°ì˜ ìˆ˜í‰ ë˜ëŠ” ì•„ë˜ìª½ì„ í–¥í•œë‹¤ë©´
+        // ì§€ë©´ êµì°¨ì ì„ ì•ˆì •ì ìœ¼ë¡œ êµ¬í•˜ê¸° ì–´ë ¤ìš°ë¯€ë¡œ ì œì™¸í•œë‹¤
         if(growthDir.y <= 0.05f) return false;
 
-        // ¹ÙÀ§ ¹ØºÎºĞ¿¡¼­ ¼ºÀå ¹æÇâÀ¸·Î ÀÏÁ¤°Å¸® ¶³¾îÁø °÷À» Raycast ½ÃÀÛÁ¡À¸·Î ¼³Á¤
-        // ¹ØºÎºĞÀÌ Áö¸é ¾Æ·¡¿¡ ÀÖ´õ¶óµµ Áö¸é À§¿¡¼­ Å½»öÀÌ ½ÃÀÛµÇµµ·Ï ÇÑ´Ù
+        // ë°”ìœ„ ë°‘ë¶€ë¶„ì—ì„œ ì„±ì¥ ë°©í–¥ìœ¼ë¡œ ì¼ì •ê±°ë¦¬ ë–¨ì–´ì§„ ê³³ì„ Raycast ì‹œì‘ì ìœ¼ë¡œ ì„¤ì •
+        // ë°‘ë¶€ë¶„ì´ ì§€ë©´ ì•„ë˜ì— ìˆë”ë¼ë„ ì§€ë©´ ìœ„ì—ì„œ íƒìƒ‰ì´ ì‹œì‘ë˜ë„ë¡ í•œë‹¤
         Vector3 rayOrigin = meshBasePos + growthDir * groundRayDistance;
 
-        // ¼ºÀå ¹æÇâÀÇ ¹İ´ëÂÊÀ¸·Î RaycastÇÏ¿© Áö¸é°ú ¸¸³ª´Â ÁöÁ¡À» Ã£´Â´Ù
+        // ì„±ì¥ ë°©í–¥ì˜ ë°˜ëŒ€ìª½ìœ¼ë¡œ Raycastí•˜ì—¬ ì§€ë©´ê³¼ ë§Œë‚˜ëŠ” ì§€ì ì„ ì°¾ëŠ”ë‹¤
         float rayLength = groundRayDistance * 2f;
         if(Physics.Raycast(rayOrigin, - growthDir, out RaycastHit groundHit, rayLength, groundLayer, QueryTriggerInteraction.Ignore))
         {
             groundPoint = groundHit.point;
             return true;
         }
-        // ÁöÁ¤ÇÑ Áö¸é Layer¿¡¼­ Ãæµ¹ ÁöÁ¡À» Ã£Áö ¸øÇÑ °æ¿ì 
+        // ì§€ì •í•œ ì§€ë©´ Layerì—ì„œ ì¶©ëŒ ì§€ì ì„ ì°¾ì§€ ëª»í•œ ê²½ìš° 
         return false;
     }
 
-    // ÄŞº¸ °ø°İ
+    // ì½¤ë³´ ê³µê²©
     public void BeginLeftAttack(float damageMultiplier)
     {
         comboTargets.Clear();
@@ -698,7 +698,7 @@ public class BossCombat : MonoBehaviour
         comboDamageMultiplier = Mathf.Max(0f, damageMultiplier);
         isComboDamageActive = true;
     }
-    // È¸Àü °ø°İ
+    // íšŒì „ ê³µê²©
     public void BeginSpinAttack(float damageMultiplier)
     {
         spinTargets.Clear();
@@ -712,43 +712,43 @@ public class BossCombat : MonoBehaviour
     }
 
     /// <summary>
-    /// °ø°İ ¾Ö´Ï¸ŞÀÌ¼ÇÀÌ °­Á¦·Î Áß´ÜµÇ¾úÀ» ¶§ È°¼ºÈ­µÈ ÆÇÁ¤À» Á¤¸®ÇÑ´Ù.
-    /// º¸½ºÀÇ »ç¸Á, ÇÇ°İ °æÁ÷, °ø°İ Ãë¼Ò µîÀÇ »óÈ²¿¡¼­ È£ÃâÇÑ´Ù.
+    /// ê³µê²© ì• ë‹ˆë©”ì´ì…˜ì´ ê°•ì œë¡œ ì¤‘ë‹¨ë˜ì—ˆì„ ë•Œ í™œì„±í™”ëœ íŒì •ì„ ì •ë¦¬í•œë‹¤.
+    /// ë³´ìŠ¤ì˜ ì‚¬ë§, í”¼ê²© ê²½ì§, ê³µê²© ì·¨ì†Œ ë“±ì˜ ìƒí™©ì—ì„œ í˜¸ì¶œí•œë‹¤.
     /// </summary>
     public void CancelActiveDamageWindows()
     {
-        // Áö¼Ó ÇÇÇØ ÆÇÁ¤ÀÌ ´õ ÀÌ»ó ½ÇÇàµÇÁö ¾Êµµ·Ï ºñÈ°¼ºÈ­ÇÑ´Ù.
+        // ì§€ì† í”¼í•´ íŒì •ì´ ë” ì´ìƒ ì‹¤í–‰ë˜ì§€ ì•Šë„ë¡ ë¹„í™œì„±í™”í•œë‹¤.
         isComboDamageActive = false;
         isSpinDamageActive = false;
 
-        // ÀÌÀü °ø°İ¿¡¼­ »ç¿ëÇÑ ´ë»ó ¸ñ·ÏµéÀ» Á¤¸®ÇÑ´Ù.
+        // ì´ì „ ê³µê²©ì—ì„œ ì‚¬ìš©í•œ ëŒ€ìƒ ëª©ë¡ë“¤ì„ ì •ë¦¬í•œë‹¤.
         comboTargets.Clear();
         spinTargets.Clear();
         jumpAndStompAttackTargets.Clear();
         rockSpikeTargets.Clear();
 
-        // ÀúÀåÇÑ ÂøÁö À§Ä¡°¡ ´ÙÀ½ °ø°İ¿¡ Àç»ç¿ëµÇÁö ¾Êµµ·Ï ¹«È¿È­ÇÑ´Ù.
+        // ì €ì¥í•œ ì°©ì§€ ìœ„ì¹˜ê°€ ë‹¤ìŒ ê³µê²©ì— ì¬ì‚¬ìš©ë˜ì§€ ì•Šë„ë¡ ë¬´íš¨í™”í•œë‹¤.
         hasJumpLandingPos = false;
 
-        // È­¸é¿¡ ³²¾Æ ÀÖ´Â °æ°í ¿øµµ ¼û±ä´Ù.
+        // í™”ë©´ì— ë‚¨ì•„ ìˆëŠ” ê²½ê³  ì›ë„ ìˆ¨ê¸´ë‹¤.
         HideWarningCircle();
     }
 
     /// <summary>
-    /// ±¤ÆøÈ­ Á¡ÇÁ °ø°İÀÇ Ãæ°İÆÄ¸¦ Àç»ıÇÏ°í,
-    /// ¸ğµç ÆÄÆ¼Å¬ÀÌ Àç»ıÀ» ¸¶Ä¡¸é ¿ÀºêÁ§Æ®¸¦ ºñÈ°¼ºÈ­ÇÑ´Ù.
+    /// ê´‘í­í™” ì í”„ ê³µê²©ì˜ ì¶©ê²©íŒŒë¥¼ ì¬ìƒí•˜ê³ ,
+    /// ëª¨ë“  íŒŒí‹°í´ì´ ì¬ìƒì„ ë§ˆì¹˜ë©´ ì˜¤ë¸Œì íŠ¸ë¥¼ ë¹„í™œì„±í™”í•œë‹¤.
     /// </summary>
     /// <returns></returns>
     private IEnumerator PlayShockWaveRoutine()
     {
-        // ÀÎ½ºÆåÅÍ ´©¶ô½Ã ¿À·ù ¹æÁö
+        // ì¸ìŠ¤í™í„° ëˆ„ë½ì‹œ ì˜¤ë¥˜ ë°©ì§€
         if (shockWaveInstance == null)
         {
-            Debug.LogWarning("[BossCombat] Ãæ°İÆÄ ¿ÀºêÁ§Æ®°¡ ¿¬°áµÇÁö ¾Ê¾Ò½À´Ï´Ù.");
+            Debug.LogWarning("[BossCombat] ì¶©ê²©íŒŒ ì˜¤ë¸Œì íŠ¸ê°€ ì—°ê²°ë˜ì§€ ì•Šì•˜ìŠµë‹ˆë‹¤.");
             yield break;
         }
 
-        // Ãæ°İÆÄ À§Ä¡ º¸Á¤°ª
+        // ì¶©ê²©íŒŒ ìœ„ì¹˜ ë³´ì •ê°’
         const float offSet = 0.1f;
 
         shockWaveInstance.SetActive(true);
@@ -759,50 +759,50 @@ public class BossCombat : MonoBehaviour
 
         ParticleSystem particle = shockWaveInstance.GetComponent<ParticleSystem>();
 
-        // ÀÌÀü¿¡ ³²¾ÆÀÖ´Â ÆÄÆ¼Å¬À» Á¦°ÅÇÏ°í »õ·Î Àç»ıÇÑ´Ù.
+        // ì´ì „ì— ë‚¨ì•„ìˆëŠ” íŒŒí‹°í´ì„ ì œê±°í•˜ê³  ìƒˆë¡œ ì¬ìƒí•œë‹¤.
         particle.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
         particle.Play();
         yield return null;
 
-        // ÇÇ°İ ÆÇÁ¤ ÁøÇà
+        // í”¼ê²© íŒì • ì§„í–‰
         ShockWaveImpact();
 
-        // ·çÆ®¿Í ÀÚ½Ä ÆÄÆ¼Å¬ÀÇ Àç»ıÀÌ ¸ğµÎ ³¡³¯ ¶§±îÁö ±â´Ù¸°´Ù.
+        // ë£¨íŠ¸ì™€ ìì‹ íŒŒí‹°í´ì˜ ì¬ìƒì´ ëª¨ë‘ ëë‚  ë•Œê¹Œì§€ ê¸°ë‹¤ë¦°ë‹¤.
         while(particle.IsAlive(true))
         {
             yield return null;
         }
 
-        // Ãæ°İÆÄ°¡ ¿ÏÀüÈ÷ ºñÈ°¼ºÈ­ÇÏ¿© ´ÙÀ½ °ø°İ¿¡¼­ Àç»ç¿ëÇÑ´Ù.
+        // ì¶©ê²©íŒŒê°€ ì™„ì „íˆ ë¹„í™œì„±í™”í•˜ì—¬ ë‹¤ìŒ ê³µê²©ì—ì„œ ì¬ì‚¬ìš©í•œë‹¤.
         shockWaveInstance.SetActive(false);
     }
     
     /// <summary>
-    /// Á¡ÇÁ Ãæ°İÆÄ ÇÇÇØ ÆÇÁ¤À» Ã³¸®ÇÏ´Â ÇÔ¼ö
+    /// ì í”„ ì¶©ê²©íŒŒ í”¼í•´ íŒì •ì„ ì²˜ë¦¬í•˜ëŠ” í•¨ìˆ˜
     /// </summary>
     private void ShockWaveImpact()
     {
         if (shockWaveInstance == null)
             return;
         
-        // Ãæ°İÆÄ Áß½É À§Ä¡
+        // ì¶©ê²©íŒŒ ì¤‘ì‹¬ ìœ„ì¹˜
         Vector3 effectPos = shockWaveInstance.transform.position;
 
-        // ÆÄÆ¼Å¬ ¿ÀºêÁ§Æ®¿Í ÀÚ½Ä ¿ÀºêÁ§Æ®ÀÇ ·»´õ·¯¸¦ ¸ğµÎ °¡Á®¿Â´Ù
+        // íŒŒí‹°í´ ì˜¤ë¸Œì íŠ¸ì™€ ìì‹ ì˜¤ë¸Œì íŠ¸ì˜ ë Œë”ëŸ¬ë¥¼ ëª¨ë‘ ê°€ì ¸ì˜¨ë‹¤
         ParticleSystemRenderer[] renderers = shockWaveInstance.GetComponentsInChildren<ParticleSystemRenderer>();
         bool hasBounds = false;
         Bounds effectBounds = default;
 
         foreach(ParticleSystemRenderer parti in renderers)
         {
-            // »ç¿ëÇÏÁö ¾Ê´Â ·»´õ·¯´Â ½ÇÁ¦ È¿°ú ¹üÀ§¿¡ Æ÷ÇÔÇÏÁö ¾Ê´Â´Ù
+            // ì‚¬ìš©í•˜ì§€ ì•ŠëŠ” ë Œë”ëŸ¬ëŠ” ì‹¤ì œ íš¨ê³¼ ë²”ìœ„ì— í¬í•¨í•˜ì§€ ì•ŠëŠ”ë‹¤
             if(parti == null || !parti.enabled) continue;
-            // ·»´õ·¯°¡ ºÙ¾îÀÖ´Â ¿ÀºêÁ§Æ®ÀÇ ÆÄÆ¼Å¬ ½Ã½ºÅÛÀ» È®ÀÎÇÑ´Ù
+            // ë Œë”ëŸ¬ê°€ ë¶™ì–´ìˆëŠ” ì˜¤ë¸Œì íŠ¸ì˜ íŒŒí‹°í´ ì‹œìŠ¤í…œì„ í™•ì¸í•œë‹¤
             ParticleSystem particleSystem = parti.GetComponent<ParticleSystem>();
-            // Àç»ı ÈÄ¿¡µµ ÆÄÆ¼Å¬ÀÌ ¾ø´Â ½Ã½ºÅÛÀº °æ°è °è»ê¿¡¼­ Á¦¿ÜÇÑ´Ù
+            // ì¬ìƒ í›„ì—ë„ íŒŒí‹°í´ì´ ì—†ëŠ” ì‹œìŠ¤í…œì€ ê²½ê³„ ê³„ì‚°ì—ì„œ ì œì™¸í•œë‹¤
             if(particleSystem == null || particleSystem.particleCount == 0) continue;
             
-            // Ã¹ ·»´õ·¯ÀÇ °æ°è¸¦ ½ÃÀÛÁ¡À¸·Î »ï°í ³ª¸ÓÁö °æ°è¸¦ ÇÕÄ£´Ù
+            // ì²« ë Œë”ëŸ¬ì˜ ê²½ê³„ë¥¼ ì‹œì‘ì ìœ¼ë¡œ ì‚¼ê³  ë‚˜ë¨¸ì§€ ê²½ê³„ë¥¼ í•©ì¹œë‹¤
             if(!hasBounds)
             {
                 effectBounds = parti.bounds;
@@ -813,59 +813,59 @@ public class BossCombat : MonoBehaviour
                 effectBounds.Encapsulate(parti.bounds);
             }
         }
-        // »ç¿ëÇÒ ¼ö ÀÖ´Â ÆÄÆ¼Å¬·»´õ·¯ °æ°è°¡ ¾øÀ¸¸é ÆÇÁ¤ÇÏÁö ¾Ê´Â´Ù
+        // ì‚¬ìš©í•  ìˆ˜ ìˆëŠ” íŒŒí‹°í´ë Œë”ëŸ¬ ê²½ê³„ê°€ ì—†ìœ¼ë©´ íŒì •í•˜ì§€ ì•ŠëŠ”ë‹¤
         if(!hasBounds) return;
-        // ·»´õ·¯ °æ°èÀÇ Áß½ÉÀÌ Ãæ°İÆÄ Áß½É°ú ´Ù¸¦ ¼ö ÀÖÀ¸¹Ç·Î
-        // Áß½É À§Ä¡ Â÷ÀÌ¿Í °æ°è ¹İÆøÀ» ´õÇØ X/Z ¹æÇâÀÇ ÃÖ´ë ¹üÀ§¸¦ ±¸ÇÑ´Ù
+        // ë Œë”ëŸ¬ ê²½ê³„ì˜ ì¤‘ì‹¬ì´ ì¶©ê²©íŒŒ ì¤‘ì‹¬ê³¼ ë‹¤ë¥¼ ìˆ˜ ìˆìœ¼ë¯€ë¡œ
+        // ì¤‘ì‹¬ ìœ„ì¹˜ ì°¨ì´ì™€ ê²½ê³„ ë°˜í­ì„ ë”í•´ X/Z ë°©í–¥ì˜ ìµœëŒ€ ë²”ìœ„ë¥¼ êµ¬í•œë‹¤
         float radiusX = Mathf.Abs(effectBounds.center.x - effectPos.x) + effectBounds.extents.x;
         float radiusZ = Mathf.Abs(effectBounds.center.z - effectPos.z) + effectBounds.extents.z;
 
-        // µÎ Ãà Áß ´õ Å« ¹üÀ§¸¦ ¿øÀÇ ¹İ°æÀ¸·Î »ç¿ëÇÑ´Ù
+        // ë‘ ì¶• ì¤‘ ë” í° ë²”ìœ„ë¥¼ ì›ì˜ ë°˜ê²½ìœ¼ë¡œ ì‚¬ìš©í•œë‹¤
         float radius = Mathf.Max(radiusX, radiusZ);
-        // ¿ø±âµÕ ÆÇÁ¤ ³ôÀÌ ¼³Á¤
+        // ì›ê¸°ë‘¥ íŒì • ë†’ì´ ì„¤ì •
         float cylinderHeight = 1f;
         float halfHeight = cylinderHeight * 0.5f;
 
-        // ¿ø±âµÕÀÇ Àı¹İ ³ôÀÌ¸¸Å­ À§¾Æ·¡·Î °Ë»ö ¿µ¿ª ¼³Á¤
+        // ì›ê¸°ë‘¥ì˜ ì ˆë°˜ ë†’ì´ë§Œí¼ ìœ„ì•„ë˜ë¡œ ê²€ìƒ‰ ì˜ì—­ ì„¤ì •
         Vector3 halfExtents = new Vector3(radius, halfHeight, radius);
-        // OverlapBox·Î ÁÖº¯ ÈÄº¸ Äİ¶óÀÌ´õ¸¦ Ã£´Â´Ù
+        // OverlapBoxë¡œ ì£¼ë³€ í›„ë³´ ì½œë¼ì´ë”ë¥¼ ì°¾ëŠ”ë‹¤
         Collider[] hits = Physics.OverlapBox(effectPos, halfExtents, Quaternion.identity, targetLayer);
-        // ½ÇÁ¦ ¿ø±âµÕ ¾È¿¡ ÀÖ´Â ´ë»ó¸¸ ÀúÀåÇÑ´Ù
+        // ì‹¤ì œ ì›ê¸°ë‘¥ ì•ˆì— ìˆëŠ” ëŒ€ìƒë§Œ ì €ì¥í•œë‹¤
         List<Collider> targets = new List<Collider>();
         foreach(Collider col in hits)
         {
-            // ¿¹¿Ü Á¶°Ç
+            // ì˜ˆì™¸ ì¡°ê±´
             if(col == null) continue;
-            // ÇÃ·¹ÀÌ¾î ÄÄÆ÷³ÍÆ®¸¦ Ã£´Â´Ù
+            // í”Œë ˆì´ì–´ ì»´í¬ë„ŒíŠ¸ë¥¼ ì°¾ëŠ”ë‹¤
             Player_CC player = col.GetComponentInParent<Player_CC>();
             if(player == null || player.IkFootRoot == null) continue;
 
-            // Ãæ°İÆÄ Áß½É¿¡ °¡Àå °¡±î¿î Ç¥¸é ÁöÁ¡À» ±¸ÇÑ´Ù
-            // Äİ¶óÀÌ´õ °¡ÀåÀÚ¸®°¡ ¿ø ¾È¿¡ °ÉÄ¡´Â °æ¿ìµµ ÆÇÁ¤ÇÒ ¼ö ÀÖ´Ù
+            // ì¶©ê²©íŒŒ ì¤‘ì‹¬ì— ê°€ì¥ ê°€ê¹Œìš´ í‘œë©´ ì§€ì ì„ êµ¬í•œë‹¤
+            // ì½œë¼ì´ë” ê°€ì¥ìë¦¬ê°€ ì› ì•ˆì— ê±¸ì¹˜ëŠ” ê²½ìš°ë„ íŒì •í•  ìˆ˜ ìˆë‹¤
             Vector3 closestPoint = col.ClosestPoint(effectPos);
             
-            // X/Z Æò¸é¿¡¼­¸¸ °Å¸®¸¦ ºñ±³ÇÑ´Ù
+            // X/Z í‰ë©´ì—ì„œë§Œ ê±°ë¦¬ë¥¼ ë¹„êµí•œë‹¤
             Vector2 horiOffset = new Vector2(closestPoint.x - effectPos.x, closestPoint.z - effectPos.z);
-            // Á¦°ö °Å¸®·Î ºñ±³ÇØ Á¦°ö±Ù °è»êÀ» »ı·«ÇÑ´Ù
-            // ¿øÀÇ °æ°è¿¡ Á¤È®È÷ ´êÀº °æ¿ì´Â ÆÇÁ¤¿¡ Æ÷ÇÔÇÑ´Ù
+            // ì œê³± ê±°ë¦¬ë¡œ ë¹„êµí•´ ì œê³±ê·¼ ê³„ì‚°ì„ ìƒëµí•œë‹¤
+            // ì›ì˜ ê²½ê³„ì— ì •í™•íˆ ë‹¿ì€ ê²½ìš°ëŠ” íŒì •ì— í¬í•¨í•œë‹¤
             if(horiOffset.sqrMagnitude > radius * radius) continue;
 
-            // ÇÃ·¹ÀÌ¾î ¹ß¹Ø ±âÁØ À§Ä¡¸¦ °¡Á®¿Â´Ù.
+            // í”Œë ˆì´ì–´ ë°œë°‘ ê¸°ì¤€ ìœ„ì¹˜ë¥¼ ê°€ì ¸ì˜¨ë‹¤.
             Vector3 footPos = player.IkFootRoot.position;
-            // Ãæ°İÆÄ ¹ß»ı ÁöÁ¡°ú ÇÃ·¹ÀÌ¾î ¹ß¹ØÀÇ ³ôÀÌ Â÷ÀÌ¸¦ °è»ê
+            // ì¶©ê²©íŒŒ ë°œìƒ ì§€ì ê³¼ í”Œë ˆì´ì–´ ë°œë°‘ì˜ ë†’ì´ ì°¨ì´ë¥¼ ê³„ì‚°
             float distance = Mathf.Abs(footPos.y - effectPos.y);
 
-            // cylinderHeight´Â ¿ø±âµÕÀÇ ÀüÃ¼ ³ôÀÌ´Ù
-            // Áß½É¿¡¼­ À§¾Æ·¡·Î Çã¿ëÇÒ °Å¸®´Â ÀüÃ¼ ³ôÀÌÀÇ Àı¹İÀÎ halfHeight·Î °è»êÇÑ´Ù
-            // ÇÃ·¹ÀÌ¾î ¹ß À§Ä¡¿Í Ãæ°İÆÄ Áß½ÉÀÇ ³ôÀÌ Â÷ÀÌ°¡ halfHeight¸¦ ³ÑÀ¸¸é ÆÇÁ¤¿¡¼­ Á¦¿ÜÇÑ´Ù
+            // cylinderHeightëŠ” ì›ê¸°ë‘¥ì˜ ì „ì²´ ë†’ì´ë‹¤
+            // ì¤‘ì‹¬ì—ì„œ ìœ„ì•„ë˜ë¡œ í—ˆìš©í•  ê±°ë¦¬ëŠ” ì „ì²´ ë†’ì´ì˜ ì ˆë°˜ì¸ halfHeightë¡œ ê³„ì‚°í•œë‹¤
+            // í”Œë ˆì´ì–´ ë°œ ìœ„ì¹˜ì™€ ì¶©ê²©íŒŒ ì¤‘ì‹¬ì˜ ë†’ì´ ì°¨ì´ê°€ halfHeightë¥¼ ë„˜ìœ¼ë©´ íŒì •ì—ì„œ ì œì™¸í•œë‹¤
             if(distance > halfHeight) continue;
 
-            // ¸Â´Â ³ôÀÌ¿¡ ÀÖ´Ù¸é listÃß°¡
+            // ë§ëŠ” ë†’ì´ì— ìˆë‹¤ë©´ listì¶”ê°€
             targets.Add(col);
         }
 
-        // µ¥¹ÌÁö Ã³¸® ÇÔ¼ö¿¡ Àü´ŞÇÑ´Ù.
-        // jumpAndStompAttackTargets¸¦ °øÀ¯ÇØ °°Àº Á¡ÇÁ °ø°İ Áß ÀÌ¹Ì ¸ÂÀº ´ë»óÀÇ Áßº¹ ÇÇÇØ¸¦ ¸·´Â´Ù
+        // ë°ë¯¸ì§€ ì²˜ë¦¬ í•¨ìˆ˜ì— ì „ë‹¬í•œë‹¤.
+        // jumpAndStompAttackTargetsë¥¼ ê³µìœ í•´ ê°™ì€ ì í”„ ê³µê²© ì¤‘ ì´ë¯¸ ë§ì€ ëŒ€ìƒì˜ ì¤‘ë³µ í”¼í•´ë¥¼ ë§‰ëŠ”ë‹¤
         ApplyDamageToTargets(targets.ToArray(), jumpAndStompAttackTargets, jumpDamageMultiplier, HitReactionType.Knockback);
     }
 }

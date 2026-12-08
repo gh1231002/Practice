@@ -15,9 +15,9 @@ public class DebugManager : MonoBehaviour
 
     public static DebugManager Instance { get; private set; }
 
-    // ¹«±â ¾ğ¶ô Åä±Û »óÅÂ°¡ ¹Ù²î¾úÀ» ¶§ ¾Ë¸®´Â ÀÌº¥Æ®
+    // ë¬´ê¸° ì–¸ë½ í† ê¸€ ìƒíƒœê°€ ë°”ë€Œì—ˆì„ ë•Œ ì•Œë¦¬ëŠ” ì´ë²¤íŠ¸
     public event Action<bool> WeaponUnlockDebugChanged;
-    // º¸½º ±¤ÆøÈ­ Åä±ÛÀÌ º¯°æµÇ¾úÀ» ¶§ ¾Ë¸®´Â ÀÌº¥Æ®
+    // ë³´ìŠ¤ ê´‘í­í™” í† ê¸€ì´ ë³€ê²½ë˜ì—ˆì„ ë•Œ ì•Œë¦¬ëŠ” ì´ë²¤íŠ¸
     public event Action<bool> BossEnragedDebugChanged;
 
     private void Awake()
@@ -48,7 +48,7 @@ public class DebugManager : MonoBehaviour
         }
     }
 
-    // ui Åä±Û ÀÌº¥Æ®¿¡ ¿¬°áÇÒ ÇÔ¼ö
+    // ui í† ê¸€ ì´ë²¤íŠ¸ì— ì—°ê²°í•  í•¨ìˆ˜
     public void SetWeaponUnlock(bool isOn)
     {
         currentWeaponUnlock = isOn;

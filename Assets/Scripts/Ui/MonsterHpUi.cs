@@ -17,7 +17,7 @@ public class MonsterHpUi : MonoBehaviour
 
     private void Start()
     {
-        // ÃÊ±â »óÅÂ  ¼³Á¤
+        // ì´ˆê¸° ìƒíƒœ  ì„¤ì •
         if(HpCanvas != null)
         {
             HpCanvas.SetActive(false);
@@ -58,7 +58,7 @@ public class MonsterHpUi : MonoBehaviour
     {
         if(HpCanvas != null)
         {
-            // Ã¼·Â¹Ù¸¦ ÄÓ ¶§ ÇöÀç Ã¼·Â ºñÀ²·Î ½½¶óÀÌ´õ ¼öÄ¡¸¦ ÃÖ½ÅÈ­
+            // ì²´ë ¥ë°”ë¥¼ ì¼¤ ë•Œ í˜„ì¬ ì²´ë ¥ ë¹„ìœ¨ë¡œ ìŠ¬ë¼ì´ë” ìˆ˜ì¹˜ë¥¼ ìµœì‹ í™”
             if(toggle && stats != null && HpBar != null)
             {
                 HpBar.value = stats.CurHp / stats.MaxHp;

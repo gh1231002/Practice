@@ -1,33 +1,32 @@
 using System.Collections;
-using System.Runtime.InteropServices.WindowsRuntime;
 using UnityEngine;
 using UnityEngine.AI;
 
 public class BossAIController : MonoBehaviour
 {
-    [Header("±âº» »óÅÂ")]
+    [Header("ê¸°ë³¸ ìƒíƒœ")]
     [SerializeField] BossState state = BossState.Idle;
-    [Header("ÆĞÅÏ ¼³Á¤")]
-    [SerializeField, Tooltip("ÇÃ·¹ÀÌ¾î°¡ ÀÌ °Å¸® ÀÌ»ó ¸Ö¾îÁö¸é Á¡ÇÁ °ø°İ")]
+    [Header("íŒ¨í„´ ì„¤ì •")]
+    [SerializeField, Tooltip("í”Œë ˆì´ì–´ê°€ ì´ ê±°ë¦¬ ì´ìƒ ë©€ì–´ì§€ë©´ ì í”„ ê³µê²©")]
     float jumpAttackDistance;
-    [SerializeField, Tooltip("Á¡ÇÁ °ø°İ Àç»ç¿ë ´ë±â½Ã°£")]
+    [SerializeField, Tooltip("ì í”„ ê³µê²© ì¬ì‚¬ìš© ëŒ€ê¸°ì‹œê°„")]
     float jumpAttackCooldown;
-    [SerializeField, Tooltip("¶¥ ±¸¸£±â ÄğÅ¸ÀÓ")]
+    [SerializeField, Tooltip("ë•… êµ¬ë¥´ê¸° ì¿¨íƒ€ì„")]
     float groundSlamCooldown;
 
-    [Header("±¤ÆøÈ­ ¼³Á¤")]
-    [SerializeField, Tooltip("Ã¼·ÂÀÌ ÀÌ ºñÀ² ÀÌÇÏ·Î ¶³¾îÁö¸é ±¤ÆøÈ­")]
+    [Header("ê´‘í­í™” ì„¤ì •")]
+    [SerializeField, Tooltip("ì²´ë ¥ì´ ì´ ë¹„ìœ¨ ì´í•˜ë¡œ ë–¨ì–´ì§€ë©´ ê´‘í­í™”")]
     float enrageHpRatio = 0.5f;
-    [SerializeField, Tooltip("°ø°İ·Â ¹èÀ² ¼³Á¤ °ª")]
+    [SerializeField, Tooltip("ê³µê²©ë ¥ ë°°ìœ¨ ì„¤ì • ê°’")]
     float attackMultiplier;
-    [SerializeField, Tooltip("Àç»ç¿ë ½Ã°£ ¹èÀ² ¼³Á¤ °ª")]
+    [SerializeField, Tooltip("ì¬ì‚¬ìš© ì‹œê°„ ë°°ìœ¨ ì„¤ì • ê°’")]
     float coolDownMultiplier;
 
-    [Header("±¤ÆøÈ­ ¸ÓÅÍ¸®¾ó ¼³Á¤")]
+    [Header("ê´‘í­í™” ë¨¸í„°ë¦¬ì–¼ ì„¤ì •")]
     [SerializeField] Renderer[] enrageRenderers;
-    [SerializeField, Min(0f), Tooltip("¹ß±¤ Á¤µµ")] float enrageGlowStrength;
+    [SerializeField, Min(0f), Tooltip("ë°œê´‘ ì •ë„")] float enrageGlowStrength;
 
-    [Header("±¤ÆøÈ­ µğ¹ö±× È®ÀÎ (ÀĞ±â¿ë)")]
+    [Header("ê´‘í­í™” ë””ë²„ê·¸ í™•ì¸ (ì½ê¸°ìš©)")]
     [SerializeField] float debugCurrentMoveSpeed;
     [SerializeField] float debugCurrentAttackPower;
     [SerializeField] float debugEffectiveJumpCooldown;
@@ -35,13 +34,13 @@ public class BossAIController : MonoBehaviour
     [SerializeField] float debugJumpCooldownRemaining;
     [SerializeField] float debugGroundSlamCooldownRemaining;
 
-    // Shader GraphÀÇ EnrageGlowStrength ¼Ó¼º Reference¿Í ÀÏÄ¡ÇØ¾ßÇÑ´Ù.
+    // Shader Graphì˜ EnrageGlowStrength ì†ì„± Referenceì™€ ì¼ì¹˜í•´ì•¼í•œë‹¤.
     static readonly int HashEnrageGlowStrength = Shader.PropertyToID("_EnrageGlowStrength");
 
-    // »ö»óÀ» º¯°æÇÒ ¶§ Àç»ç¿ëÇÒ º¯¼ö
+    // ìƒ‰ìƒì„ ë³€ê²½í•  ë•Œ ì¬ì‚¬ìš©í•  ë³€ìˆ˜
     MaterialPropertyBlock workingPropertyBlock;
 
-    [Header("¸ğµâ ÂüÁ¶")]
+    [Header("ëª¨ë“ˆ ì°¸ì¡°")]
     NavMeshAgent agent;
     Animator animator;
     MonsterStats stats;
@@ -50,58 +49,58 @@ public class BossAIController : MonoBehaviour
     Coroutine activeRoutine;
     Transform targetPlayer;
 
-    // ÄğÅ¸ÀÓ ¹× Å¸ÀÌ¸Ó ÃßÀû¿ë º¯¼ö
+    // ì¿¨íƒ€ì„ ë° íƒ€ì´ë¨¸ ì¶”ì ìš© ë³€ìˆ˜
     float nextGroundSlamTime;
     float nextJumpAttackTime;
 
-    // ÄŞº¸°¡ Áß°£¿¡ Ãë¼ÒµÇ¾ú´ÂÁö ±â·Ï
+    // ì½¤ë³´ê°€ ì¤‘ê°„ì— ì·¨ì†Œë˜ì—ˆëŠ”ì§€ ê¸°ë¡
     bool wasComboCaceld;
 
-    // ÇöÀç ÄŞº¸°¡ ÁøÇà ÁßÀÎÁö È®ÀÎÇÑ´Ù.
+    // í˜„ì¬ ì½¤ë³´ê°€ ì§„í–‰ ì¤‘ì¸ì§€ í™•ì¸í•œë‹¤.
     bool isComboActive;
 
-    // 3Å¸ ¾Ö´Ï¸ŞÀÌ¼ÇÀÌ ³¡³²À» ¾Ë¸®´Â °ª
+    // 3íƒ€ ì• ë‹ˆë©”ì´ì…˜ì´ ëë‚¨ì„ ì•Œë¦¬ëŠ” ê°’
     bool comboFinished;
 
-    // ½ÇÁ¦ Ã¼·ÂÁ¶°Ç¿¡ ÀÇÇÑ ±¤ÆøÈ­ÀÎÁö È®ÀÎÇÏ´Â °ª
+    // ì‹¤ì œ ì²´ë ¥ì¡°ê±´ì— ì˜í•œ ê´‘í­í™”ì¸ì§€ í™•ì¸í•˜ëŠ” ê°’
     bool isEnraged = false;
 
-    // Á¡ÇÁ °ø°İÀ» ½ÃÀÛÇØ ÂøÁö Àü±îÁö ±¤ÆøÈ­ ÀüÈ¯À» º¸·ùÇÏ´Â º¯¼ö
+    // ì í”„ ê³µê²©ì„ ì‹œì‘í•´ ì°©ì§€ ì „ê¹Œì§€ ê´‘í­í™” ì „í™˜ì„ ë³´ë¥˜í•˜ëŠ” ë³€ìˆ˜
     bool isJumpAttackInProgress;
 
-    // ³»·ÁÂï±â °ø°İÀÌ ³¡³¯ ¶§±îÁö ±¤ÆøÈ­ ÀüÈ¯À» º¸·ùÇÏ´Â º¯¼ö
+    // ë‚´ë ¤ì°ê¸° ê³µê²©ì´ ëë‚  ë•Œê¹Œì§€ ê´‘í­í™” ì „í™˜ì„ ë³´ë¥˜í•˜ëŠ” ë³€ìˆ˜
     bool isGroundSlamInProgress;
 
-    // ¿äÃ»ÇÑ °ø°İ State¿¡ ½ÇÁ¦·Î ÁøÀÔÇß´ÂÁö ±â·ÏÇÑ´Ù.
-    // °ø°İ State ÁøÀÔ ½ÇÆĞ ½Ã ÀÌµ¿ÀÌ³ª ´ÙÀ½ °ø°İ Ã³¸®¸¦ ÁøÇàÇÏÁö ¾Êµµ·Ï »ç¿ëÇÑ´Ù.
+    // ìš”ì²­í•œ ê³µê²© Stateì— ì‹¤ì œë¡œ ì§„ì…í–ˆëŠ”ì§€ ê¸°ë¡í•œë‹¤.
+    // ê³µê²© State ì§„ì… ì‹¤íŒ¨ ì‹œ ì´ë™ì´ë‚˜ ë‹¤ìŒ ê³µê²© ì²˜ë¦¬ë¥¼ ì§„í–‰í•˜ì§€ ì•Šë„ë¡ ì‚¬ìš©í•œë‹¤.
     bool requestedPatternStarted;
 
-    // Á¡ÇÁ ¾Ö´Ï¸ŞÀÌ¼ÇÀÇ µµ¾à ÀÌº¥Æ®¸¦ ±â´Ù¸®°íÀÖ´ÂÁö È®ÀÎÇÑ´Ù.
+    // ì í”„ ì• ë‹ˆë©”ì´ì…˜ì˜ ë„ì•½ ì´ë²¤íŠ¸ë¥¼ ê¸°ë‹¤ë¦¬ê³ ìˆëŠ”ì§€ í™•ì¸í•œë‹¤.
     bool waitingForJumpTakeOff;
-    // ½ÇÁ¦ µµ¾à ÀÌº¥Æ®°¡ È£ÃâµÇ¾ú´ÂÁö È®ÀÎÇÑ´Ù.
+    // ì‹¤ì œ ë„ì•½ ì´ë²¤íŠ¸ê°€ í˜¸ì¶œë˜ì—ˆëŠ”ì§€ í™•ì¸í•œë‹¤.
     bool jumpTakeOffReceived;
-    // Animation Event¿¡¼­ ½ÃÀÛÇÑ Á¡ÇÁ ÀÌµ¿ ÄÚ·çÆ¾À» ÀúÀåÇÑ´Ù.
+    // Animation Eventì—ì„œ ì‹œì‘í•œ ì í”„ ì´ë™ ì½”ë£¨í‹´ì„ ì €ì¥í•œë‹¤.
     Coroutine jumpMoveRoutine;
 
     /// <summary>
-    /// ½ÇÁ¦ Ã¼·Â Á¶°Ç ¶Ç´Â µğ¹ö±× Åä±Û·Î ±¤ÆøÈ­°¡ ¿äÃ»µÇ¾ú´ÂÁö È®ÀÎÇÑ´Ù.
-    /// º°µµÀÇ bool º¯¼ö¿¡ °°Àº Á¤º¸¸¦ Áßº¹ ÀúÀåÇÏÁö ¾Ê´Â´Ù.
+    /// ì‹¤ì œ ì²´ë ¥ ì¡°ê±´ ë˜ëŠ” ë””ë²„ê·¸ í† ê¸€ë¡œ ê´‘í­í™”ê°€ ìš”ì²­ë˜ì—ˆëŠ”ì§€ í™•ì¸í•œë‹¤.
+    /// ë³„ë„ì˜ bool ë³€ìˆ˜ì— ê°™ì€ ì •ë³´ë¥¼ ì¤‘ë³µ ì €ì¥í•˜ì§€ ì•ŠëŠ”ë‹¤.
     /// </summary>
     bool shouldUseEnrage => isEnraged || (DebugManager.Instance != null && DebugManager.Instance.BossEnraged);
 
-    // ÇöÀç ÁøÇà ÁßÀÎ °ø°İÀ» ±¤ÆøÈ­ »óÅÂ¿¡¼­ ½ÃÀÛÇß´ÂÁö ±â·ÏÇÑ´Ù.
-    // °ø°İ µµÁß ±¤ÆøÈ­°¡ ½ÃÀÛµÇ´õ¶óµµ ÀÌ °ªÀº ÇØ´ç °ø°İÀÌ ³¡³¯ ¶§±îÁö À¯ÁöÇÑ´Ù.
+    // í˜„ì¬ ì§„í–‰ ì¤‘ì¸ ê³µê²©ì„ ê´‘í­í™” ìƒíƒœì—ì„œ ì‹œì‘í–ˆëŠ”ì§€ ê¸°ë¡í•œë‹¤.
+    // ê³µê²© ë„ì¤‘ ê´‘í­í™”ê°€ ì‹œì‘ë˜ë”ë¼ë„ ì´ ê°’ì€ í•´ë‹¹ ê³µê²©ì´ ëë‚  ë•Œê¹Œì§€ ìœ ì§€í•œë‹¤.
     public bool IsCurrentAttackEnraged {  get; private set; }
 
-    // ÇöÀç ¸î¹øÂ° Å¸°İÀÎÁö ±â·Ï
+    // í˜„ì¬ ëª‡ë²ˆì§¸ íƒ€ê²©ì¸ì§€ ê¸°ë¡
     int comboIndex;
-    // ÀÌ¹ø ÄŞº¸ÀÇ ÃÖ´ë Å¸°İ ¼ö ±â·Ï
+    // ì´ë²ˆ ì½¤ë³´ì˜ ìµœëŒ€ íƒ€ê²© ìˆ˜ ê¸°ë¡
     int comboMaxIndex;
-    // ÇöÀç ½ÇÇà ÁßÀÎ ÄŞº¸¿¡¼­ ´ÙÀ½ Å¸°İ¿¡ »ç¿ëÇÒ Trigger ID
-    // ÄŞº¸¸¶´Ù ´Ù¸¥ Trigger¸¦ »ç¿ëÇÒ ¼ö ÀÖµµ·Ï ÀúÀåÇÑ´Ù.
+    // í˜„ì¬ ì‹¤í–‰ ì¤‘ì¸ ì½¤ë³´ì—ì„œ ë‹¤ìŒ íƒ€ê²©ì— ì‚¬ìš©í•  Trigger ID
+    // ì½¤ë³´ë§ˆë‹¤ ë‹¤ë¥¸ Triggerë¥¼ ì‚¬ìš©í•  ìˆ˜ ìˆë„ë¡ ì €ì¥í•œë‹¤.
     int activeCombeNextTriggerHash;
 
-    // Animator ÆÄ¶ó¹ÌÅÍ
+    // Animator íŒŒë¼ë¯¸í„°
     static readonly int HashIsRun = Animator.StringToHash("isRun");
     static readonly int HashMoveX = Animator.StringToHash("MoveX");
     static readonly int HashMoveZ = Animator.StringToHash("MoveZ");
@@ -113,7 +112,7 @@ public class BossAIController : MonoBehaviour
     static readonly int HashSpinAttack = Animator.StringToHash("SpinAttack");
     static readonly int HashStompAttack = Animator.StringToHash("StompAttack");
 
-    // Animator State ÀÌ¸§
+    // Animator State ì´ë¦„
     static readonly int HashJumpAttackState = Animator.StringToHash("State_JumpAttack");
     static readonly int HashSpinAttackState = Animator.StringToHash("State_SpinAttack");
     static readonly int HashStompAttackState = Animator.StringToHash("State_StompAttack");
@@ -141,7 +140,7 @@ public class BossAIController : MonoBehaviour
         combat.Init(stats.AtkPower);
         agent.speed = stats.MoveSpeed;
 
-        // µğ¹ö±× ¸Å´ÏÀú°¡ Á¸ÀçÇÏ¸é ±¤ÆøÈ­ Åä±Û º¯°æÀ» ±¸µ¶ÇÑ´Ù.
+        // ë””ë²„ê·¸ ë§¤ë‹ˆì €ê°€ ì¡´ì¬í•˜ë©´ ê´‘í­í™” í† ê¸€ ë³€ê²½ì„ êµ¬ë…í•œë‹¤.
         if (DebugManager.Instance != null)
         {
             DebugManager.Instance.BossEnragedDebugChanged += HandleDebugEnrageChanged;
@@ -149,15 +148,15 @@ public class BossAIController : MonoBehaviour
     }
 
     /// <summary>
-    /// ±¤ÆøÈ­ ¿©ºÎ¿¡ µû¶ó °ñ·½ÀÇ ºÓÀº ¹ß±¤ °­µµ¸¦ º¯°æÇÑ´Ù.
+    /// ê´‘í­í™” ì—¬ë¶€ì— ë”°ë¼ ê³¨ë ˜ì˜ ë¶‰ì€ ë°œê´‘ ê°•ë„ë¥¼ ë³€ê²½í•œë‹¤.
     /// </summary>
     /// <param name="isEnabled"></param>
     private void SetEnrageGlow(bool isEnabled)
     {
-        // º¯°æÇÒ ·»´õ·¯°¡ ¾ø´Ù¸é Á¾·áÇÑ´Ù.
+        // ë³€ê²½í•  ë Œë”ëŸ¬ê°€ ì—†ë‹¤ë©´ ì¢…ë£Œí•œë‹¤.
         if (enrageRenderers == null) return;
         
-        // PropertyBlockÀ» ÁØºñÇÑ´Ù.
+        // PropertyBlockì„ ì¤€ë¹„í•œë‹¤.
         if(workingPropertyBlock == null)
         {
             workingPropertyBlock = new MaterialPropertyBlock();
@@ -165,16 +164,16 @@ public class BossAIController : MonoBehaviour
 
         foreach(Renderer targetRenderer in enrageRenderers)
         {
-            // ÀÎ½ºÆåÅÍ¿¡ ¿¬°áµÇÁö ¾ÊÀº Ç×¸ñÀº °Ç³Ê¶Ú´Ù.
+            // ì¸ìŠ¤í™í„°ì— ì—°ê²°ë˜ì§€ ì•Šì€ í•­ëª©ì€ ê±´ë„ˆë›´ë‹¤.
             if (targetRenderer == null) continue;
 
-            // ÇöÀç ·»´õ·¯ÀÇ ±âÁ¸ ¼Ó¼ºÀ» °¡Á®¿Â´Ù.
+            // í˜„ì¬ ë Œë”ëŸ¬ì˜ ê¸°ì¡´ ì†ì„±ì„ ê°€ì ¸ì˜¨ë‹¤.
             targetRenderer.GetPropertyBlock(workingPropertyBlock);
 
-            // ±¤ÆøÈ­ ¿©ºÎ¿¡ µû¶ó ¼³Á¤ °ªÀ» Àû¿ëÇÑ´Ù.
+            // ê´‘í­í™” ì—¬ë¶€ì— ë”°ë¼ ì„¤ì • ê°’ì„ ì ìš©í•œë‹¤.
             workingPropertyBlock.SetFloat(HashEnrageGlowStrength, isEnabled ? enrageGlowStrength : 0f);
 
-            // º¯°æÇÑ ¼Ó¼ºÀ» ·»´õ·¯¿¡ Àû¿ëÇÑ´Ù.
+            // ë³€ê²½í•œ ì†ì„±ì„ ë Œë”ëŸ¬ì— ì ìš©í•œë‹¤.
             targetRenderer.SetPropertyBlock(workingPropertyBlock);
         }
     }
@@ -189,7 +188,7 @@ public class BossAIController : MonoBehaviour
     {
         debugCurrentMoveSpeed = agent != null ? agent.speed : 0f;
 
-        // ½ÇÁ¦ ±¤ÆøÈ­ »óÅÂ¸¦ °í·ÁÇÑ °ø°İ·Â °è»ê°ª
+        // ì‹¤ì œ ê´‘í­í™” ìƒíƒœë¥¼ ê³ ë ¤í•œ ê³µê²©ë ¥ ê³„ì‚°ê°’
         if (stats != null)
         {
             debugCurrentAttackPower = shouldUseEnrage
@@ -197,14 +196,14 @@ public class BossAIController : MonoBehaviour
                 : stats.AtkPower;
         }
 
-        // ÇöÀç »óÅÂ¿¡¼­ ´ÙÀ½¿¡ »ç¿ëÇÒ ÄğÅ¸ÀÓ
+        // í˜„ì¬ ìƒíƒœì—ì„œ ë‹¤ìŒì— ì‚¬ìš©í•  ì¿¨íƒ€ì„
         debugEffectiveJumpCooldown =
             GetPatternCooldown(jumpAttackCooldown);
 
         debugEffectiveGroundSlamCooldown =
             GetPatternCooldown(groundSlamCooldown);
 
-        // ÄğÅ¸ÀÓÀÌ ³¡³¯ ¶§±îÁö ³²Àº ½Ã°£
+        // ì¿¨íƒ€ì„ì´ ëë‚  ë•Œê¹Œì§€ ë‚¨ì€ ì‹œê°„
         debugJumpCooldownRemaining =
             Mathf.Max(0f, nextJumpAttackTime - Time.time);
 
@@ -213,14 +212,14 @@ public class BossAIController : MonoBehaviour
     }
 
     /// <summary>
-    /// NavMeshAgentÀÇ ½ÇÁ¦ ÀÌµ¿ º¤ÅÍ¸¦ º¸½ºÀÇ ·ÎÄÃ ±âÁØ Blend Tree ÆÄ¶ó¹ÌÅÍ·Î º¯È¯ÇÏ¿© Àü´Ş
+    /// NavMeshAgentì˜ ì‹¤ì œ ì´ë™ ë²¡í„°ë¥¼ ë³´ìŠ¤ì˜ ë¡œì»¬ ê¸°ì¤€ Blend Tree íŒŒë¼ë¯¸í„°ë¡œ ë³€í™˜í•˜ì—¬ ì „ë‹¬
     /// </summary>
     private void UpdateMovementAnimation()
     {
         if (agent == null || animator == null) return;
 
-        // Á¡ÇÁ Áß ¿¡ÀÌÀüÆ®°¡ ºñÈ°¼ºÈ­µÇ°Å³ª NavMesh¿¡¼­ ¹ş¾î³µ´Ù¸é
-        // isStopped¿Í reainingDistace¸¦ ÀĞÁö ¾Ê´Â´Ù.
+        // ì í”„ ì¤‘ ì—ì´ì „íŠ¸ê°€ ë¹„í™œì„±í™”ë˜ê±°ë‚˜ NavMeshì—ì„œ ë²—ì–´ë‚¬ë‹¤ë©´
+        // isStoppedì™€ reainingDistaceë¥¼ ì½ì§€ ì•ŠëŠ”ë‹¤.
         if (!agent.isActiveAndEnabled || !agent.isOnNavMesh)
         {
             animator.SetFloat(HashMoveX, 0f, 0.1f, Time.deltaTime);
@@ -228,7 +227,7 @@ public class BossAIController : MonoBehaviour
             return;
         }
 
-        // ¿¡ÀÌÀüÆ®°¡ ¸ØÃçÀÖ°Å³ª ¸ñÀûÁö°¡ ¾øÀ» ¶§ 0,0 (idle) Ã³¸®
+        // ì—ì´ì „íŠ¸ê°€ ë©ˆì¶°ìˆê±°ë‚˜ ëª©ì ì§€ê°€ ì—†ì„ ë•Œ 0,0 (idle) ì²˜ë¦¬
         if (agent.isStopped || agent.remainingDistance <= agent.stoppingDistance)
         {
             animator.SetFloat(HashMoveX, 0f, 0.1f, Time.deltaTime);
@@ -236,39 +235,39 @@ public class BossAIController : MonoBehaviour
             return;
         }
 
-        // ¿ùµå ÀÌµ¿ ¼Óµµ º¤ÅÍ Ãëµæ
+        // ì›”ë“œ ì´ë™ ì†ë„ ë²¡í„° ì·¨ë“
         Vector3 worldVelocity = agent.desiredVelocity;
-        // º¸½ºÀÇ ÇöÀç ¹Ù¶óº¸´Â ¹æÇâ ±âÁØÀ¸·Î ÀüÈ¯
+        // ë³´ìŠ¤ì˜ í˜„ì¬ ë°”ë¼ë³´ëŠ” ë°©í–¥ ê¸°ì¤€ìœ¼ë¡œ ì „í™˜
         Vector3 localVelocity = transform.InverseTransformDirection(worldVelocity);
 
-        // Normalized·Î Á¤±ÔÈ­
+        // Normalizedë¡œ ì •ê·œí™”
         float moveX = localVelocity.x;
         float moveZ = localVelocity.z;
 
-        // ¾Ö´Ï¸ŞÀÌÅÍ ºí·»µå Æ®¸®¿¡ ºÎµå·´°Ô Àü´Ş
+        // ì• ë‹ˆë©”ì´í„° ë¸”ë Œë“œ íŠ¸ë¦¬ì— ë¶€ë“œëŸ½ê²Œ ì „ë‹¬
         animator.SetFloat(HashMoveX, moveX, 0.1f, Time.deltaTime);
         animator.SetFloat(HashMoveZ, moveZ, 0.1f, Time.deltaTime);
     }
 
     /// <summary>
-    /// MonsterStats¿¡¼­ ÇÇÇØ ¹ß»ı ÀÌº¥Æ®¸¦ Àü´Ş¹Ş¾ÒÀ» ¶§ ½ÇÇàÇÑ´Ù.
-    /// ½ÇÁ¦ Ã¼·Â °¨¼Ò´Â MonsterStats°¡ ´ã´çÇÏ¸ç,
-    /// ÀÌ ÇÔ¼ö´Â º¸½ºÀÇ ±¤ÆøÈ­ ¿©ºÎ¸¸ ÆÇ´ÜÇÑ´Ù.
+    /// MonsterStatsì—ì„œ í”¼í•´ ë°œìƒ ì´ë²¤íŠ¸ë¥¼ ì „ë‹¬ë°›ì•˜ì„ ë•Œ ì‹¤í–‰í•œë‹¤.
+    /// ì‹¤ì œ ì²´ë ¥ ê°ì†ŒëŠ” MonsterStatsê°€ ë‹´ë‹¹í•˜ë©°,
+    /// ì´ í•¨ìˆ˜ëŠ” ë³´ìŠ¤ì˜ ê´‘í­í™” ì—¬ë¶€ë§Œ íŒë‹¨í•œë‹¤.
     /// </summary>
     /// <param name="attacker"></param>
     /// <param name="damage"></param>
     private void HandleBossDamaged(GameObject attacker, float damage)
     {
-        // »ç¸ÁÇÑ º¸½º´Â ±¤ÆøÈ­ Ã³¸® ÇÏÁö ¾ÊÀ½
+        // ì‚¬ë§í•œ ë³´ìŠ¤ëŠ” ê´‘í­í™” ì²˜ë¦¬ í•˜ì§€ ì•ŠìŒ
         if (state == BossState.Die) return;
-        // ÀÌ¹Ì ±¤ÆøÈ­Çß´Ù¸é Áßº¹ ¹ßµ¿ ±İÁö
+        // ì´ë¯¸ ê´‘í­í™”í–ˆë‹¤ë©´ ì¤‘ë³µ ë°œë™ ê¸ˆì§€
         if (isEnraged) return;
-        // ÃÖ´ë Ã¼·ÂÀÌ 0 ÀÌÇÏ¶ó¸é Ã¼·ÂºñÀ² °è»ê ¾ÈÇÔ
+        // ìµœëŒ€ ì²´ë ¥ì´ 0 ì´í•˜ë¼ë©´ ì²´ë ¥ë¹„ìœ¨ ê³„ì‚° ì•ˆí•¨
         if (stats.MaxHp <= 0) return;
 
-        // Á¤¼ö ³ª´°¼ÀÀ¸·Î ¼Ò¼öÁ¡ ÀÌÇÏ°¡ »ç¶óÁö´Â »óÈ²À» ¹æÁöÇÑ´Ù.
+        // ì •ìˆ˜ ë‚˜ëˆ—ì…ˆìœ¼ë¡œ ì†Œìˆ˜ì  ì´í•˜ê°€ ì‚¬ë¼ì§€ëŠ” ìƒí™©ì„ ë°©ì§€í•œë‹¤.
         float hpRatio = (float)stats.CurHp / stats.MaxHp;
-        // ±¤ÆøÈ­ Á¶°Ç Ã¼Å© ( 1È¸ ¹ßµ¿)
+        // ê´‘í­í™” ì¡°ê±´ ì²´í¬ ( 1íšŒ ë°œë™)
         if (hpRatio <= enrageHpRatio)
         {
             EnterEnrageMode();
@@ -276,17 +275,17 @@ public class BossAIController : MonoBehaviour
     }
 
     /// <summary>
-    /// º¸½º Ã¼·ÂÀÌ ¼³Á¤ÇÑ ºñÀ² ÀÌÇÏ·Î ¶³¿©Á³À» ¶§ ½ÇÁ¦ ±¤ÆøÈ­¸¦ ¹ßµ¿
+    /// ë³´ìŠ¤ ì²´ë ¥ì´ ì„¤ì •í•œ ë¹„ìœ¨ ì´í•˜ë¡œ ë–¨ì—¬ì¡Œì„ ë•Œ ì‹¤ì œ ê´‘í­í™”ë¥¼ ë°œë™
     /// </summary>
     private void EnterEnrageMode()
     {
-        // »ç¸ÁÇß°Å³ª ½ÇÁ¦ ±¤ÆøÈ­ »óÅÂ¶ó¸é Áßº¹ ½ÇÇà ¾ÈÇÔ
+        // ì‚¬ë§í–ˆê±°ë‚˜ ì‹¤ì œ ê´‘í­í™” ìƒíƒœë¼ë©´ ì¤‘ë³µ ì‹¤í–‰ ì•ˆí•¨
         if (isEnraged || state == BossState.Die) return;
-        // ½ÇÁ¦ Ã¼·Â Á¶°ÇÀ¸·Î ±¤ÆøÈ­°¡ ¹ßµ¿ÇßÀ½À» ±â·ÏÇÑ´Ù.
+        // ì‹¤ì œ ì²´ë ¥ ì¡°ê±´ìœ¼ë¡œ ê´‘í­í™”ê°€ ë°œë™í–ˆìŒì„ ê¸°ë¡í•œë‹¤.
         isEnraged = true;
 
-        // ÀüÅõ ÁßÀÌ¶ó¸é ±¤ÆøÈ­ ÀüÈ¯À» ½ÃÀÛÇÑ´Ù.
-        // ÀüÅõ ÀüÀÌ¶ó¸é StartBossBattle()¿¡¼­ Ã³¸®ÇÑ´Ù.
+        // ì „íˆ¬ ì¤‘ì´ë¼ë©´ ê´‘í­í™” ì „í™˜ì„ ì‹œì‘í•œë‹¤.
+        // ì „íˆ¬ ì „ì´ë¼ë©´ StartBossBattle()ì—ì„œ ì²˜ë¦¬í•œë‹¤.
         if(targetPlayer != null)
         {
             BeginEnrageTransition();
@@ -294,29 +293,29 @@ public class BossAIController : MonoBehaviour
     }
 
     /// <summary>
-    /// ÇöÀç »óÅÂ¿¡ ¸Â´Â ÆĞÅÏ Àç»ç¿ë ´ë±â½Ã°£À» °è»êÇÑ´Ù.
+    /// í˜„ì¬ ìƒíƒœì— ë§ëŠ” íŒ¨í„´ ì¬ì‚¬ìš© ëŒ€ê¸°ì‹œê°„ì„ ê³„ì‚°í•œë‹¤.
     /// </summary>
     /// <param name="baseCooldown"></param>
     private float GetPatternCooldown(float baseCooldown)
     {
         if (!shouldUseEnrage) return baseCooldown;
 
-        // ±¤ÆøÈ­ »óÅÂ¶ó¸é ÄğÅ¸ÀÓ ¹èÀ²À» Àû¿ëÇÑ´Ù.
+        // ê´‘í­í™” ìƒíƒœë¼ë©´ ì¿¨íƒ€ì„ ë°°ìœ¨ì„ ì ìš©í•œë‹¤.
         return baseCooldown * coolDownMultiplier;
     }
 
     /// <summary>
-    /// µğ¹ö±× Åä±ÛÀÌ º¯°æµÉ¶§ È£ÃâµÈ´Ù.
-    /// ½ÇÁ¦ Ã¼·Â Á¶°ÇÀ¸·Î ¹ßµ¿ÇÑ ±¤ÆøÈ­¿Í µğ¹ö±× ±¤ÆøÈ­¸¦ ÇÔ²¾ °í·ÁÇÑ´Ù.
+    /// ë””ë²„ê·¸ í† ê¸€ì´ ë³€ê²½ë ë•Œ í˜¸ì¶œëœë‹¤.
+    /// ì‹¤ì œ ì²´ë ¥ ì¡°ê±´ìœ¼ë¡œ ë°œë™í•œ ê´‘í­í™”ì™€ ë””ë²„ê·¸ ê´‘í­í™”ë¥¼ í•¨ê¼ ê³ ë ¤í•œë‹¤.
     /// </summary>
     /// <param name="isOn"></param>
     private void HandleDebugEnrageChanged(bool isOn)
     {
-        // »ç¸ÁÇÑ º¸½º¿¡´Â µğ¹ö±× ¼³Á¤ Àû¿ë ¾ÈÇÔ
+        // ì‚¬ë§í•œ ë³´ìŠ¤ì—ëŠ” ë””ë²„ê·¸ ì„¤ì • ì ìš© ì•ˆí•¨
         if (state == BossState.Die) return;
         
-        // ÀüÅõ ½ÃÀÛ ÀüÀÌ¶ó¸é Åä±Û °ªÀº DebugManager¿¡ ÀúÀåµÇ¾î ÀÖÀ¸¹Ç·Î
-        // ½ÇÁ¦ ÀüÈ¯Àº StartBossBattle()¿¡¼­ Ã³¸®ÇÑ´Ù.
+        // ì „íˆ¬ ì‹œì‘ ì „ì´ë¼ë©´ í† ê¸€ ê°’ì€ DebugManagerì— ì €ì¥ë˜ì–´ ìˆìœ¼ë¯€ë¡œ
+        // ì‹¤ì œ ì „í™˜ì€ StartBossBattle()ì—ì„œ ì²˜ë¦¬í•œë‹¤.
         if(targetPlayer == null) return;
 
         if(isOn)
@@ -325,21 +324,21 @@ public class BossAIController : MonoBehaviour
             return;
         }
 
-        // ½ÇÁ¦ Ã¼·Â Á¶°ÇÀ¸·Î ¹ßµ¿ÇÑ ±¤ÆøÈ­´Â OFF·Î ÇØÁ¦ÇÏÁö ¾Ê´Â´Ù.
+        // ì‹¤ì œ ì²´ë ¥ ì¡°ê±´ìœ¼ë¡œ ë°œë™í•œ ê´‘í­í™”ëŠ” OFFë¡œ í•´ì œí•˜ì§€ ì•ŠëŠ”ë‹¤.
         if (isEnraged) return;
-        // Æ÷È¿ Áß OFF½Ã ³¡³¯ ¶§ ÀÏ¹İ »óÅÂ·Î º¹±¸
+        // í¬íš¨ ì¤‘ OFFì‹œ ëë‚  ë•Œ ì¼ë°˜ ìƒíƒœë¡œ ë³µêµ¬
         if(state == BossState.Enrage) return;
 
-        // µğ¹ö±×·Î¸¸ È°¼ºÈ­ÇÑ ±¤ÆøÈ­ ÇØÁ¦ÇÑ´Ù.
+        // ë””ë²„ê·¸ë¡œë§Œ í™œì„±í™”í•œ ê´‘í­í™” í•´ì œí•œë‹¤.
         ApplyNormalSettings();
 
-        // ºÓÀº ¹ß±¤À» ²ö´Ù.
+        // ë¶‰ì€ ë°œê´‘ì„ ëˆë‹¤.
         SetEnrageGlow(false);
     }
 
     /// <summary>
-    /// ±¤ÆøÈ­ Æ÷È¿¸¦ ½ÃÀÛÇÑ´Ù.
-    /// Á¡ÇÁ ¶Ç´Â ³»·ÁÂï±â °ø°İ Áß¿¡´Â ÆĞÅÏÀÌ ³¡³¯ ¶§±îÁö ÁøÀÔÀ» º¸·ùÇÑ´Ù.
+    /// ê´‘í­í™” í¬íš¨ë¥¼ ì‹œì‘í•œë‹¤.
+    /// ì í”„ ë˜ëŠ” ë‚´ë ¤ì°ê¸° ê³µê²© ì¤‘ì—ëŠ” íŒ¨í„´ì´ ëë‚  ë•Œê¹Œì§€ ì§„ì…ì„ ë³´ë¥˜í•œë‹¤.
     /// </summary>
     private void BeginEnrageTransition()
     {
@@ -349,116 +348,116 @@ public class BossAIController : MonoBehaviour
         if (isJumpAttackInProgress) return;
         if (isGroundSlamInProgress) return;
 
-        //  ÇöÀç °ø°İ ·çÆ¾ ¹× ÀÌµ¿, °æ°í ¿øÀÌ ¹èÄ¡µÇ¾îÀÖ´Ù¸é Áß´ÜÇÑ´Ù.
+        //  í˜„ì¬ ê³µê²© ë£¨í‹´ ë° ì´ë™, ê²½ê³  ì›ì´ ë°°ì¹˜ë˜ì–´ìˆë‹¤ë©´ ì¤‘ë‹¨í•œë‹¤.
         StopBossActionForEnrage();
         state = BossState.Enrage;
 
-        // ºÓÀº ¹ß±¤Àº Å²´Ù.
+        // ë¶‰ì€ ë°œê´‘ì€ í‚¨ë‹¤.
         SetEnrageGlow(true);
 
-        // Æ÷È¿ ¾Ö´Ï¸ŞÀÌ¼Ç Àç»ı
+        // í¬íš¨ ì• ë‹ˆë©”ì´ì…˜ ì¬ìƒ
         animator.ResetTrigger(HashTaunt);
         animator.SetTrigger(HashTaunt);
     }
 
     /// <summary>
-    /// ±¤ÆøÈ­ ÁøÀÔÇÏ±âÀü ÇöÀç Çàµ¿À» Áß´ÜÇÑ´Ù.
-    /// ÀÌ ÇÔ¼ö´Â Á¡ÇÁ °ø°İÀÌ ³¡³­µÚ È£ÃâÇØ¾ßÇÑ´Ù.
+    /// ê´‘í­í™” ì§„ì…í•˜ê¸°ì „ í˜„ì¬ í–‰ë™ì„ ì¤‘ë‹¨í•œë‹¤.
+    /// ì´ í•¨ìˆ˜ëŠ” ì í”„ ê³µê²©ì´ ëë‚œë’¤ í˜¸ì¶œí•´ì•¼í•œë‹¤.
     /// </summary>
     private void StopBossActionForEnrage()
     {
-        // ÇöÀç ½ÇÇà ÁßÀÎ Ãß°İ ¶Ç´Â °ø°İ ·çÆ¾À» Áß´ÜÇÑ´Ù.
+        // í˜„ì¬ ì‹¤í–‰ ì¤‘ì¸ ì¶”ê²© ë˜ëŠ” ê³µê²© ë£¨í‹´ì„ ì¤‘ë‹¨í•œë‹¤.
         if(activeRoutine != null)
         {
             StopCoroutine(activeRoutine);
             activeRoutine = null;
         }
 
-        // ÁøÇà ÁßÀÎ ÄŞº¸ÀÇ ´ÙÀ½ Å¸°İ ¿äÃ»À» Â÷´ÜÇÑ´Ù.
+        // ì§„í–‰ ì¤‘ì¸ ì½¤ë³´ì˜ ë‹¤ìŒ íƒ€ê²© ìš”ì²­ì„ ì°¨ë‹¨í•œë‹¤.
         wasComboCaceld = true;
         isComboActive = false;
         comboFinished = false;
         activeCombeNextTriggerHash = 0;
 
-        // ´ë±â ÁßÀÎ °ø°İ Trigger¸¦ ÃÊ±âÈ­ÇÑ´Ù.
+        // ëŒ€ê¸° ì¤‘ì¸ ê³µê²© Triggerë¥¼ ì´ˆê¸°í™”í•œë‹¤.
         animator.ResetTrigger(HashComboStart);
         animator.ResetTrigger(HashComboNext);
         animator.ResetTrigger(HashJumpAttack);
         animator.ResetTrigger(HashSpinAttack);
         animator.ResetTrigger(HashStompAttack);
 
-        // °æ°í ¿øÀ» ºñÈ°¼ºÈ­ Ã³¸®ÇÑ´Ù.
+        // ê²½ê³  ì›ì„ ë¹„í™œì„±í™” ì²˜ë¦¬í•œë‹¤.
         combat.HideWarningCircle();
 
-        // NavMeshAgent°¡ Á¤»óÀûÀ¸·Î È°¼ºÈ­µÇ¾î ÀÖÀ»¶§¸¸ ÀÌµ¿À» ¸ØÃá´Ù.
+        // NavMeshAgentê°€ ì •ìƒì ìœ¼ë¡œ í™œì„±í™”ë˜ì–´ ìˆì„ë•Œë§Œ ì´ë™ì„ ë©ˆì¶˜ë‹¤.
         if(agent.isActiveAndEnabled && agent.isOnNavMesh)
         {
             agent.isStopped = true;
             agent.ResetPath();
         }
-        // ÀÌµ¿ Blen Tree °ªµµ ÃÊ±âÈ­ ÇØ Á¤Áö ¾Ö´Ï¸ŞÀÌ¼ÇÀ» À¯µµÇÑ´Ù.
+        // ì´ë™ Blen Tree ê°’ë„ ì´ˆê¸°í™” í•´ ì •ì§€ ì• ë‹ˆë©”ì´ì…˜ì„ ìœ ë„í•œë‹¤.
         animator.SetFloat(HashMoveX, 0f);
         animator.SetFloat(HashMoveZ, 0f);
     }
 
     /// <summary>
-    /// Æ÷È¿°¡ ³¡³­ µÚ ±¤ÆøÈ­ °ü·Ã ¼³Á¤À» Àû¿ëÇÑ´Ù.
+    /// í¬íš¨ê°€ ëë‚œ ë’¤ ê´‘í­í™” ê´€ë ¨ ì„¤ì •ì„ ì ìš©í•œë‹¤.
     /// </summary>
     private void ApplyEnrageSettings()
     {
-        // ÇÊ¼ö ÂüÁ¶°¡ ¾ø´Ù¸é Ã³¸®ÇÏÁö ¾Ê´Â´Ù.
+        // í•„ìˆ˜ ì°¸ì¡°ê°€ ì—†ë‹¤ë©´ ì²˜ë¦¬í•˜ì§€ ì•ŠëŠ”ë‹¤.
         if (agent == null || stats == null || combat == null) return;
 
-        // ±¤ÆøÈ­ ÀÌµ¿ ¼Óµµ¸¦ Àû¿ëÇÑ´Ù.
+        // ê´‘í­í™” ì´ë™ ì†ë„ë¥¼ ì ìš©í•œë‹¤.
         agent.speed = stats.ChaseSpeed;
-        // ¾Ö´Ï¸ŞÀÌ¼Çµµ º¯°æ
+        // ì• ë‹ˆë©”ì´ì…˜ë„ ë³€ê²½
         animator.SetBool(HashIsRun, true);
 
-        // ±âÁ¸ ÃÊ±âÈ­ ÇÔ¼ö°¡ °ø°İ·ÂÀ» ¼³Á¤ÇÏ´Â ¿ëµµ¶ó´Â ÀüÁ¦¿¡¼­
-        // ±¤ÆøÈ­ °ø°İ·Â ¹èÀ²À» Àû¿ëÇÑ´Ù.
+        // ê¸°ì¡´ ì´ˆê¸°í™” í•¨ìˆ˜ê°€ ê³µê²©ë ¥ì„ ì„¤ì •í•˜ëŠ” ìš©ë„ë¼ëŠ” ì „ì œì—ì„œ
+        // ê´‘í­í™” ê³µê²©ë ¥ ë°°ìœ¨ì„ ì ìš©í•œë‹¤.
         combat.Init(stats.AtkPower * attackMultiplier);
     }
 
     /// <summary>
-    /// µğ¹ö±× ±¤ÆøÈ­°¡ ÇØÁ¦µÇ¾úÀ» ¶§ ÀÏ¹İ ¼³Á¤À¸·Î º¹±¸ÇÑ´Ù.
+    /// ë””ë²„ê·¸ ê´‘í­í™”ê°€ í•´ì œë˜ì—ˆì„ ë•Œ ì¼ë°˜ ì„¤ì •ìœ¼ë¡œ ë³µêµ¬í•œë‹¤.
     /// </summary>
     private void ApplyNormalSettings()
     {
         if (agent == null || stats == null || combat == null) return;
 
-        // ±âº» ÀÌµ¿ ¼Óµµ·Î º¹±¸ÇÑ´Ù.
+        // ê¸°ë³¸ ì´ë™ ì†ë„ë¡œ ë³µêµ¬í•œë‹¤.
         agent.speed = stats.MoveSpeed;
         animator.SetBool(HashIsRun, false);
 
-        // ±âº» °ø°İ·ÂÀ¸·Î º¹±¸ÇÑ´Ù.
+        // ê¸°ë³¸ ê³µê²©ë ¥ìœ¼ë¡œ ë³µêµ¬í•œë‹¤.
         combat.Init(stats.AtkPower);
     }
 
     /// <summary>
-    /// ÄÆ½Å Á¾·á ÈÄ º¸½º ÀüÅõ¸¦ ½ÃÀÛ.
-    /// ±¤ÆøÈ­ ¿äÃ»µÇ¾ú´Ù¸é Æ÷È¿ºÎÅÍ ½ÃÀÛ
+    /// ì»·ì‹  ì¢…ë£Œ í›„ ë³´ìŠ¤ ì „íˆ¬ë¥¼ ì‹œì‘.
+    /// ê´‘í­í™” ìš”ì²­ë˜ì—ˆë‹¤ë©´ í¬íš¨ë¶€í„° ì‹œì‘
     /// </summary>
     /// <param name="target"></param>
     public void StartBossBattle(Transform target)
     {
-        // Àß¸øµÈ Å¸±êÀ¸·Î ÀüÅõ¸¦ ½ÃÀÛÇÏÁö ¾Êµµ·Ï °Ë»çÇÑ´Ù.
+        // ì˜ëª»ëœ íƒ€ê¹ƒìœ¼ë¡œ ì „íˆ¬ë¥¼ ì‹œì‘í•˜ì§€ ì•Šë„ë¡ ê²€ì‚¬í•œë‹¤.
         if(target == null)
         {
-            Debug.LogError("[BossAI] ÀüÅõ Å¸±êÀÌ ÁöÁ¤µÇÁö ¾Ê¾Ò½À´Ï´Ù.", this);
+            Debug.LogError("[BossAI] ì „íˆ¬ íƒ€ê¹ƒì´ ì§€ì •ë˜ì§€ ì•Šì•˜ìŠµë‹ˆë‹¤.", this);
             return;
         }
 
-        // Ãß°İ ¹× °ø°İ ÆĞÅÏ¿¡¼­ »ç¿ëÇÒ ´ë»ó ÀúÀå
+        // ì¶”ê²© ë° ê³µê²© íŒ¨í„´ì—ì„œ ì‚¬ìš©í•  ëŒ€ìƒ ì €ì¥
         targetPlayer = target;
 
-        // ÀüÅõ ½ÃÀÛ Àü¿¡ ±¤ÆøÈ­ ¿äÃ»µÇ¾ú´Ù¸é Æ÷È¿ºÎÅÍ Àç»ı
+        // ì „íˆ¬ ì‹œì‘ ì „ì— ê´‘í­í™” ìš”ì²­ë˜ì—ˆë‹¤ë©´ í¬íš¨ë¶€í„° ì¬ìƒ
         if(shouldUseEnrage)
         {
             BeginEnrageTransition();
         }
         else
         {
-            // ÄÚ·çÆ¾ º¯°æ
+            // ì½”ë£¨í‹´ ë³€ê²½
             ChangeRoutine(ChaseRoutine(), BossState.Chase);
         }
     }
@@ -483,26 +482,26 @@ public class BossAIController : MonoBehaviour
 
             float distance = Vector3.Distance(transform.position, targetPlayer.position);
 
-            // °ø°İ »ç°Å¸® ÁøÀÔ ½Ã °ø°İ ÆĞÅÏ ÁøÀÔ
+            // ê³µê²© ì‚¬ê±°ë¦¬ ì§„ì… ì‹œ ê³µê²© íŒ¨í„´ ì§„ì…
             if(distance <= combat.AtkDistance)
             {
-                // ·çÆ¾ º¯°æ
+                // ë£¨í‹´ ë³€ê²½
                 ChangeRoutine(SelectAttackRoutine(), BossState.Attack);
                 yield break;
             }
-            // ÀÏÁ¤ °Å¸® ÀÌ»ó ÇÃ·¹ÀÌ¾î°¡ ¸Ö°í,
-            // Á¡ÇÁ °ø°İÀÇ Àç»ç¿ë ´ë±â½Ã°£µµ ³¡³µ´Ù¸é Á¡ÇÁ °ø°İ ¼±ÅÃ
+            // ì¼ì • ê±°ë¦¬ ì´ìƒ í”Œë ˆì´ì–´ê°€ ë©€ê³ ,
+            // ì í”„ ê³µê²©ì˜ ì¬ì‚¬ìš© ëŒ€ê¸°ì‹œê°„ë„ ëë‚¬ë‹¤ë©´ ì í”„ ê³µê²© ì„ íƒ
             if(distance >= jumpAttackDistance && Time.time >= nextJumpAttackTime)
             {
-                // ´ÙÀ½ Á¡ÇÁ °ø°İÀÌ °¡´ÉÇØÁö´Â ½Ã°¢À» ÀúÀåÇÑ´Ù.
-                // °ø°İ ½ÃÀÛ Á÷ÈÄ °°Àº ÆĞÅÏÀÌ ¹İº¹ÇØ¼­ ¼±ÅÃµÇ´Â °ÍÀ» ¹æÁöÇÑ´Ù.
+                // ë‹¤ìŒ ì í”„ ê³µê²©ì´ ê°€ëŠ¥í•´ì§€ëŠ” ì‹œê°ì„ ì €ì¥í•œë‹¤.
+                // ê³µê²© ì‹œì‘ ì§í›„ ê°™ì€ íŒ¨í„´ì´ ë°˜ë³µí•´ì„œ ì„ íƒë˜ëŠ” ê²ƒì„ ë°©ì§€í•œë‹¤.
                 nextJumpAttackTime = Time.time + GetPatternCooldown(jumpAttackCooldown);
                 ChangeRoutine(JumpAttackRoutine(), BossState.Attack);
                 yield break;
             }
 
-            // À§ Á¶°Ç¿¡ ÇØ´çÇÏÁö ¾ÊÀ¸¸é ÇÃ·¹ÀÌ¾î¸¦ °è¼Ó Ãß°İÇÑ´Ù.
-            // ¼³Á¤ÇÑ ÃÊ¸¶´Ù À§Ä¡¿Í °Å¸®¸¦ ´Ù½Ã È®ÀÎÇÑ´Ù.
+            // ìœ„ ì¡°ê±´ì— í•´ë‹¹í•˜ì§€ ì•Šìœ¼ë©´ í”Œë ˆì´ì–´ë¥¼ ê³„ì† ì¶”ê²©í•œë‹¤.
+            // ì„¤ì •í•œ ì´ˆë§ˆë‹¤ ìœ„ì¹˜ì™€ ê±°ë¦¬ë¥¼ ë‹¤ì‹œ í™•ì¸í•œë‹¤.
             agent.SetDestination(targetPlayer.position);
             yield return new WaitForSeconds(0.2f);
         }
@@ -513,16 +512,16 @@ public class BossAIController : MonoBehaviour
         state = BossState.Attack;
         agent.isStopped = true;
 
-        // ÇÃ·¹ÀÌ¾î°¡ º¸½ºÀÇ µî µÚ¿¡ ÀÖ´ÂÁö È®ÀÎ
+        // í”Œë ˆì´ì–´ê°€ ë³´ìŠ¤ì˜ ë“± ë’¤ì— ìˆëŠ”ì§€ í™•ì¸
         if(IsPlayerBehind())
         {
-            // 360µµ °ø°İ Àü »ìÂ¦ µ¹¾Æº¸´Â ´À³¦ ¿¬Ãâ
+            // 360ë„ ê³µê²© ì „ ì‚´ì§ ëŒì•„ë³´ëŠ” ëŠë‚Œ ì—°ì¶œ
             yield return LookAtTarget(0.4f);
             yield return ExecutePattern(HashSpinAttack, HashSpinAttackState, 1f);
         }
         else
         {
-            // Á¤¸é¿¡ ÀÖ´Ù¸é ÄğÅ¸ÀÓ È®ÀÎ ÈÄ ¶¥±¸¸£±â vs ±âº» ÄŞº¸ ¼±ÅÃ
+            // ì •ë©´ì— ìˆë‹¤ë©´ ì¿¨íƒ€ì„ í™•ì¸ í›„ ë•…êµ¬ë¥´ê¸° vs ê¸°ë³¸ ì½¤ë³´ ì„ íƒ
             if(Time.time >= nextGroundSlamTime)
             {
                 yield return LookAtTarget(0.45f);
@@ -533,7 +532,7 @@ public class BossAIController : MonoBehaviour
                 isGroundSlamInProgress = true;
                 yield return ExecutePattern(HashStompAttack, HashStompAttackState, 1f);
 
-                // ÆĞÅÏ°ú ÈÄµô·¹ÀÌ°¡ ³¡³­ µÚ¿¡ º¸·ùÇß´ø ±¤ÆøÈ­ ÀüÈ¯À» Àç°³ÇÑ´Ù.
+                // íŒ¨í„´ê³¼ í›„ë”œë ˆì´ê°€ ëë‚œ ë’¤ì— ë³´ë¥˜í–ˆë˜ ê´‘í­í™” ì „í™˜ì„ ì¬ê°œí•œë‹¤.
                 isGroundSlamInProgress = false;
                 if (shouldUseEnrage && !enrageRequestedBeforeStomp)
                 {
@@ -545,74 +544,74 @@ public class BossAIController : MonoBehaviour
             {
                 yield return ExecuteComboPattern(HashComboStart, HashComboNext, 3, 1f);
 
-                // ¿¬°è ·ÎÁ÷
-                // ÄŞº¸°¡ Áß´ÜµÇ¾ú°í, ÇÃ·¹ÀÌ¾î¿ÍÀÇ °Å¸®°¡ ¸Ö´Ù¸é Áï½Ã Á¡ÇÁ °ø°İÀ¸·Î ÀüÈ¯
+                // ì—°ê³„ ë¡œì§
+                // ì½¤ë³´ê°€ ì¤‘ë‹¨ë˜ì—ˆê³ , í”Œë ˆì´ì–´ì™€ì˜ ê±°ë¦¬ê°€ ë©€ë‹¤ë©´ ì¦‰ì‹œ ì í”„ ê³µê²©ìœ¼ë¡œ ì „í™˜
                 if(wasComboCaceld && targetPlayer != null)
                 {
                     float distance = Vector3.Distance(transform.position, targetPlayer.position);
 
-                    // ÀÏÁ¤ °Å¸® ÀÌ»ó ¸Ö¾îÁ³°í Á¡ÇÁ °ø°İ ÄğÅ¸ÀÓµµ ³¡³µÀ» ¶§¸¸ ½ÇÇàÇÑ´Ù.
+                    // ì¼ì • ê±°ë¦¬ ì´ìƒ ë©€ì–´ì¡Œê³  ì í”„ ê³µê²© ì¿¨íƒ€ì„ë„ ëë‚¬ì„ ë•Œë§Œ ì‹¤í–‰í•œë‹¤.
                     if(distance >= combat.AtkDistance * 1.4f &&
                         Time.time >= nextJumpAttackTime)
                     {
-                        Debug.Log("<color=red>[Boss] ÇÃ·¹ÀÌ¾î µµ¸Á °¨Áö! Áï½Ã Á¡ÇÁ °ø°İ ¿¬°è</color>");
+                        Debug.Log("<color=red>[Boss] í”Œë ˆì´ì–´ ë„ë§ ê°ì§€! ì¦‰ì‹œ ì í”„ ê³µê²© ì—°ê³„</color>");
 
-                        // ´ÙÀ½ Á¡ÇÁ °ø°İ °¡´É ½Ã°¢À» °»½ÅÇÑ´Ù.
+                        // ë‹¤ìŒ ì í”„ ê³µê²© ê°€ëŠ¥ ì‹œê°ì„ ê°±ì‹ í•œë‹¤.
                         nextJumpAttackTime = Time.time + GetPatternCooldown(jumpAttackCooldown);
 
-                        // ÄğÅ¸ÀÓ °»½Å ÈÄ Á¡ÇÁ °ø°İÀ¸·Î ÀüÈ¯ÇÑ´Ù.
+                        // ì¿¨íƒ€ì„ ê°±ì‹  í›„ ì í”„ ê³µê²©ìœ¼ë¡œ ì „í™˜í•œë‹¤.
                         ChangeRoutine(JumpAttackRoutine(), BossState.Attack);
-                        yield break; // SelectAttackRoutine Áï½Ã Á¾·á
+                        yield break; // SelectAttackRoutine ì¦‰ì‹œ ì¢…ë£Œ
                     }
                 }
             }
         }
 
-        // ÆĞÅÏ Á¾·á ÈÄ ´Ù½Ã Ãß°İ
+        // íŒ¨í„´ ì¢…ë£Œ í›„ ë‹¤ì‹œ ì¶”ê²©
         ChangeRoutine(ChaseRoutine(), BossState.Chase);
     }
 
-    // Á¡ÇÁ °ø°İ Àü¿ë ·çÆ¾
+    // ì í”„ ê³µê²© ì „ìš© ë£¨í‹´
     private IEnumerator JumpAttackRoutine()
     {
-        // Á¡ÇÁ °ø°İÀ» ½ÃÀÛÇÒ ¶§ ±¤ÆøÈ­°¡ ÀÌ¹Ì ¿äÃ»µÈ »óÅÂ¿´´ÂÁö ±â·ÏÇÑ´Ù.
+        // ì í”„ ê³µê²©ì„ ì‹œì‘í•  ë•Œ ê´‘í­í™”ê°€ ì´ë¯¸ ìš”ì²­ëœ ìƒíƒœì˜€ëŠ”ì§€ ê¸°ë¡í•œë‹¤.
         bool enrageRequestedBeforeJump = shouldUseEnrage;
-        // ÀÌ¹ø Á¡ÇÁ °ø°İÀÇ Ãæ°İÆÄ ¹ß»ı ¿©ºÎ¸¦ ÆÇ´ÜÇÒ ¼ö ÀÖµµ·Ï Àü´Ş
+        // ì´ë²ˆ ì í”„ ê³µê²©ì˜ ì¶©ê²©íŒŒ ë°œìƒ ì—¬ë¶€ë¥¼ íŒë‹¨í•  ìˆ˜ ìˆë„ë¡ ì „ë‹¬
         IsCurrentAttackEnraged = enrageRequestedBeforeJump;
 
         state = BossState.Attack;
         agent.isStopped = true;
 
-        // ÀÌÀü Á¡ÇÁ ½ÇÇà Á¤º¸ ÃÊ±âÈ­
+        // ì´ì „ ì í”„ ì‹¤í–‰ ì •ë³´ ì´ˆê¸°í™”
         waitingForJumpTakeOff = false;
         jumpTakeOffReceived = false;
         jumpMoveRoutine = null;
 
-        // ÇÃ·¹ÀÌ¾î ¹æÇâÀ¸·Î È¸Àü
+        // í”Œë ˆì´ì–´ ë°©í–¥ìœ¼ë¡œ íšŒì „
         yield return LookAtTarget(0.3f);
 
-        // Á¡ÇÁ °ø°İ ¿¹°í ¿ø Ç¥½Ã
+        // ì í”„ ê³µê²© ì˜ˆê³  ì› í‘œì‹œ
         combat.SetWarningCircle(BossAttackPattern.JumpAttack, targetPlayer);
-        // µµ¾à ÀÌº¥Æ®¸¦ ¹ŞÀ» ÁØºñ
+        // ë„ì•½ ì´ë²¤íŠ¸ë¥¼ ë°›ì„ ì¤€ë¹„
         waitingForJumpTakeOff = true;
 
-        // Á¡ÇÁ °ø°İ ¾Ö´Ï¸ŞÀÌ¼Ç ¿äÃ» ¹× state ÁøÀÔ È®ÀÎ
+        // ì í”„ ê³µê²© ì• ë‹ˆë©”ì´ì…˜ ìš”ì²­ ë° state ì§„ì… í™•ì¸
         yield return RequestPatternAndWaitForStart(HashJumpAttack, HashJumpAttackState);
-        // state ÁøÀÔ ½ÇÆĞ ½Ã Á¡ÇÁ °ø°İ Ãë¼Ò
+        // state ì§„ì… ì‹¤íŒ¨ ì‹œ ì í”„ ê³µê²© ì·¨ì†Œ
         if(!requestedPatternStarted)
         {
             waitingForJumpTakeOff = false;
             combat.HideWarningCircle();
-            Debug.LogError("[BossAI] Á¡ÇÁ °ø°İ State ÁøÀÔ ½ÇÆĞ");
+            Debug.LogError("[BossAI] ì í”„ ê³µê²© State ì§„ì… ì‹¤íŒ¨");
 
             ChangeRoutine(ChaseRoutine(), BossState.Chase);
             yield break;
         }
 
-        // Á¡ÇÁ °ø°İ ÁØºñºÎÅÍ ÂøÁö±îÁö ±¤ÆøÈ­ ÀüÈ¯ º¸·ù
+        // ì í”„ ê³µê²© ì¤€ë¹„ë¶€í„° ì°©ì§€ê¹Œì§€ ê´‘í­í™” ì „í™˜ ë³´ë¥˜
         isJumpAttackInProgress = true;
 
-        // ¾Ö´Ï¸ŞÀÌ¼Ç ÀÌº¥Æ®¿¡¼­ ½ÇÁ¦ ÀÌµ¿ÀÌ ½ÃÀÛµÉ¶§±îÁö ±â´Ù¸°´Ù.
+        // ì• ë‹ˆë©”ì´ì…˜ ì´ë²¤íŠ¸ì—ì„œ ì‹¤ì œ ì´ë™ì´ ì‹œì‘ë ë•Œê¹Œì§€ ê¸°ë‹¤ë¦°ë‹¤.
         float eventTimer = 0f;
         const float eventTimeout = 3f;
 
@@ -624,7 +623,7 @@ public class BossAIController : MonoBehaviour
             eventTimer += Time.deltaTime;
             yield return null;
         }
-        // ÀÌº¥Æ®°¡ È£ÃâµÇÁö ¾Ê¾Ò´Ù¸é Àß¸øµÈ ¾Ö´Ï¸ŞÀÌ¼Ç ÀÌº¥Æ® ¼³Á¤À¸·Î ÆÇ´ÜÇÑ´Ù.
+        // ì´ë²¤íŠ¸ê°€ í˜¸ì¶œë˜ì§€ ì•Šì•˜ë‹¤ë©´ ì˜ëª»ëœ ì• ë‹ˆë©”ì´ì…˜ ì´ë²¤íŠ¸ ì„¤ì •ìœ¼ë¡œ íŒë‹¨í•œë‹¤.
         waitingForJumpTakeOff = false;
 
         if (!jumpTakeOffReceived)
@@ -632,24 +631,24 @@ public class BossAIController : MonoBehaviour
             isJumpAttackInProgress = false;
             combat.HideWarningCircle();
 
-            Debug.LogError("[BossAI] µµ¾à Animation Event°¡ È£ÃâµÇÁö ¾Ê¾Ò½À´Ï´Ù.");
+            Debug.LogError("[BossAI] ë„ì•½ Animation Eventê°€ í˜¸ì¶œë˜ì§€ ì•Šì•˜ìŠµë‹ˆë‹¤.");
 
             ChangeRoutine(ChaseRoutine(), BossState.Chase);
             yield break;
         }
-        // Á¡ÇÁ ¾Ö´Ï¸ŞÀÌ¼Ç Á¾·á ´ë±â
+        // ì í”„ ì• ë‹ˆë©”ì´ì…˜ ì¢…ë£Œ ëŒ€ê¸°
         yield return waitForPatternEnd(HashJumpAttackState, 1.5f);
 
-        // ½ÇÁ¦ Á¡ÇÁ ÀÌµ¿ Á¾·á ´ë±â
+        // ì‹¤ì œ ì í”„ ì´ë™ ì¢…ë£Œ ëŒ€ê¸°
         if (jumpMoveRoutine != null)
         {
             yield return jumpMoveRoutine;
         }
 
-        // Á¡ÇÁ ÀÌµ¿ÀÌ ³¡³­ µÚ ¿¡ÀÌÀüÆ®°¡ Á¤»óÀûÀ¸·Î º¹±¸µÇ¾ú´ÂÁö È®ÀÎÇÑ´Ù.
+        // ì í”„ ì´ë™ì´ ëë‚œ ë’¤ ì—ì´ì „íŠ¸ê°€ ì •ìƒì ìœ¼ë¡œ ë³µêµ¬ë˜ì—ˆëŠ”ì§€ í™•ì¸í•œë‹¤.
         if (agent == null || !agent.isActiveAndEnabled || !agent.isOnNavMesh)
         {
-            Debug.LogError("[Boss Ai] Á¡ÇÁ °ø°İ Á¾·á ÈÄ NavMeshAgent°¡ Á¤»ó »óÅÂ°¡ ¾Æ´Õ´Ï´Ù.", this);
+            Debug.LogError("[Boss Ai] ì í”„ ê³µê²© ì¢…ë£Œ í›„ NavMeshAgentê°€ ì •ìƒ ìƒíƒœê°€ ì•„ë‹™ë‹ˆë‹¤.", this);
             state = BossState.Idle;
             activeRoutine = null;
             yield break;
@@ -657,8 +656,8 @@ public class BossAIController : MonoBehaviour
 
         if (state == BossState.Die) yield break;
 
-        // Á¡ÇÁ °ø°İÀÌ ½ÃÀÛÇÑ µÚ »õ·Ó°Ô ±¤ÆøÈ­ ¿äÃ»µÈ °æ¿ì¿¡¸¸ ÀüÈ¯ÇÑ´Ù.
-        // ÀÌ¹Ì ±¤ÆøÈ­°¡ ¿äÃ»µÈ »óÅÂ¿´´Ù¸é Æ÷È¿¸¦ ¹İº¹ÇÏÁö ¾Ê´Â´Ù.
+        // ì í”„ ê³µê²©ì´ ì‹œì‘í•œ ë’¤ ìƒˆë¡­ê²Œ ê´‘í­í™” ìš”ì²­ëœ ê²½ìš°ì—ë§Œ ì „í™˜í•œë‹¤.
+        // ì´ë¯¸ ê´‘í­í™”ê°€ ìš”ì²­ëœ ìƒíƒœì˜€ë‹¤ë©´ í¬íš¨ë¥¼ ë°˜ë³µí•˜ì§€ ì•ŠëŠ”ë‹¤.
         if (shouldUseEnrage && !enrageRequestedBeforeJump)
         {
             BeginEnrageTransition();
@@ -669,21 +668,21 @@ public class BossAIController : MonoBehaviour
     }
 
     /// <summary>
-    /// Á¡ÇÁ °ø°İÀÇ ½ÇÁ¦ ÀÌµ¿À» ´ã´çÇÑ´Ù.
-    /// Á¡ÇÁ °ø°İÀÌ ½ÃÀÛµÈ ÈÄ¿¡´Â ÂøÁöÇÒ ¶§±îÁö ±¤ÆøÈ­ ÀüÈ¯À» ¹Ì·é´Ù.
+    /// ì í”„ ê³µê²©ì˜ ì‹¤ì œ ì´ë™ì„ ë‹´ë‹¹í•œë‹¤.
+    /// ì í”„ ê³µê²©ì´ ì‹œì‘ëœ í›„ì—ëŠ” ì°©ì§€í•  ë•Œê¹Œì§€ ê´‘í­í™” ì „í™˜ì„ ë¯¸ë£¬ë‹¤.
     /// </summary>
     /// <returns></returns>
     private IEnumerator JumpMoveRoutine()
     {
         if (targetPlayer == null) yield break;
 
-        // Á¡ÇÁ ÁØºñºÎÅÍ ÂøÁö±îÁö¸¦ ÇÏ³ªÀÇ Á¡ÇÁ°ø°İÀ¸·Î Ãë±Ş
+        // ì í”„ ì¤€ë¹„ë¶€í„° ì°©ì§€ê¹Œì§€ë¥¼ í•˜ë‚˜ì˜ ì í”„ê³µê²©ìœ¼ë¡œ ì·¨ê¸‰
         isJumpAttackInProgress = true;
 
-        // µµ¾à ½ÃÀÛ ½ÃÁ¡ÀÇ º»ÀÎ À§Ä¡ ÀúÀå
+        // ë„ì•½ ì‹œì‘ ì‹œì ì˜ ë³¸ì¸ ìœ„ì¹˜ ì €ì¥
         Vector3 startPos = transform.position;
 
-        // Å¸±ê ±ÙÃ³¿¡¼­ ½ÇÁ¦ NavMesh À§ÀÇ ÂøÁö À§Ä¡¸¦ Ã£´Â´Ù.
+        // íƒ€ê¹ƒ ê·¼ì²˜ì—ì„œ ì‹¤ì œ NavMesh ìœ„ì˜ ì°©ì§€ ìœ„ì¹˜ë¥¼ ì°¾ëŠ”ë‹¤.
         float sampleDistance = Mathf.Max(agent.height * 2f, 1f);
 
         NavMeshQueryFilter filter = new NavMeshQueryFilter
@@ -692,23 +691,23 @@ public class BossAIController : MonoBehaviour
             areaMask = agent.areaMask
         };
 
-        // Å¸±êÀÌ NavMesh À§¿¡ Á¤È®È÷ ÀÖÁö ¾Ê´õ¶óµµ
-        // ÁöÁ¤ÇÑ °Å¸® ¾È¿¡ À¯È¿ÇÑ ÂøÁö ÁöÁ¡ÀÌ ÀÖ´Ù¸é »ç¿ëÇÑ´Ù.
+        // íƒ€ê¹ƒì´ NavMesh ìœ„ì— ì •í™•íˆ ìˆì§€ ì•Šë”ë¼ë„
+        // ì§€ì •í•œ ê±°ë¦¬ ì•ˆì— ìœ íš¨í•œ ì°©ì§€ ì§€ì ì´ ìˆë‹¤ë©´ ì‚¬ìš©í•œë‹¤.
         if (!NavMesh.SamplePosition(targetPlayer.position, out NavMeshHit targetHit, sampleDistance, filter))
         {
-            // ¾ÆÁ÷ ¿¡ÀÌÀüÆ®¸¦ ºñÈ°¼ºÈ­ÇÏ±â ÀüÀÌ¹Ç·Î
-            // ÇöÀç ÀÌµ¿ »óÅÂ¸¦ À¯ÁöÇÑ Ã¤ Á¡ÇÁ¸¦ Ãë¼ÒÇÑ´Ù.
+            // ì•„ì§ ì—ì´ì „íŠ¸ë¥¼ ë¹„í™œì„±í™”í•˜ê¸° ì „ì´ë¯€ë¡œ
+            // í˜„ì¬ ì´ë™ ìƒíƒœë¥¼ ìœ ì§€í•œ ì±„ ì í”„ë¥¼ ì·¨ì†Œí•œë‹¤.
             isJumpAttackInProgress = false;
             yield break;
         }
 
         Vector3 targetPos = targetHit.position;
 
-        // NavmeshAgent ºñÈ°¼ºÈ­ ¹× ÀÌµ¿
+        // NavmeshAgent ë¹„í™œì„±í™” ë° ì´ë™
         agent.enabled = false;
 
-        // °øÁß¿¡ ¶°¼­ ¸ñÇ¥ À§Ä¡ ±îÁö ³¯¾Æ°¡´Â ½Ã°£
-        // (¾Ö´Ï¿¡¹Ì¼Ç¿¡ ¸ÂÃç¼­)
+        // ê³µì¤‘ì— ë– ì„œ ëª©í‘œ ìœ„ì¹˜ ê¹Œì§€ ë‚ ì•„ê°€ëŠ” ì‹œê°„
+        // (ì• ë‹ˆì—ë¯¸ì…˜ì— ë§ì¶°ì„œ)
         float jumpDuration = 0.933f;
         float timer = 0f;
 
@@ -717,52 +716,52 @@ public class BossAIController : MonoBehaviour
             timer += Time.deltaTime;
             float progress = timer / jumpDuration;
 
-            // ÇÃ·¹ÀÌ¾î À§Ä¡±îÁö º¸°£ÀÌµ¿
+            // í”Œë ˆì´ì–´ ìœ„ì¹˜ê¹Œì§€ ë³´ê°„ì´ë™
             transform.position = Vector3.Lerp(startPos, targetPos, progress);
             yield return null;
         }
 
-        // ÂøÁö ÈÄ NavMeshAget ´Ù½Ã È°¼ºÈ­
+        // ì°©ì§€ í›„ NavMeshAget ë‹¤ì‹œ í™œì„±í™”
         transform.position = targetPos;
         agent.enabled = true;
 
         yield return null;
         
-        // ¿¡ÀÌÀüÆ®¸¦ ÂøÁö À§Ä¡·Î ¸í½ÃÀûÀ¸·Î ÀÌµ¿½ÃÅ²´Ù.
+        // ì—ì´ì „íŠ¸ë¥¼ ì°©ì§€ ìœ„ì¹˜ë¡œ ëª…ì‹œì ìœ¼ë¡œ ì´ë™ì‹œí‚¨ë‹¤.
         bool warpSucceeded = agent.Warp(targetPos);
 
-        // Á¡ÇÁ °ø°İÀÌ Á¾·áµÇ¾ú´Ù°í ±â·ÏÇÑ´Ù.
+        // ì í”„ ê³µê²©ì´ ì¢…ë£Œë˜ì—ˆë‹¤ê³  ê¸°ë¡í•œë‹¤.
         isJumpAttackInProgress = false;
 
-        // ¿¡ÀÌÀüÆ® º¹±¸¿¡ ½ÇÆĞÇÏ¸é ÀÌÈÄ ÀÌµ¿ Ã³¸®¸¦ ½ÇÇàÇÏÁö ¾Ê´Â´Ù.
+        // ì—ì´ì „íŠ¸ ë³µêµ¬ì— ì‹¤íŒ¨í•˜ë©´ ì´í›„ ì´ë™ ì²˜ë¦¬ë¥¼ ì‹¤í–‰í•˜ì§€ ì•ŠëŠ”ë‹¤.
         if(!warpSucceeded || !agent.isOnNavMesh)
         {
-            Debug.LogError("[Boss Ai] ÂøÁö ÈÄ NavMeshAgent º¹±¸¿¡ ½ÇÆĞÇß½À´Ï´Ù.", this);
+            Debug.LogError("[Boss Ai] ì°©ì§€ í›„ NavMeshAgent ë³µêµ¬ì— ì‹¤íŒ¨í–ˆìŠµë‹ˆë‹¤.", this);
             yield break;
         }
 
-        // Á¤»óÀûÀ¸·Î º¹±¸°¡ µÇ¾úÀ» ¶§¸¸ Á¤Áö »óÅÂ·Î ÀüÈ¯ÇÑ´Ù.
+        // ì •ìƒì ìœ¼ë¡œ ë³µêµ¬ê°€ ë˜ì—ˆì„ ë•Œë§Œ ì •ì§€ ìƒíƒœë¡œ ì „í™˜í•œë‹¤.
         agent.isStopped = true;
     }
 
     /// <summary>
-    /// Á¡ÇÁ ¾Ö´Ï¸ŞÀÌ¼Ç¿¡¼­ ¹ßÀÌ Áö¸éÀ» ¶°³ª´Â ÇÁ·¹ÀÓ¿¡ È£ÃâµÈ´Ù.
-    /// ÀÌ ½ÃÁ¡À» ±âÁØÀ¸·Î ½ÇÁ¦ Á¡ÇÁ ÀÌµ¿À» ½ÃÀÛÇÑ´Ù.
+    /// ì í”„ ì• ë‹ˆë©”ì´ì…˜ì—ì„œ ë°œì´ ì§€ë©´ì„ ë– ë‚˜ëŠ” í”„ë ˆì„ì— í˜¸ì¶œëœë‹¤.
+    /// ì´ ì‹œì ì„ ê¸°ì¤€ìœ¼ë¡œ ì‹¤ì œ ì í”„ ì´ë™ì„ ì‹œì‘í•œë‹¤.
     /// </summary>
     public void OnJumpTakeOff()
     {
-        // ÇöÀç Á¡ÇÁ °ø°İ¿¡¼­ µµ¾à ÀÌº¥Æ®¸¦ ±â´Ù¸®´Â ÁßÀÌ ¾Æ´Ï¶ó¸é ¹«½ÃÇÑ´Ù.
+        // í˜„ì¬ ì í”„ ê³µê²©ì—ì„œ ë„ì•½ ì´ë²¤íŠ¸ë¥¼ ê¸°ë‹¤ë¦¬ëŠ” ì¤‘ì´ ì•„ë‹ˆë¼ë©´ ë¬´ì‹œí•œë‹¤.
         if (!waitingForJumpTakeOff) return;
-        // ¾Ö´Ï¸ŞÀÌ¼Ç ÀÌº¥Æ®°¡ Áßº¹ È£ÃâµÇ´Â °ÍÀ» ¹æÁöÇÑ´Ù.
+        // ì• ë‹ˆë©”ì´ì…˜ ì´ë²¤íŠ¸ê°€ ì¤‘ë³µ í˜¸ì¶œë˜ëŠ” ê²ƒì„ ë°©ì§€í•œë‹¤.
         if (jumpTakeOffReceived) return;
 
-        // ½ÇÁ¦ µµ¾à ÀÌº¥Æ®°¡ ¹ß»ıÇßÀ½À» ±â·Ï
+        // ì‹¤ì œ ë„ì•½ ì´ë²¤íŠ¸ê°€ ë°œìƒí–ˆìŒì„ ê¸°ë¡
         jumpTakeOffReceived = true;
         jumpMoveRoutine = StartCoroutine(JumpMoveRoutine());
     }
 
     /// <summary>
-    /// ÇÃ·¹ÀÌ¾î°¡ º¸½º µî µÚ¿¡ ÀÖ´ÂÁö ÆÇº°ÇÏ´Â ÇÔ¼ö
+    /// í”Œë ˆì´ì–´ê°€ ë³´ìŠ¤ ë“± ë’¤ì— ìˆëŠ”ì§€ íŒë³„í•˜ëŠ” í•¨ìˆ˜
     /// </summary>
     /// <returns></returns>
     private bool IsPlayerBehind()
@@ -770,127 +769,127 @@ public class BossAIController : MonoBehaviour
         if (targetPlayer == null) return false;
 
         Vector3 toPlayer = (targetPlayer.position - transform.position).normalized;
-        // º¸½ºÀÇ Á¤¸é º¤ÅÍ¿Í ÇÃ·¹ÀÌ¾î ¹æÇâ º¤ÅÍ¸¦ ³»Àû
+        // ë³´ìŠ¤ì˜ ì •ë©´ ë²¡í„°ì™€ í”Œë ˆì´ì–´ ë°©í–¥ ë²¡í„°ë¥¼ ë‚´ì 
         float dotProduct = Vector3.Dot(transform.forward, toPlayer);
 
-        // ³»Àû°ªÀÌ 0¹Ì¸¸ÀÌ¸é º¸½º ¾ç¿· 90µµ ¹Ù±ù(µÚÂÊ)¿¡ ÀÖ´Ù´Â ¶æÀÔ´Ï´Ù.
-        // -0.2f Á¤µµ·Ñ ¼³Á¤ÇÏ¸é È®½ÇÈ÷ µî µÚÂÊ 100~180µµ ¹üÀ§¿¡ ÀÖÀ» ¶§¸¸ ¹ßµ¿µË´Ï´Ù.
+        // ë‚´ì ê°’ì´ 0ë¯¸ë§Œì´ë©´ ë³´ìŠ¤ ì–‘ì˜† 90ë„ ë°”ê¹¥(ë’¤ìª½)ì— ìˆë‹¤ëŠ” ëœ»ì…ë‹ˆë‹¤.
+        // -0.2f ì •ë„ë¡¤ ì„¤ì •í•˜ë©´ í™•ì‹¤íˆ ë“± ë’¤ìª½ 100~180ë„ ë²”ìœ„ì— ìˆì„ ë•Œë§Œ ë°œë™ë©ë‹ˆë‹¤.
         return dotProduct < -0.2f;
     }
 
     /// <summary>
-    /// ´ÜÀÏ °ø°İ ÆĞÅÏÀÇ ¾Ö´Ï¸ŞÀÌ¼Ç ½ÃÀÛ, Á¾·á ¹× ÈÄµô·¹ÀÌ¸¦ °ü¸®ÇÑ´Ù.
+    /// ë‹¨ì¼ ê³µê²© íŒ¨í„´ì˜ ì• ë‹ˆë©”ì´ì…˜ ì‹œì‘, ì¢…ë£Œ ë° í›„ë”œë ˆì´ë¥¼ ê´€ë¦¬í•œë‹¤.
     /// </summary>
     /// <param name="triggerHash"></param>
-    /// <param name="cooldown">°ø°İ ÈÄ ÈÄµô·¹ÀÌ</param>
+    /// <param name="cooldown">ê³µê²© í›„ í›„ë”œë ˆì´</param>
     /// <returns></returns>
     private IEnumerator ExecutePattern(int triggerHash, int expectedStateHash, float cooldown)
     {
-        // ÀÌ¹ø¿¡ ¿äÃ»Ç× °ø°İ State°¡ ½ÇÁ¦·Î ½ÃÀÛµÉ ¶§±îÁö ±â´Ù¸°´Ù.
+        // ì´ë²ˆì— ìš”ì²­í•­ ê³µê²© Stateê°€ ì‹¤ì œë¡œ ì‹œì‘ë  ë•Œê¹Œì§€ ê¸°ë‹¤ë¦°ë‹¤.
         yield return RequestPatternAndWaitForStart(triggerHash, expectedStateHash);
 
-        // State ÁøÀÔ¿¡ ½ÇÆĞ Çß´Ù¸é °ø°İ Á¾·á ´ë±â±îÁö ÁøÇàÇÏÁö ¾Ê´Â´Ù.
+        // State ì§„ì…ì— ì‹¤íŒ¨ í–ˆë‹¤ë©´ ê³µê²© ì¢…ë£Œ ëŒ€ê¸°ê¹Œì§€ ì§„í–‰í•˜ì§€ ì•ŠëŠ”ë‹¤.
         if (!requestedPatternStarted) yield break;
 
-        // ÇØ´ç °ø°İ State°¡ ³¡³­ µÚ ÈÄµô·¹ÀÌ±îÁö ±â´Ù¸°´Ù.
+        // í•´ë‹¹ ê³µê²© Stateê°€ ëë‚œ ë’¤ í›„ë”œë ˆì´ê¹Œì§€ ê¸°ë‹¤ë¦°ë‹¤.
         yield return waitForPatternEnd(expectedStateHash, cooldown);
     }
 
     /// <summary>
-    /// ÄŞº¸ÀÇ ½ÃÀÛ, Á¾·á ´ë±â, Äğ´Ù¿îÀ» °ü¸®ÇÑ´Ù.
-    /// °³º° Å¸°İÀÇ ÁøÇàÀº ¾Ö´Ï¸ŞÀÌ¼Ç ÀÌº¥Æ®¿¡ ¸Ã±ä´Ù.
+    /// ì½¤ë³´ì˜ ì‹œì‘, ì¢…ë£Œ ëŒ€ê¸°, ì¿¨ë‹¤ìš´ì„ ê´€ë¦¬í•œë‹¤.
+    /// ê°œë³„ íƒ€ê²©ì˜ ì§„í–‰ì€ ì• ë‹ˆë©”ì´ì…˜ ì´ë²¤íŠ¸ì— ë§¡ê¸´ë‹¤.
     /// </summary>
     private IEnumerator ExecuteComboPattern(int startTriggerHash, int nextTriggerHash, int maxCombo, float coolDown)
     {
-        // °ø°İÇÒ È½¼ö°¡ 1È¸ ¹Ì¸¸ÀÌ¸é ½ÇÇàÇÏÁö ¾Ê´Â´Ù.
+        // ê³µê²©í•  íšŸìˆ˜ê°€ 1íšŒ ë¯¸ë§Œì´ë©´ ì‹¤í–‰í•˜ì§€ ì•ŠëŠ”ë‹¤.
         if (maxCombo < 1) yield break;
 
-        // »õ·Î¿î ÄŞº¸ ½ÃÀÛ Àü bool ÃÊ±âÈ­
+        // ìƒˆë¡œìš´ ì½¤ë³´ ì‹œì‘ ì „ bool ì´ˆê¸°í™”
         wasComboCaceld = false;
         comboFinished = false;
         isComboActive = false;
 
-        // Ã¹ Å¸°İºÎÅÍ ½ÃÀÛÇÑ´Ù.
+        // ì²« íƒ€ê²©ë¶€í„° ì‹œì‘í•œë‹¤.
         comboIndex = 1;
         comboMaxIndex = maxCombo;
         
-        // ÇöÀç ÄŞº¸°¡ »ç¿ëÇÒ ´ÙÀ½ Å¸°İ Trigger¸¦ ÀúÀåÇÑ´Ù.
+        // í˜„ì¬ ì½¤ë³´ê°€ ì‚¬ìš©í•  ë‹¤ìŒ íƒ€ê²© Triggerë¥¼ ì €ì¥í•œë‹¤.
         activeCombeNextTriggerHash = nextTriggerHash;
 
-        // ÀÌÀü ½ÇÇà¿¡¼­ ³²¾Æ ÀÖÀ» ¼ö ÀÕ´Â Trigger¸¦ Á¤¸®ÇÑ´Ù.
+        // ì´ì „ ì‹¤í–‰ì—ì„œ ë‚¨ì•„ ìˆì„ ìˆ˜ ì‡ëŠ” Triggerë¥¼ ì •ë¦¬í•œë‹¤.
         animator.ResetTrigger(startTriggerHash);
         animator.ResetTrigger(nextTriggerHash);
 
-        // ÄŞº¸ ½ÃÀÛ Àü ÇÃ·¹ÀÌ¾î¸¦ ÇâÇØ ÇÑ ¹ø ºÎµå·´°Ô È¸ÀüÇÑ´Ù.
+        // ì½¤ë³´ ì‹œì‘ ì „ í”Œë ˆì´ì–´ë¥¼ í–¥í•´ í•œ ë²ˆ ë¶€ë“œëŸ½ê²Œ íšŒì „í•œë‹¤.
         if (targetPlayer != null)
         {
             yield return LookAtTarget(0.3f);
         }
 
-        // È¸ÀüÇÏ´Â µ¿¾È ÇÃ·¹ÀÌ¾î°¡ »ç¶óÁ³´ÂÁö ´Ù½Ã È®ÀÎÇÑ´Ù.
+        // íšŒì „í•˜ëŠ” ë™ì•ˆ í”Œë ˆì´ì–´ê°€ ì‚¬ë¼ì¡ŒëŠ”ì§€ ë‹¤ì‹œ í™•ì¸í•œë‹¤.
         if(targetPlayer == null)
         {
             wasComboCaceld = true;
         }
         else
         {
-            // ½ÇÁ¦ ÄŞº¸°¡ ½ÃÀÛÇÒ ¶§ºÎÅÍ È°¼º »óÅÂ·Î ÀüÈ¯
+            // ì‹¤ì œ ì½¤ë³´ê°€ ì‹œì‘í•  ë•Œë¶€í„° í™œì„± ìƒíƒœë¡œ ì „í™˜
             isComboActive = true;
-            // Ã¹ Å¸°İÀ» ½ÃÀÛÇÏ´Â Trigger¸¦ ¼³Á¤
+            // ì²« íƒ€ê²©ì„ ì‹œì‘í•˜ëŠ” Triggerë¥¼ ì„¤ì •
             animator.SetTrigger(startTriggerHash);
         }
 
-        // 3Å¸ Á¾·áµÇ°Å³ª ÄŞº¸°¡ Ãë¼ÒµÉ ¶§±îÁö ±â´Ù¸°´Ù.
+        // 3íƒ€ ì¢…ë£Œë˜ê±°ë‚˜ ì½¤ë³´ê°€ ì·¨ì†Œë  ë•Œê¹Œì§€ ê¸°ë‹¤ë¦°ë‹¤.
         yield return new WaitUntil(() => comboFinished || wasComboCaceld);
 
-        // ÁøÇà ÁßÀÌ´ø °ø°İ ¾Ö´Ï¸ŞÀÌ¼Ç ¸ğ¼ÇÀÌ ¿ÍÀüÈ÷ ¸¶Ä¥¶§±îÁö ´ë±â
+        // ì§„í–‰ ì¤‘ì´ë˜ ê³µê²© ì• ë‹ˆë©”ì´ì…˜ ëª¨ì…˜ì´ ì™€ì „íˆ ë§ˆì¹ ë•Œê¹Œì§€ ëŒ€ê¸°
         yield return new WaitUntil(() => !animator.GetCurrentAnimatorStateInfo(0).IsTag("Attack")
         && !animator.IsInTransition(0));
 
-        // ÄŞº¸ Á¾·á ÈÄ ´ÙÀ½ °ø°İÀ» ÁØºñ ÇÒ¼ö ÀÖ°Ô »óÅÂ Á¤¸®
+        // ì½¤ë³´ ì¢…ë£Œ í›„ ë‹¤ìŒ ê³µê²©ì„ ì¤€ë¹„ í• ìˆ˜ ìˆê²Œ ìƒíƒœ ì •ë¦¬
         isComboActive = false;
         animator.ResetTrigger(startTriggerHash);
         animator.ResetTrigger(nextTriggerHash);
         activeCombeNextTriggerHash = 0;
 
-        // ÄŞº¸°¡ Áß´ÜµÈ °æ¿ì ÈÄµô·¹ÀÌ¸¦ ´ëÆø ÁÙ¿© Á¡ÇÁ°ø°İÀ¸·Î ºü¸£°Ô ¿¬°á
+        // ì½¤ë³´ê°€ ì¤‘ë‹¨ëœ ê²½ìš° í›„ë”œë ˆì´ë¥¼ ëŒ€í­ ì¤„ì—¬ ì í”„ê³µê²©ìœ¼ë¡œ ë¹ ë¥´ê²Œ ì—°ê²°
         if (wasComboCaceld)
         {
             yield return new WaitForSeconds(0.1f);
         }
         else
         {
-            // Á¤»ó ¿ÏÁÖ ½Ã ¿ø·¡ ÈÄµô·¹ÀÌ Àû¿ë
+            // ì •ìƒ ì™„ì£¼ ì‹œ ì›ë˜ í›„ë”œë ˆì´ ì ìš©
             yield return new WaitForSeconds(coolDown);
         }
     }
 
     /// <summary>
-    /// ÁöÁ¤ÇÑ °ø°İ Trigger¸¦ ¿äÃ»ÇÏ°í, ÇØ´ç °ø°İ State°¡ ½ÃÀÛµÉ ¶§±îÁö ±â´Ù¸°´Ù.
+    /// ì§€ì •í•œ ê³µê²© Triggerë¥¼ ìš”ì²­í•˜ê³ , í•´ë‹¹ ê³µê²© Stateê°€ ì‹œì‘ë  ë•Œê¹Œì§€ ê¸°ë‹¤ë¦°ë‹¤.
     /// </summary>
     /// <returns></returns>
     private IEnumerator RequestPatternAndWaitForStart(int triggerHash, int expectedStateHash)
     {
-        // ÀÌÀü °ø°İ¿¡¼­ ¼ÒºñµÇÁö ¾ÊÀº Trigger°¡ ³²¾Æ ÀÖÁö ¾Êµµ·Ï Á¤¸®ÇÑ´Ù.
-        // ÀÌ¹ø¿¡ ½ÇÇàÇÑ Trigger´Â Á¤¸®ÇÑ µÚ ´Ù½Ã ¼³Á¤ÇÑ´Ù.
+        // ì´ì „ ê³µê²©ì—ì„œ ì†Œë¹„ë˜ì§€ ì•Šì€ Triggerê°€ ë‚¨ì•„ ìˆì§€ ì•Šë„ë¡ ì •ë¦¬í•œë‹¤.
+        // ì´ë²ˆì— ì‹¤í–‰í•œ TriggerëŠ” ì •ë¦¬í•œ ë’¤ ë‹¤ì‹œ ì„¤ì •í•œë‹¤.
         animator.ResetTrigger(HashJumpAttack);
         animator.ResetTrigger(HashSpinAttack);
         animator.ResetTrigger(HashStompAttack);
 
-        // Trigger ¼³Á¤
+        // Trigger ì„¤ì •
         animator.SetTrigger(triggerHash);
 
-        // Animator State ÀüÈ¯ÀÌ ¹«ÇÑÁ¤ ±â´Ù¸®´Â »óÈ²À» ¹æÁöÇÑ´Ù.
+        // Animator State ì „í™˜ì´ ë¬´í•œì • ê¸°ë‹¤ë¦¬ëŠ” ìƒí™©ì„ ë°©ì§€í•œë‹¤.
         float timer = 0f;
         const float stateEntryTimeout = 2f;
 
         while(timer < stateEntryTimeout)
         {
-            // ½ÇÁ¦ ÇöÀç Animator State Á¤º¸¸¦ °¡Á®¿Â´Ù.
+            // ì‹¤ì œ í˜„ì¬ Animator State ì •ë³´ë¥¼ ê°€ì ¸ì˜¨ë‹¤.
             AnimatorStateInfo currentState =
                 animator.GetCurrentAnimatorStateInfo(0);
 
-            // ÀüÈ¯ÀÌ ¿ÏÀüÈ÷ ³¡³µ°í, ÇöÀç State°¡ ¿äÃ»ÇÑ °ø°İ StateÀÎÁö È®ÀÎÇÑ´Ù.
+            // ì „í™˜ì´ ì™„ì „íˆ ëë‚¬ê³ , í˜„ì¬ Stateê°€ ìš”ì²­í•œ ê³µê²© Stateì¸ì§€ í™•ì¸í•œë‹¤.
             if (!animator.IsInTransition(0) &&
                 currentState.shortNameHash == expectedStateHash)
             {
@@ -902,20 +901,20 @@ public class BossAIController : MonoBehaviour
             yield return null;
         }
 
-        // Á¦ÇÑ ½Ã°£ ¾È¿¡ ÁøÀÔÇÏÁö ¸øÇß´Ù¸é ½ÇÆĞ·Î ±â·ÏÇÑ´Ù.
+        // ì œí•œ ì‹œê°„ ì•ˆì— ì§„ì…í•˜ì§€ ëª»í–ˆë‹¤ë©´ ì‹¤íŒ¨ë¡œ ê¸°ë¡í•œë‹¤.
         requestedPatternStarted = false;
 
         Debug.LogError(
-            $"[BossAI] °ø°İ State ÁøÀÔ ½ÇÆĞ. " +
-            $"¿äÃ» State Hash={expectedStateHash}, " +
-            $"ÇöÀç State Hash={animator.GetCurrentAnimatorStateInfo(0).shortNameHash}",
+            $"[BossAI] ê³µê²© State ì§„ì… ì‹¤íŒ¨. " +
+            $"ìš”ì²­ State Hash={expectedStateHash}, " +
+            $"í˜„ì¬ State Hash={animator.GetCurrentAnimatorStateInfo(0).shortNameHash}",
             this
         );
     }
 
     /// <summary>
-    /// ÁöÁ¤ÇÑ °ø°İ State°¡ ³¡³ª°í ´Ù¸¥ State·Î ÀüÈ¯µÉ ¶§±îÁö ±â´Ù¸°´Ù.
-    /// °ø°İ State¸¦ ¹ş¾î³­ ÀÌÈÄ ÈÄµô·¹ÀÌµµ Àû¿ëÇÑ´Ù.
+    /// ì§€ì •í•œ ê³µê²© Stateê°€ ëë‚˜ê³  ë‹¤ë¥¸ Stateë¡œ ì „í™˜ë  ë•Œê¹Œì§€ ê¸°ë‹¤ë¦°ë‹¤.
+    /// ê³µê²© Stateë¥¼ ë²—ì–´ë‚œ ì´í›„ í›„ë”œë ˆì´ë„ ì ìš©í•œë‹¤.
     /// </summary>
     /// <param name="expectedStateHash"></param>
     /// <param name="cooldown"></param>
@@ -930,16 +929,16 @@ public class BossAIController : MonoBehaviour
     }
 
     /// <summary>
-    /// ¾Ö´Ï¸ŞÀÌ¼Ç ÀÌº¥Æ®¿¡¼­ È£ÃâÇÑ´Ù.
-    /// ´ÙÀ½ °ø°İÀ» ½ÃÀÛÇÒ ¼ö ÀÖ´ÂÁö °Ë»çÇÏ°í Æ®¸®°Å¸¦ Àü¼ÛÇÑ´Ù.
+    /// ì• ë‹ˆë©”ì´ì…˜ ì´ë²¤íŠ¸ì—ì„œ í˜¸ì¶œí•œë‹¤.
+    /// ë‹¤ìŒ ê³µê²©ì„ ì‹œì‘í•  ìˆ˜ ìˆëŠ”ì§€ ê²€ì‚¬í•˜ê³  íŠ¸ë¦¬ê±°ë¥¼ ì „ì†¡í•œë‹¤.
     /// </summary>
     public void RequestNextCombo()
     {
-        // ÄŞº¸°¡ ÁøÇà ÁßÀÌ ¾Æ´Ï°Å³ª ÀÌ¹Ì Ãë¼ÒµÇ¾ú´Ù¸é Á¾·áÇÑ´Ù.
+        // ì½¤ë³´ê°€ ì§„í–‰ ì¤‘ì´ ì•„ë‹ˆê±°ë‚˜ ì´ë¯¸ ì·¨ì†Œë˜ì—ˆë‹¤ë©´ ì¢…ë£Œí•œë‹¤.
         if (!isComboActive || wasComboCaceld) return;
-        // ÃÖ´ë Å¸°İ ¼ö¿¡ µµ´Ş Çß´Ù¸é ´ÙÀ½ °ø°İÀ» ¿äÃ»ÇÏÁö ¾ÊÀ½
+        // ìµœëŒ€ íƒ€ê²© ìˆ˜ì— ë„ë‹¬ í–ˆë‹¤ë©´ ë‹¤ìŒ ê³µê²©ì„ ìš”ì²­í•˜ì§€ ì•ŠìŒ
         if (comboIndex >= comboMaxIndex) return;
-        // ÇÃ·¹ÀÌ¾î°¡ »ç¶óÁ³´Ù¸é Ãë¼Ò
+        // í”Œë ˆì´ì–´ê°€ ì‚¬ë¼ì¡Œë‹¤ë©´ ì·¨ì†Œ
         if (targetPlayer == null)
         {
             wasComboCaceld = true;
@@ -947,42 +946,42 @@ public class BossAIController : MonoBehaviour
             return;
         }
 
-        // ÇöÀç °ñ·½°ú ÇÃ·¹ÀÌ¾î »çÀÌÀÇ °Å¸®¸¦ °Ë»çÇÑ´Ù.
+        // í˜„ì¬ ê³¨ë ˜ê³¼ í”Œë ˆì´ì–´ ì‚¬ì´ì˜ ê±°ë¦¬ë¥¼ ê²€ì‚¬í•œë‹¤.
         float currentDistance = Vector3.Distance(transform.position, targetPlayer.position);
 
-        // °ø°İ »ç°Å¸® º¸´Ù ¸Ö¾îÁ³´Ù¸é ÄŞº¸ Áß´Ü
+        // ê³µê²© ì‚¬ê±°ë¦¬ ë³´ë‹¤ ë©€ì–´ì¡Œë‹¤ë©´ ì½¤ë³´ ì¤‘ë‹¨
         if (currentDistance > combat.AtkDistance)
         {
-            wasComboCaceld = true; // Ãë¼Ò ÇÃ·¡±× ¼³Á¤
+            wasComboCaceld = true; // ì·¨ì†Œ í”Œë˜ê·¸ ì„¤ì •
             animator.ResetTrigger(activeCombeNextTriggerHash);
-            Debug.Log("<color=yellow>[Boss] ÇÃ·¹ÀÌ¾î°¡ µµ¸ÁÄ§ - ÄŞº¸ Áß´Ü</color>");
+            Debug.Log("<color=yellow>[Boss] í”Œë ˆì´ì–´ê°€ ë„ë§ì¹¨ - ì½¤ë³´ ì¤‘ë‹¨</color>");
             return;
         }
 
-        // ´ÙÀ½ ÄŞº¸ ¹øÈ£·Î ÁøÇà
+        // ë‹¤ìŒ ì½¤ë³´ ë²ˆí˜¸ë¡œ ì§„í–‰
         comboIndex++;
 
-        // ´ÙÀ½ °ø°İÀ» Animator¿¡ ¿äÁ¤ÇÑ´Ù.
+        // ë‹¤ìŒ ê³µê²©ì„ Animatorì— ìš”ì •í•œë‹¤.
         animator.SetTrigger(HashComboNext);
     }
 
     /// <summary>
-    /// ¸¶Áö¸· ÄŞº¸ Á¾·á ½ÃÁ¡¿¡ È£ÃâÇÑ´Ù.
-    /// ÄÚ·çÆ¾¿¡ ÄŞº¸°¡ ¿Ï·áµÇ¾ú´Ù´Â »ç½ÇÀ» ¾Ë¸°´Ù.
+    /// ë§ˆì§€ë§‰ ì½¤ë³´ ì¢…ë£Œ ì‹œì ì— í˜¸ì¶œí•œë‹¤.
+    /// ì½”ë£¨í‹´ì— ì½¤ë³´ê°€ ì™„ë£Œë˜ì—ˆë‹¤ëŠ” ì‚¬ì‹¤ì„ ì•Œë¦°ë‹¤.
     /// </summary>
     public void ComboFinished()
     {
-        // ÄŞº¸°¡ Á¤»óÀûÀ¸·Î ÁøÇà ÁßÀÎÁö È®ÀÎÇÑ´Ù.
+        // ì½¤ë³´ê°€ ì •ìƒì ìœ¼ë¡œ ì§„í–‰ ì¤‘ì¸ì§€ í™•ì¸í•œë‹¤.
         if (!isComboActive || wasComboCaceld) return;
-        // ¸¶Áö¸· ÄŞº¸°¡ ÁøÇàµÈ »óÅÂ¿¡¼­¸¸ Á¤»ó ¿Ï·á Ã³¸®ÇÑ´Ù.
+        // ë§ˆì§€ë§‰ ì½¤ë³´ê°€ ì§„í–‰ëœ ìƒíƒœì—ì„œë§Œ ì •ìƒ ì™„ë£Œ ì²˜ë¦¬í•œë‹¤.
         if (comboIndex != comboMaxIndex) return;
         
         comboFinished = true;
     }
 
     /// <summary>
-    /// ÇÃ·¹ÀÌ¾î¸¦ ¹Ù¶óº¾´Ï´Ù.
-    /// durationÀ» ³ÖÁö ¾Ê°Å³ª 0ÀÌ¸é Áï½Ã È¸Àü, ½Ã°£À» ³Ñ°ÜÁÖ¸é ºÎµå·´°Ô º¸°£ È¸ÀüÇÕ´Ï´Ù.
+    /// í”Œë ˆì´ì–´ë¥¼ ë°”ë¼ë´…ë‹ˆë‹¤.
+    /// durationì„ ë„£ì§€ ì•Šê±°ë‚˜ 0ì´ë©´ ì¦‰ì‹œ íšŒì „, ì‹œê°„ì„ ë„˜ê²¨ì£¼ë©´ ë¶€ë“œëŸ½ê²Œ ë³´ê°„ íšŒì „í•©ë‹ˆë‹¤.
     /// </summary>
     private IEnumerator LookAtTarget(float duration = 0f)
     {
@@ -994,21 +993,21 @@ public class BossAIController : MonoBehaviour
 
         Quaternion targetRotation = Quaternion.LookRotation(lookDir);
 
-        // duration = 0 ÀÌ¸é Áï½ÃÈ¸Àü
+        // duration = 0 ì´ë©´ ì¦‰ì‹œíšŒì „
         if (duration <= 0f)
         {
             transform.rotation = targetRotation;
             yield break;
         }
 
-        // durationÀÌ ÁöÁ¤µÇ¾î ÀÖÀ¸¸é ÇØ´ç ½Ã°£ µ¿¾È ºÎµå·´°Ô È¸Àü
+        // durationì´ ì§€ì •ë˜ì–´ ìˆìœ¼ë©´ í•´ë‹¹ ì‹œê°„ ë™ì•ˆ ë¶€ë“œëŸ½ê²Œ íšŒì „
         float timer = 0f;
         Quaternion startRotation = transform.rotation;
         while(timer < duration)
         {
             timer += Time.deltaTime;
 
-            // È¸ÀüÇÏ´Â µµÁß ÇÃ·¹ÀÌ¾î°¡ Á¶±İ¾¿ ÀÌµ¿ÇÏ´Â °Íµµ ½Ç½Ã°£ ¹İ¿µ
+            // íšŒì „í•˜ëŠ” ë„ì¤‘ í”Œë ˆì´ì–´ê°€ ì¡°ê¸ˆì”© ì´ë™í•˜ëŠ” ê²ƒë„ ì‹¤ì‹œê°„ ë°˜ì˜
             lookDir = targetPlayer.position - transform.position;
             lookDir.y = 0f;
 
@@ -1022,12 +1021,12 @@ public class BossAIController : MonoBehaviour
     }
 
     /// <summary>
-    /// ÇÃ·¹ÀÌ¾î¸¦ ½Ã¼± °íÁ¤ÇÑ Ã¤·Î ¿·ÀÌ³ª µÚ·Î ÀÌµ¿ÇÏ°í ½ÍÀ» ¶§ »ç¿ë
+    /// í”Œë ˆì´ì–´ë¥¼ ì‹œì„  ê³ ì •í•œ ì±„ë¡œ ì˜†ì´ë‚˜ ë’¤ë¡œ ì´ë™í•˜ê³  ì‹¶ì„ ë•Œ ì‚¬ìš©
     /// </summary>
     /// <param name="isLockOn"></param>
     public void SetLockOnStrafeMode(bool isLockOn)
     {
-        // NavMeshAgentÀÇ ÀÚÃ¼ È¸ÀüÀ» ²ô°í ¼öµ¿À¸·Î ÇÃ·¹ÀÌ¾î¸¦ ¹Ù¶óº¸°Ô ¸¸µê
+        // NavMeshAgentì˜ ìì²´ íšŒì „ì„ ë„ê³  ìˆ˜ë™ìœ¼ë¡œ í”Œë ˆì´ì–´ë¥¼ ë°”ë¼ë³´ê²Œ ë§Œë“¦
         agent.updateRotation = !isLockOn;
     }
 
@@ -1036,11 +1035,11 @@ public class BossAIController : MonoBehaviour
         state = BossState.Die;
 
         combat.HideWarningCircle();
-        // ½ÇÇà ÁßÀÎ ¸ğµç ÄÚ·çÆ¾À» Áß´ÜÇÑ´Ù.
+        // ì‹¤í–‰ ì¤‘ì¸ ëª¨ë“  ì½”ë£¨í‹´ì„ ì¤‘ë‹¨í•œë‹¤.
         StopAllCoroutines();
         activeRoutine = null;
         
-        // Á¡ÇÁ ÀÌµ¿ ¹× ³»·ÁÂï±â »óÅÂ¸¦ Á¤¸®ÇÑ´Ù.
+        // ì í”„ ì´ë™ ë° ë‚´ë ¤ì°ê¸° ìƒíƒœë¥¼ ì •ë¦¬í•œë‹¤.
         isJumpAttackInProgress = false;
         isGroundSlamInProgress = false;
 
@@ -1059,49 +1058,49 @@ public class BossAIController : MonoBehaviour
     }
 
     /// <summary>
-    /// Æ÷È¿ ¾Ö´Ï¸ŞÀÌ¼ÇÀÇ Animation Event¿¡¼­ È£ÃâÇÑ´Ù.
-    /// Æ÷È¿°¡ ³¡³­ µÚ ±¤ÆøÈ­ ¼³Á¤À» Àû¿ëÇÏ°í ÀüÅõ¸¦ Àç°³ÇÑ´Ù.
+    /// í¬íš¨ ì• ë‹ˆë©”ì´ì…˜ì˜ Animation Eventì—ì„œ í˜¸ì¶œí•œë‹¤.
+    /// í¬íš¨ê°€ ëë‚œ ë’¤ ê´‘í­í™” ì„¤ì •ì„ ì ìš©í•˜ê³  ì „íˆ¬ë¥¼ ì¬ê°œí•œë‹¤.
     /// </summary>
     public void EnrageRoarFinished()
     {
-        // ÇöÀç Æ÷È¿ »óÅÂ°¡ ¾Æ´Ï¶ó¸é ¹«½ÃÇÑ´Ù.
+        // í˜„ì¬ í¬íš¨ ìƒíƒœê°€ ì•„ë‹ˆë¼ë©´ ë¬´ì‹œí•œë‹¤.
         if (state != BossState.Enrage) return;
 
-        // Æ÷È¿°¡ ³¡³­ ½ÃÁ¡¿¡µµ ±¤ÆøÈ­ ¿äÃ»ÀÌ À¯È¿ÇÑÁö È®ÀÎÇÑ´Ù.
+        // í¬íš¨ê°€ ëë‚œ ì‹œì ì—ë„ ê´‘í­í™” ìš”ì²­ì´ ìœ íš¨í•œì§€ í™•ì¸í•œë‹¤.
         if(shouldUseEnrage)
         {
-            // ±¤ÆøÈ­ ¼³Á¤À» Àû¿ëÇÑ´Ù.
+            // ê´‘í­í™” ì„¤ì •ì„ ì ìš©í•œë‹¤.
             ApplyEnrageSettings();
 
-            // ºÓÀº ¹ß±¤À» À¯ÁöÇÑ´Ù.
+            // ë¶‰ì€ ë°œê´‘ì„ ìœ ì§€í•œë‹¤.
             SetEnrageGlow(true);
-            // ½ÇÁ¦ Àû¿ëµÈ ÀÌµ¿ ¼Óµµ¸¦ È®ÀÎÇÑ´Ù.
+            // ì‹¤ì œ ì ìš©ëœ ì´ë™ ì†ë„ë¥¼ í™•ì¸í•œë‹¤.
             Debug.Log(
-                $"[±¤ÆøÈ­ Àû¿ë ¿Ï·á] " +
-                $"ÇöÀç ¼Óµµ={agent.speed}, " +
-                $"±âº» ¼Óµµ={stats.MoveSpeed}, " +
-                $"±¤ÆøÈ­ ¼Óµµ={stats.ChaseSpeed}"
+                $"[ê´‘í­í™” ì ìš© ì™„ë£Œ] " +
+                $"í˜„ì¬ ì†ë„={agent.speed}, " +
+                $"ê¸°ë³¸ ì†ë„={stats.MoveSpeed}, " +
+                $"ê´‘í­í™” ì†ë„={stats.ChaseSpeed}"
             );
         }
         else
         {
-            // Æ÷È¿ Áß µğ¹ö±× Åä±ÛÀÌ OFF°¡ µÇ¾ú´Ù¸é ÀÏ¹İ ¼³Á¤À¸·Î º¹¿øÇÑ´Ù.
+            // í¬íš¨ ì¤‘ ë””ë²„ê·¸ í† ê¸€ì´ OFFê°€ ë˜ì—ˆë‹¤ë©´ ì¼ë°˜ ì„¤ì •ìœ¼ë¡œ ë³µì›í•œë‹¤.
             ApplyNormalSettings();
 
-            // ºÓÀº ¹ß±¤Àº ²ö´Ù.
+            // ë¶‰ì€ ë°œê´‘ì€ ëˆë‹¤.
             SetEnrageGlow(false);
 
-            Debug.Log("[±¤ÆøÈ­ ÇØÁ¦] ÀÏ¹İ ¼³Á¤À» Àû¿ëÇß½À´Ï´Ù.");
+            Debug.Log("[ê´‘í­í™” í•´ì œ] ì¼ë°˜ ì„¤ì •ì„ ì ìš©í–ˆìŠµë‹ˆë‹¤.");
         }
 
-        // ±âÁ¸ Å¸±êÀ» ÀÌ¿ëÇØ Ãß°İÀ» Àç°³ÇÑ´Ù.
+        // ê¸°ì¡´ íƒ€ê¹ƒì„ ì´ìš©í•´ ì¶”ê²©ì„ ì¬ê°œí•œë‹¤.
         if (targetPlayer != null)
         {
             ChangeRoutine(ChaseRoutine(), BossState.Chase);
         }
         else
         {
-            // Å¸±êÀÌ ¾ø´Ù¸é Ãß°İÀ» ½ÃÀÛÇÏÁö ¾Ê´Â´Ù.
+            // íƒ€ê¹ƒì´ ì—†ë‹¤ë©´ ì¶”ê²©ì„ ì‹œì‘í•˜ì§€ ì•ŠëŠ”ë‹¤.
             state = BossState.Idle;
             activeRoutine = null;
         }

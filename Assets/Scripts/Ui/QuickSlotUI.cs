@@ -2,7 +2,7 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.EventSystems;
 
-// InventorySlotUi°¡ ¾øÀ¸¸é ÀÚµ¿ Ãß°¡
+// InventorySlotUiê°€ ì—†ìœ¼ë©´ ìë™ ì¶”ê°€
 [RequireComponent(typeof(InventorySlotUi))]
 public class QuickSlotUI : MonoBehaviour, IDropHandler
 {
@@ -18,7 +18,7 @@ public class QuickSlotUI : MonoBehaviour, IDropHandler
         TargetSlotUi = GetComponent<InventorySlotUi>();
     }
     /// <summary>
-    /// Äü½½·Ô ÃÊ±âÈ­
+    /// í€µìŠ¬ë¡¯ ì´ˆê¸°í™”
     /// </summary>
     /// <param name="index"></param>
     public void InitQuickSlot(int index)
@@ -35,19 +35,19 @@ public class QuickSlotUI : MonoBehaviour, IDropHandler
     public void ClearQuickSlot()
     {
         RegisteredItem = null;
-        // ±âÁ¸ InventorySlotUiÀÇ ºñ¿ì±â ±â´É Àç»ç¿ë
+        // ê¸°ì¡´ InventorySlotUiì˜ ë¹„ìš°ê¸° ê¸°ëŠ¥ ì¬ì‚¬ìš©
         TargetSlotUi.ClearSlot();
     }
 
     /// <summary>
-    /// µå·¡±× ¾Ø µå·ÓÀ¸·Î ¾ÆÀÌÅÛÀÌ ¿Ã·ÁÁ³À» ¶§ ½ÇÇà
+    /// ë“œë˜ê·¸ ì•¤ ë“œë¡­ìœ¼ë¡œ ì•„ì´í…œì´ ì˜¬ë ¤ì¡Œì„ ë•Œ ì‹¤í–‰
     /// </summary>
     /// <param name="eventData"></param>
     public void OnDrop(PointerEventData eventData)
     {
         InventorySlotUi draggedSlot = eventData.pointerDrag?.GetComponent<InventorySlotUi>();
 
-        // µå·¡±×ÇØ¿Â ½½·Ô¿¡ ¾ÆÀÌÅÛÀÌ µé¾îÀÖ´Ù¸é µî·Ï Ã³¸®
+        // ë“œë˜ê·¸í•´ì˜¨ ìŠ¬ë¡¯ì— ì•„ì´í…œì´ ë“¤ì–´ìˆë‹¤ë©´ ë“±ë¡ ì²˜ë¦¬
         if(draggedSlot != null && draggedSlot.CurrentItem != null)
         {
             SetQuickSlotItem(draggedSlot.CurrentItem);
@@ -60,7 +60,7 @@ public class QuickSlotUI : MonoBehaviour, IDropHandler
         RefreshUi();
     }
     /// <summary>
-    /// ÀÎº¥Åä¸® ¼ö·® º¯È­¿¡ µû¶ó Äü½½·Ô °»½Å
+    /// ì¸ë²¤í† ë¦¬ ìˆ˜ëŸ‰ ë³€í™”ì— ë”°ë¼ í€µìŠ¬ë¡¯ ê°±ì‹ 
     /// </summary>
     public void RefreshUi()
     {
@@ -70,11 +70,11 @@ public class QuickSlotUI : MonoBehaviour, IDropHandler
             return;
         }
 
-        // ÀÎº¥Åä¸®¿¡¼­ ½ÇÁ¦ ÀÌ ¾ÆÀÌÅÛÀ» ¸î°³ °¡Á³´ÂÁö È®ÀÎ
+        // ì¸ë²¤í† ë¦¬ì—ì„œ ì‹¤ì œ ì´ ì•„ì´í…œì„ ëª‡ê°œ ê°€ì¡ŒëŠ”ì§€ í™•ì¸
         int currentCount = PlayerInventory.Instance != null ?
             PlayerInventory.Instance.GetItemCount(RegisteredItem) : 0;
 
-        // ¼ö·®ÀÌ 0°³ ÀÌÇÏ¶ó¸é Äü½½·Ô µî·Ï Á¤º¸¸¦ ¿ÏÀüÈ÷ ºñ¿ò
+        // ìˆ˜ëŸ‰ì´ 0ê°œ ì´í•˜ë¼ë©´ í€µìŠ¬ë¡¯ ë“±ë¡ ì •ë³´ë¥¼ ì™„ì „íˆ ë¹„ì›€
         if(currentCount <= 0)
         {
             ClearQuickSlot();

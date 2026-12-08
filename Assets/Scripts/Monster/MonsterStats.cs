@@ -5,19 +5,19 @@ using UnityEngine;
 [System.Serializable]
 public class ItemDropEntry
 {
-    [Header("µå·Ó ¾ÆÀÌÅÛ")]
+    [Header("ë“œë¡­ ì•„ì´í…œ")]
     public ItemData itemData;
 
-    [Header("µå·Ó ¼ö·®")]
+    [Header("ë“œë¡­ ìˆ˜ëŸ‰")]
     public int dropAmount = 1;
 }
 
 /// <summary>
-/// ¸ó½ºÅÍÀÇ ´É·ÂÄ¡, Ã¼·Â ¹× ÇÇ°İ / »ç¸Á ÆÇÁ¤À» Àü´ãÇÕ´Ï´Ù.
+/// ëª¬ìŠ¤í„°ì˜ ëŠ¥ë ¥ì¹˜, ì²´ë ¥ ë° í”¼ê²© / ì‚¬ë§ íŒì •ì„ ì „ë‹´í•©ë‹ˆë‹¤.
 /// </summary>
 public class MonsterStats : MonoBehaviour, ITakeDamage
 {
-    [Header("±âº» ½ºÅÈ")]
+    [Header("ê¸°ë³¸ ìŠ¤íƒ¯")]
     [SerializeField] float maxHp;
     [SerializeField] float curHp;
     [SerializeField] float atkPower;
@@ -26,17 +26,17 @@ public class MonsterStats : MonoBehaviour, ITakeDamage
     [SerializeField] float chaseSpeed;
     [SerializeField] MonsterType monsterType;
 
-    [Header("µ¥¹ÌÁö ÅØ½ºÆ® ½ºÆù À§Ä¡")]
+    [Header("ë°ë¯¸ì§€ í…ìŠ¤íŠ¸ ìŠ¤í° ìœ„ì¹˜")]
     [SerializeField] Transform damageTextPoint;
 
-    [Header("¿ùµå µå·Ó ¼³Á¤")]
+    [Header("ì›”ë“œ ë“œë¡­ ì„¤ì •")]
     [SerializeField] WorldDropItem worldDropPrefab;
     [SerializeField] float dropSpawnHeight = 1.3f;
 
-    [Header("¾ÆÀÌÅÛ µå·Ó ¼³Á¤")]
+    [Header("ì•„ì´í…œ ë“œë¡­ ì„¤ì •")]
     [SerializeField] List<ItemDropEntry> itemDrops;
 
-    // ¿ÜºÎ ÀĞ±â Àü¿ë
+    // ì™¸ë¶€ ì½ê¸° ì „ìš©
     public float MaxHp => maxHp;
     public float CurHp => curHp;
     public float AtkPower => atkPower;
@@ -47,13 +47,13 @@ public class MonsterStats : MonoBehaviour, ITakeDamage
 
     public bool IsDead { get; private set; }
 
-    // ÇÇ°İ ¹× »ç¸Á ÀÌº¥Æ®
+    // í”¼ê²© ë° ì‚¬ë§ ì´ë²¤íŠ¸
     public event Action<GameObject, float> OnTakeDamage;
     public event Action<float, float> OnHpChanged;
     public event Action OnDeath;
 
     /// <summary>
-    /// [¿ÀºêÁ§Æ® Ç® ¿¬µ¿] ¼ÒÈ¯ ½Ã Ã¼·Â ¹× »ç¸Á »óÅÂ ÃÊ±âÈ­
+    /// [ì˜¤ë¸Œì íŠ¸ í’€ ì—°ë™] ì†Œí™˜ ì‹œ ì²´ë ¥ ë° ì‚¬ë§ ìƒíƒœ ì´ˆê¸°í™”
     /// </summary>
     public void ResetStats()
     {
@@ -62,53 +62,53 @@ public class MonsterStats : MonoBehaviour, ITakeDamage
     }
 
     /// <summary>
-    /// º¹±Í½Ã Ã¼·Â Ç® È¸º¹
+    /// ë³µê·€ì‹œ ì²´ë ¥ í’€ íšŒë³µ
     /// </summary>
     public void RestoreHp()
     {
         curHp = maxHp;
-        // ui ½½¶óÀÌ´õ Ã¤¿ì±â¿ë
+        // ui ìŠ¬ë¼ì´ë” ì±„ìš°ê¸°ìš©
         OnHpChanged?.Invoke(curHp, maxHp);
     }
 
     private void Awake()
     {
-        // Ã¼·Â ÃÊ±âÈ­
+        // ì²´ë ¥ ì´ˆê¸°í™”
         curHp = maxHp;
     }
 
     public void TakeDamage(GameObject attacker, float damage)
     {
-        // »ç¸Á »óÅÂ¶ó¸é °Ç³Ê¶Ü
+        // ì‚¬ë§ ìƒíƒœë¼ë©´ ê±´ë„ˆëœ€
         if (IsDead) return;
 
-        // ¸ó½ºÅÍ µ¥¹ÌÁö °¨¼ÒÀ² = ¸ó½ºÅÍ ¹æ¾î·Â / (¸ó½ºÅÍ ¹æ¾î·Â + 300)
-        // ÃÖÁ¾ µ¥¹ÌÁö = ±âº» µ¥¹ÌÁö * ÇÃ·¹ÀÌ¾î Å¸°İ ¸ğ¼Ç °è¼ö * (1 - ¸ó½ºÅÍ µ¥¹ÌÁö °¨¼ÒÀ²)
-        // ÃÖ¼Ò µ¥¹ÌÁö º¸Àå = ÃÖÁ¾ µ¥¹ÌÁö°¡ 1¹Ì¸¸ÀÌ¸é 1ÀÇ µ¥¹ÌÁö º¸Àå
+        // ëª¬ìŠ¤í„° ë°ë¯¸ì§€ ê°ì†Œìœ¨ = ëª¬ìŠ¤í„° ë°©ì–´ë ¥ / (ëª¬ìŠ¤í„° ë°©ì–´ë ¥ + 300)
+        // ìµœì¢… ë°ë¯¸ì§€ = ê¸°ë³¸ ë°ë¯¸ì§€ * í”Œë ˆì´ì–´ íƒ€ê²© ëª¨ì…˜ ê³„ìˆ˜ * (1 - ëª¬ìŠ¤í„° ë°ë¯¸ì§€ ê°ì†Œìœ¨)
+        // ìµœì†Œ ë°ë¯¸ì§€ ë³´ì¥ = ìµœì¢… ë°ë¯¸ì§€ê°€ 1ë¯¸ë§Œì´ë©´ 1ì˜ ë°ë¯¸ì§€ ë³´ì¥
         float damageReduction = monDef / (monDef + 300f);
         float finalDamage = damage * (1f - damageReduction);
         finalDamage = MathF.Max(1f, finalDamage);
 
         curHp -= finalDamage;
-        // ÇÇ°İ ¾Ë¸² ÀÌº¥Æ® ½ÇÇà
+        // í”¼ê²© ì•Œë¦¼ ì´ë²¤íŠ¸ ì‹¤í–‰
         OnTakeDamage?.Invoke(attacker, damage);
-        // Ã¼·Â º¯È­ ÀÌº¥Æ® ½ÇÇà
+        // ì²´ë ¥ ë³€í™” ì´ë²¤íŠ¸ ì‹¤í–‰
         OnHpChanged?.Invoke(curHp, maxHp);
 
-        // µ¥¹ÌÁö ÅØ½ºÆ® ½ºÆù ±âÁØÁ¡ÀÌ ¼³Á¤µÇ¾î ÀÖ´Ù¸é ±× À§Ä¡¸¦ »ç¿ëÇÏ°í,
-        // ¼³Á¤µÇÁö ¾Ê¾Ò´Ù¸é ±âÁ¸ ¸ó½ºÅÍ ·çÆ® À§Ä¡¸¦ »ç¿ëÇÑ´Ù.
+        // ë°ë¯¸ì§€ í…ìŠ¤íŠ¸ ìŠ¤í° ê¸°ì¤€ì ì´ ì„¤ì •ë˜ì–´ ìˆë‹¤ë©´ ê·¸ ìœ„ì¹˜ë¥¼ ì‚¬ìš©í•˜ê³ ,
+        // ì„¤ì •ë˜ì§€ ì•Šì•˜ë‹¤ë©´ ê¸°ì¡´ ëª¬ìŠ¤í„° ë£¨íŠ¸ ìœ„ì¹˜ë¥¼ ì‚¬ìš©í•œë‹¤.
         Vector3 textPos = damageTextPoint != null ? damageTextPoint.position : transform.position;
-        // µ¥¹ÌÁö ÅØ½ºÆ® ¸Å´ÏÀú¿¡ ÅØ½ºÆ® ½ºÆù À§Ä¡¸¦ Àü´ŞÇÑ´Ù.
+        // ë°ë¯¸ì§€ í…ìŠ¤íŠ¸ ë§¤ë‹ˆì €ì— í…ìŠ¤íŠ¸ ìŠ¤í° ìœ„ì¹˜ë¥¼ ì „ë‹¬í•œë‹¤.
         DamageTextManager.Instance.ShowDamageText(textPos, finalDamage);
 
         if(curHp <= 0f)
         {
             curHp = 0f;
             IsDead = true;
-            // ¸ó½ºÅÍ »ç¸Á ½Ã ¼³Á¤µÈ ¾ÆÀÌÅÛÀ» ÇÃ·¹ÀÌ¾î¿¡°Ô Áö±Ş
+            // ëª¬ìŠ¤í„° ì‚¬ë§ ì‹œ ì„¤ì •ëœ ì•„ì´í…œì„ í”Œë ˆì´ì–´ì—ê²Œ ì§€ê¸‰
             DropItems();
 
-            // »ç¸Á ¾Ë¸² ÀÌº¥Æ® ½ÇÇà
+            // ì‚¬ë§ ì•Œë¦¼ ì´ë²¤íŠ¸ ì‹¤í–‰
             OnDeath?.Invoke();
             if(QuestManager.instance != null)
             {
@@ -118,46 +118,46 @@ public class MonsterStats : MonoBehaviour, ITakeDamage
     }
 
     /// <summary>
-    /// ¸ó½ºÅÍ »ç¸Á½Ã ÀÎ½ºÆåÅÍ¿¡ ¼³Á¤µÈ ¾ÆÀÌÅÛÀ» ÇÃ·¹ÀÌ¾î ÀÎº¥Åä¸®¿¡ Áö±Ş
+    /// ëª¬ìŠ¤í„° ì‚¬ë§ì‹œ ì¸ìŠ¤í™í„°ì— ì„¤ì •ëœ ì•„ì´í…œì„ í”Œë ˆì´ì–´ ì¸ë²¤í† ë¦¬ì— ì§€ê¸‰
     /// </summary>
     private void DropItems()
     {
-        // µå·Ó ¸ñ·ÏÀÌ ¾ø°Å³ª ºñ¾î ÀÖ´Ù¸é Áö±ŞÇÒ ¾ÆÀÌÅÛÀÌ ¾øÀ¸¹Ç·Î Á¾·á
+        // ë“œë¡­ ëª©ë¡ì´ ì—†ê±°ë‚˜ ë¹„ì–´ ìˆë‹¤ë©´ ì§€ê¸‰í•  ì•„ì´í…œì´ ì—†ìœ¼ë¯€ë¡œ ì¢…ë£Œ
         if(itemDrops == null || itemDrops.Count == 0) return;
 
-        // ÇÃ·¹ÀÌ¾î ÀÎº¥Åä¸®°¡ ¾ø´Ù¸é ¾ÆÀÌÅÛ Áö±ŞÀ» ÁøÇàÇÒ ¼ö ¾ø´Ù.
+        // í”Œë ˆì´ì–´ ì¸ë²¤í† ë¦¬ê°€ ì—†ë‹¤ë©´ ì•„ì´í…œ ì§€ê¸‰ì„ ì§„í–‰í•  ìˆ˜ ì—†ë‹¤.
         if (PlayerInventory.Instance == null)
         {
-            Debug.LogWarning("[MonsterStats] ÇÃ·¹ÀÌ¾î ÀÎº¥Åä¸®¸¦ Ã£À» ¼ö ¾ø½À´Ï´Ù.");
+            Debug.LogWarning("[MonsterStats] í”Œë ˆì´ì–´ ì¸ë²¤í† ë¦¬ë¥¼ ì°¾ì„ ìˆ˜ ì—†ìŠµë‹ˆë‹¤.");
             return;
         }
 
-        // ¸ó½ºÅÍ¿¡ ¼³Á¤µÈ ¸ğµç µå·Ó Ç×¸ñÀ» ¼øÈ¸
+        // ëª¬ìŠ¤í„°ì— ì„¤ì •ëœ ëª¨ë“  ë“œë¡­ í•­ëª©ì„ ìˆœíšŒ
         foreach(ItemDropEntry drop in itemDrops)
         {
-            // ¾ÆÀÌÅÛ µ¥ÀÌÅÍ°¡ ¾ø°Å³ª µå·Ó ¼öÇâÀÌ À¯È¿ÇÏÁö ¾ÊÀ¸¸é °Ç³Ê¶Ü
+            // ì•„ì´í…œ ë°ì´í„°ê°€ ì—†ê±°ë‚˜ ë“œë¡­ ìˆ˜í–¥ì´ ìœ íš¨í•˜ì§€ ì•Šìœ¼ë©´ ê±´ë„ˆëœ€
             if(drop == null || drop.itemData == null || drop.dropAmount <= 0) continue;
 
-            // ¸ÕÀú ÇÃ·¹ÀÌ¾î ÀÎº¥Åä¸®¿¡ ¾ÆÀÌÅÛ Áö±ŞÀ» ½Ãµµ
+            // ë¨¼ì € í”Œë ˆì´ì–´ ì¸ë²¤í† ë¦¬ì— ì•„ì´í…œ ì§€ê¸‰ì„ ì‹œë„
             bool success = PlayerInventory.Instance.Additem(drop.itemData, drop.dropAmount);
             
-            // ÀÎº¥Åä¸® Áö±Ş¿¡ ¼º°øÇß´Ù¸é ¿ùµå µå·ÓÀ» »ı¼ºÇÒ ÇÊ¿ä°¡ ¾ø´Ù
+            // ì¸ë²¤í† ë¦¬ ì§€ê¸‰ì— ì„±ê³µí–ˆë‹¤ë©´ ì›”ë“œ ë“œë¡­ì„ ìƒì„±í•  í•„ìš”ê°€ ì—†ë‹¤
             if(success) continue;
 
-            // Áö±Ş¿¡ ½ÇÆĞÇß´Ù¸é ¿ùµå µå·Ó ÇÁ¸®ÆÕÀ» »ı¼º
+            // ì§€ê¸‰ì— ì‹¤íŒ¨í–ˆë‹¤ë©´ ì›”ë“œ ë“œë¡­ í”„ë¦¬íŒ¹ì„ ìƒì„±
             if(worldDropPrefab == null)
             {
-                Debug.LogWarning("[MonsterStats] ¿ùµå µå·Ó ÇÁ¸®ÆÕÀÌ ¼³Á¤µÇÁö ¾Ê¾Ò½À´Ï´Ù.");
+                Debug.LogWarning("[MonsterStats] ì›”ë“œ ë“œë¡­ í”„ë¦¬íŒ¹ì´ ì„¤ì •ë˜ì§€ ì•Šì•˜ìŠµë‹ˆë‹¤.");
                 continue;
             }
 
-            // ¸ó½ºÅÍ°¡ Á×Àº À§Ä¡º¸´Ù ¾à°£ ³ôÀº À§Ä¡¸¦ »ı¼º À§Ä¡·Î ÁöÁ¤
+            // ëª¬ìŠ¤í„°ê°€ ì£½ì€ ìœ„ì¹˜ë³´ë‹¤ ì•½ê°„ ë†’ì€ ìœ„ì¹˜ë¥¼ ìƒì„± ìœ„ì¹˜ë¡œ ì§€ì •
             Vector3 spawnPos = transform.position + Vector3.up * dropSpawnHeight;
 
-            // ÇÁ¸®ÆÕ »ı¼º
+            // í”„ë¦¬íŒ¹ ìƒì„±
             WorldDropItem worldDrop = Instantiate(worldDropPrefab, spawnPos, Quaternion.identity);
 
-            // »ı¼ºµÈ ¿ùµå µå·Ó¿¡ ¾ÆÀÌÅÛ Á¤º¸¿Í ¼ö·® Àü´Ş
+            // ìƒì„±ëœ ì›”ë“œ ë“œë¡­ì— ì•„ì´í…œ ì •ë³´ì™€ ìˆ˜ëŸ‰ ì „ë‹¬
             worldDrop.Initialize(drop.itemData, drop.dropAmount);
         }
     }

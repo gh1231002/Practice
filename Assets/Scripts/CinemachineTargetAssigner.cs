@@ -5,7 +5,7 @@ public class CinemachineTargetAssigner : MonoBehaviour
 {
     void Start()
     {
-        // ¾ÀÀÌ ·Îµå µÉ¶§ player ÅÂ±×¸¦ °¡Áø ÇÃ·¹ÀÌ¾î¸¦ Ã£¾Æ Ä«¸Ş¶ó Å¸°ÙÀ¸·Î µî·Ï
+        // ì”¬ì´ ë¡œë“œ ë ë•Œ player íƒœê·¸ë¥¼ ê°€ì§„ í”Œë ˆì´ì–´ë¥¼ ì°¾ì•„ ì¹´ë©”ë¼ íƒ€ê²Ÿìœ¼ë¡œ ë“±ë¡
         GameObject player = GameObject.FindWithTag("Player");
         if(player != null)
         {

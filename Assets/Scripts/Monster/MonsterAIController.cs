@@ -3,44 +3,44 @@ using System.Collections;
 using UnityEngine;
 using UnityEngine.AI;
 
-// ¸ó½ºÅÍÀÇ '³ú' ¿ªÇÒÀ» ´ã´ç, °¢ ¸ğµâÀÇ ÀÌº¥Æ®¸¦ ±¸µ¶ÇÏ¿© »óÅÂ¸¦ ÀüÈ¯
-// NavMeshagent ¹× Animator¸¦ ÃÑ°ı Á¦¾î
+// ëª¬ìŠ¤í„°ì˜ 'ë‡Œ' ì—­í• ì„ ë‹´ë‹¹, ê° ëª¨ë“ˆì˜ ì´ë²¤íŠ¸ë¥¼ êµ¬ë…í•˜ì—¬ ìƒíƒœë¥¼ ì „í™˜
+// NavMeshagent ë° Animatorë¥¼ ì´ê´„ ì œì–´
 public class MonsterAIController : MonoBehaviour
 {
-    [Header("¼øÂû ¹× ´ë±â ¼³Á¤")]
-    [SerializeField, Tooltip("¼øÂû °¡´É ±¸¿ª")] Collider patrolRange;
-    [SerializeField, Tooltip("¸ñÀûÁö µµÂø ÈÄ ´ë±â ½Ã°£")] float waitTimer;
+    [Header("ìˆœì°° ë° ëŒ€ê¸° ì„¤ì •")]
+    [SerializeField, Tooltip("ìˆœì°° ê°€ëŠ¥ êµ¬ì—­")] Collider patrolRange;
+    [SerializeField, Tooltip("ëª©ì ì§€ ë„ì°© í›„ ëŒ€ê¸° ì‹œê°„")] float waitTimer;
 
-    [Header("È¸ÇÇ ¿ì¼±¼øÀ§ ¼³Á¤")]
-    [SerializeField, Tooltip("Á¤Áö »óÅÂ ½Ã ¿ì¼±¼øÀ§ (ÀÛÀ»¼ö·Ï °íÁ¤Ã¼·Î ÀÎ½Ä)")] int stationaryPriority;
-    [SerializeField, Tooltip("ÀÌµ¿ »óÅÂ ½Ã ÃÖ¼Ò ¿ì¼±¼øÀ§")] int minMovingPriority;
-    [SerializeField, Tooltip("ÀÌµ¿ »óÅÂ ½Ã ÃÖ´ë ¿ì¼±¼øÀ§")] int maxMovingPriority;
+    [Header("íšŒí”¼ ìš°ì„ ìˆœìœ„ ì„¤ì •")]
+    [SerializeField, Tooltip("ì •ì§€ ìƒíƒœ ì‹œ ìš°ì„ ìˆœìœ„ (ì‘ì„ìˆ˜ë¡ ê³ ì •ì²´ë¡œ ì¸ì‹)")] int stationaryPriority;
+    [SerializeField, Tooltip("ì´ë™ ìƒíƒœ ì‹œ ìµœì†Œ ìš°ì„ ìˆœìœ„")] int minMovingPriority;
+    [SerializeField, Tooltip("ì´ë™ ìƒíƒœ ì‹œ ìµœëŒ€ ìš°ì„ ìˆœìœ„")] int maxMovingPriority;
 
     protected MonsterState state = MonsterState.Idle;
     public MonsterState State => state;
 
-    // ¸ğµÑÇü ½ºÅ©¸³Æ® ÂüÁ¶
+    // ëª¨ë‘˜í˜• ìŠ¤í¬ë¦½íŠ¸ ì°¸ì¡°
     protected NavMeshAgent navAgent;
     protected Animator monAnim;
     protected MonsterStats stats;
     protected MonsterDetect detect;
     protected MonsterCombat combat;
 
-    // ÇöÀç ½ÇÇà ÁßÀÎ ÄÚ·çÆ¾ ÀúÀå¿ë
+    // í˜„ì¬ ì‹¤í–‰ ì¤‘ì¸ ì½”ë£¨í‹´ ì €ì¥ìš©
     Coroutine activeRoutine;
     Transform targetPlayer;
 
-    // Animator ÆÄ¶ó¹ÌÅÍ StringToHash
+    // Animator íŒŒë¼ë¯¸í„° StringToHash
     static readonly int HashAttack = Animator.StringToHash("Attack");
     static readonly int HashMove = Animator.StringToHash("Move");
     static readonly int HashHit = Animator.StringToHash("Hit");
     static readonly int HashDeath = Animator.StringToHash("Death");
 
-    // ÀüÅõ »óÅÂ º¯È­ ¾Ë¸² ÀÌº¥Æ® (true: ÀüÅõ/Ãß°İ ½ÃÀÛ, false: ÀüÅõ ÇØÁ¦/¼øÂû º¹±Í)
+    // ì „íˆ¬ ìƒíƒœ ë³€í™” ì•Œë¦¼ ì´ë²¤íŠ¸ (true: ì „íˆ¬/ì¶”ê²© ì‹œì‘, false: ì „íˆ¬ í•´ì œ/ìˆœì°° ë³µê·€)
     public event Action<bool> OnCombatStateChanged;
 
     /// <summary>
-    /// [¿ÀºêÁ§Æ® Ç® ¿¬µ¿] ¿ÜºÎ ½ºÆ÷³Ê ¼³Á¤ ¹× ÃÊ±â ¼øÂû ±¸¿ª ÁöÁ¤
+    /// [ì˜¤ë¸Œì íŠ¸ í’€ ì—°ë™] ì™¸ë¶€ ìŠ¤í¬ë„ˆ ì„¤ì • ë° ì´ˆê¸° ìˆœì°° êµ¬ì—­ ì§€ì •
     /// </summary>
     /// <param name="rangeArea"></param>
     public void SetPatrolRange(Collider rangeArea)
@@ -49,25 +49,25 @@ public class MonsterAIController : MonoBehaviour
     }
 
     /// <summary>
-    /// [¿ÀºêÁ§Æ® Ç® ¿¬µ¿] Àç¼ÒÈ¯ ½Ã NavMesh, Äİ¶óÀÌ´õ, ¾Ö´Ï¸ŞÀÌÅÍ ¹× AI »óÅÂ º¹±¸
+    /// [ì˜¤ë¸Œì íŠ¸ í’€ ì—°ë™] ì¬ì†Œí™˜ ì‹œ NavMesh, ì½œë¼ì´ë”, ì• ë‹ˆë©”ì´í„° ë° AI ìƒíƒœ ë³µêµ¬
     /// </summary>
     public void InitAI()
     {
         state = MonsterState.Idle;
-        // ÄÄÆ÷³ÍÆ® ¹× ½ºÅÈ ÀçÈ°¼ºÈ­
+        // ì»´í¬ë„ŒíŠ¸ ë° ìŠ¤íƒ¯ ì¬í™œì„±í™”
         stats.ResetStats();
         if (TryGetComponent<Collider>(out var col)) col.enabled = true;
 
-        // ÃÊ±âÈ­ ½Ã Á¤Áö ¿ì¼±¼øÀ§ Àû¿ë
+        // ì´ˆê¸°í™” ì‹œ ì •ì§€ ìš°ì„ ìˆœìœ„ ì ìš©
         SetAvoidancePriority(true);
 
-        // Å¸±ê ¹× ¾Ö´Ï¸ŞÀÌÅÍ ÆÄ¶ó¹ÌÅÍ ¸®¼Â
+        // íƒ€ê¹ƒ ë° ì• ë‹ˆë©”ì´í„° íŒŒë¼ë¯¸í„° ë¦¬ì…‹
         targetPlayer = null;
         monAnim.Rebind();
         monAnim.Update(0f);
         monAnim.applyRootMotion = false;
 
-        // ¼øÂû »óÅÂ Àç½ÃÀÛ
+        // ìˆœì°° ìƒíƒœ ì¬ì‹œì‘
         if(patrolRange != null)
         {
             ChangeRoutine(PatrolRoutine(), MonsterState.Patrol);
@@ -75,46 +75,46 @@ public class MonsterAIController : MonoBehaviour
     }
 
     /// <summary>
-    /// [µ¿Àû È¸ÇÇ ÇÙ½É] ÀÌµ¿/Á¤Áö »óÅÂ¿¡ µû¶ó NavMeshAgentÀÇ È¸ÇÇ ¿ì¼±¼øÀ§¸¦ º¯°æÇÕ´Ï´Ù.
+    /// [ë™ì  íšŒí”¼ í•µì‹¬] ì´ë™/ì •ì§€ ìƒíƒœì— ë”°ë¼ NavMeshAgentì˜ íšŒí”¼ ìš°ì„ ìˆœìœ„ë¥¼ ë³€ê²½í•©ë‹ˆë‹¤.
     /// </summary>
-    /// <param name="isStationary">¼­ ÀÖ´Â »óÅÂ(True) ¶Ç´Â ÀÌµ¿ ÁßÀÎ »óÅÂ(False)</param>
+    /// <param name="isStationary">ì„œ ìˆëŠ” ìƒíƒœ(True) ë˜ëŠ” ì´ë™ ì¤‘ì¸ ìƒíƒœ(False)</param>
     private void SetAvoidancePriority(bool isStationary)
     {
         if(navAgent == null || !navAgent.enabled) return;
 
         if(isStationary)
         {
-            // ¼­ÀÖÀ» ¶§´Â ³ôÀº ¿ì¼±¼øÀ§¸¦ ºÎ¿©ÇØ Áö³ª°¡´Â ¸ó½ºÅÍ°¡ 'º®'Ã³·³ ÀÎ½ÄÇÏ°í µ¹¾Æ°¨
+            // ì„œìˆì„ ë•ŒëŠ” ë†’ì€ ìš°ì„ ìˆœìœ„ë¥¼ ë¶€ì—¬í•´ ì§€ë‚˜ê°€ëŠ” ëª¬ìŠ¤í„°ê°€ 'ë²½'ì²˜ëŸ¼ ì¸ì‹í•˜ê³  ëŒì•„ê°
             navAgent.avoidancePriority = stationaryPriority;
             navAgent.velocity = Vector3.zero;
         }
         else
         {
-            // ÀÌµ¿ ÁßÀÏ ¶§´Â ³·Àº ¿ì¼±¼øÀ§¸¦ ¹«ÀÛÀ§ ÇÒ´çÇØ ÀÌµ¿Ã¼³¢¸® ¼­·Î ¿ìÈ¸ÇÏµµ·Ï À¯µµ
+            // ì´ë™ ì¤‘ì¼ ë•ŒëŠ” ë‚®ì€ ìš°ì„ ìˆœìœ„ë¥¼ ë¬´ì‘ìœ„ í• ë‹¹í•´ ì´ë™ì²´ë¼ë¦¬ ì„œë¡œ ìš°íšŒí•˜ë„ë¡ ìœ ë„
             navAgent.avoidancePriority = UnityEngine.Random.Range(minMovingPriority, maxMovingPriority);
         }
     }
 
     protected virtual void Awake()
     {
-        // ÇÊ¼ö ÄÄÆ÷³ÍÆ® ÂüÁ¶
+        // í•„ìˆ˜ ì»´í¬ë„ŒíŠ¸ ì°¸ì¡°
         navAgent = GetComponent<NavMeshAgent>();
         monAnim = GetComponent<Animator>();
         stats = GetComponent<MonsterStats>();
         detect = GetComponent<MonsterDetect>();
         combat = GetComponent<MonsterCombat>();
 
-        // À§Ä¡ °íÁ¤ ¹ö±×¸¦ ¹æÁöÇÏ±â À§ÇØ RootMotion ºñÈ°¼ºÈ­
+        // ìœ„ì¹˜ ê³ ì • ë²„ê·¸ë¥¼ ë°©ì§€í•˜ê¸° ìœ„í•´ RootMotion ë¹„í™œì„±í™”
         monAnim.applyRootMotion = false;
     }
 
     protected virtual void Start()
     {
-        // ÀüÅõ ½ºÅ©¸³Æ®¿¡ °ø°İ·Â Àü´Ş
+        // ì „íˆ¬ ìŠ¤í¬ë¦½íŠ¸ì— ê³µê²©ë ¥ ì „ë‹¬
         combat.Init(stats.AtkPower);
         navAgent.speed = stats.MoveSpeed;
 
-        // ÀÌº¥Æ® ±¸µ¶
+        // ì´ë²¤íŠ¸ êµ¬ë…
         stats.OnTakeDamage += TakeDamage;
         stats.OnDeath += Death;
 
@@ -122,7 +122,7 @@ public class MonsterAIController : MonoBehaviour
         detect.OnPlayerLost += PlayerLost;
         detect.OnPatrolLost += PatrolLost;
 
-        // ÃÊ±â ¼øÂû »óÅÂ ½ÃÀÛ
+        // ì´ˆê¸° ìˆœì°° ìƒíƒœ ì‹œì‘
         if(patrolRange != null)
         {
             ChangeRoutine(PatrolRoutine(), MonsterState.Patrol);
@@ -150,24 +150,24 @@ public class MonsterAIController : MonoBehaviour
         ChangeRoutine(PatrolRoutine(), MonsterState.Patrol);
     }
 
-    // ÇÇ°İ ÀÌº¥Æ® ¼ö½Å Ã³¸®
+    // í”¼ê²© ì´ë²¤íŠ¸ ìˆ˜ì‹  ì²˜ë¦¬
     private void TakeDamage(GameObject attacker, float damage)
     {
         if (state == MonsterState.Die) return;
 
-        // ½Ã¾ß ¹Û °ø°İ ÇÇ°Ü ½Ã, ³ª¸¦ °ø°İÇÑ ÁÖÃ¼¸¦ Å¸±êÀ¸·Î ÇÒ´ç
+        // ì‹œì•¼ ë°– ê³µê²© í”¼ê²¨ ì‹œ, ë‚˜ë¥¼ ê³µê²©í•œ ì£¼ì²´ë¥¼ íƒ€ê¹ƒìœ¼ë¡œ í• ë‹¹
         if(attacker != null)
         {
             targetPlayer = attacker.transform;
         }
 
-        // ÇÇ°İ »óÅÂ·Î ÀüÈ¯
+        // í”¼ê²© ìƒíƒœë¡œ ì „í™˜
         ChangeRoutine(HitRoutine(), MonsterState.Hit);
     }
 
     private void Death()
     {
-        // »ç¸Á ½Ã ºñÀüÅõ ¾Ë¸² ¹ß¼Û
+        // ì‚¬ë§ ì‹œ ë¹„ì „íˆ¬ ì•Œë¦¼ ë°œì†¡
         bool wasCombat = IsCombatState(state);
         state = MonsterState.Die;
 
@@ -178,20 +178,20 @@ public class MonsterAIController : MonoBehaviour
 
         if (activeRoutine != null) StopCoroutine(activeRoutine);
 
-        // ¾Ö´Ï¸ŞÀÌ¼Ç Æ®¸®°Å ÃÊ±âÈ­ ¹× »ç¸Á ½ÇÇà
+        // ì• ë‹ˆë©”ì´ì…˜ íŠ¸ë¦¬ê±° ì´ˆê¸°í™” ë° ì‚¬ë§ ì‹¤í–‰
         monAnim.ResetTrigger(HashAttack);
         monAnim.ResetTrigger(HashHit);
         monAnim.SetBool(HashMove, false);
         monAnim.SetTrigger(HashDeath);
 
-        // ÀÌµ¿ ¹× Ãæµ¹Ã¼ ºñÈ°¼ºÈ­
+        // ì´ë™ ë° ì¶©ëŒì²´ ë¹„í™œì„±í™”
         navAgent.isStopped = true;
         navAgent.enabled = false;
 
         if(TryGetComponent<Collider>(out var col)) col.enabled = false;
     }
 
-    // ÀüÅõ »óÅÂ ÆÇº° ÇïÆÛ ÇÔ¼ö (Chase, Attack, Hit´Â ÀüÅõ ÁßÀ¸·Î ÆÇ´Ü)
+    // ì „íˆ¬ ìƒíƒœ íŒë³„ í—¬í¼ í•¨ìˆ˜ (Chase, Attack, HitëŠ” ì „íˆ¬ ì¤‘ìœ¼ë¡œ íŒë‹¨)
     private bool IsCombatState(MonsterState checkState)
     {
         return checkState == MonsterState.Chase ||
@@ -203,25 +203,25 @@ public class MonsterAIController : MonoBehaviour
     {
         if(state == MonsterState.Die) return;
 
-        // ÀÌÀü »óÅÂ¿Í »õ »óÅÂÀÇ ÀüÅõ ¿©ºÎ ºñ±³
+        // ì´ì „ ìƒíƒœì™€ ìƒˆ ìƒíƒœì˜ ì „íˆ¬ ì—¬ë¶€ ë¹„êµ
         bool wasCombat = IsCombatState(state);
         bool isCombat = IsCombatState(newState);
 
         state = newState;
 
-        // ºñÀüÅõ -> ÀüÅõ, ÀüÅõ -> ºñÀüÅõ·Î ¹Ù²ğ ¶§¸¸ ÀÌº¥Æ® ¹ß¼Û
+        // ë¹„ì „íˆ¬ -> ì „íˆ¬, ì „íˆ¬ -> ë¹„ì „íˆ¬ë¡œ ë°”ë€” ë•Œë§Œ ì´ë²¤íŠ¸ ë°œì†¡
         if(wasCombat != isCombat)
         {
             OnCombatStateChanged?.Invoke(isCombat);
         }
 
-        // ±âÁ¸ ½ÇÇà ÁßÀÎ ÄÚ·çÆ¾ Áß´Ü ÈÄ »õ ÄÚ·çÆ¾ ½ÇÇà
+        // ê¸°ì¡´ ì‹¤í–‰ ì¤‘ì¸ ì½”ë£¨í‹´ ì¤‘ë‹¨ í›„ ìƒˆ ì½”ë£¨í‹´ ì‹¤í–‰
         if(activeRoutine != null) StopCoroutine(activeRoutine);
 
         activeRoutine = StartCoroutine(newRoutine);
     }
 
-    // ¼øÂû »óÅÂ ÄÚ·çÆ¾
+    // ìˆœì°° ìƒíƒœ ì½”ë£¨í‹´
     protected IEnumerator PatrolRoutine()
     {
         if (patrolRange == null) yield break;
@@ -233,19 +233,19 @@ public class MonsterAIController : MonoBehaviour
 
         while(true)
         {
-            // ÇÃ·¹ÀÌ¾î ÀÎÁö ½Ã Ãß°İ ÀüÈ¯
+            // í”Œë ˆì´ì–´ ì¸ì§€ ì‹œ ì¶”ê²© ì „í™˜
             if(targetPlayer != null)
             {
                 ChangeRoutine(ChaseRoutine(), MonsterState.Chase);
                 yield break;
             }
 
-            // ¼øÂû ¿µ¿ª ³» ¹«ÀÛÀ§ ÁÂÇ¥ »êÃâ
+            // ìˆœì°° ì˜ì—­ ë‚´ ë¬´ì‘ìœ„ ì¢Œí‘œ ì‚°ì¶œ
             float randomX = UnityEngine.Random.Range(bounds.min.x, bounds.max.x);
             float randomZ = UnityEngine.Random.Range(bounds.min.z, bounds.max.z);
             Vector3 movePos = new Vector3(randomX, transform.position.y, randomZ);
 
-            // ÇØ´ç ÁÂÇ¥°¡ ÀÌµ¿ °¡´ÉÇÑ NavMesh »ó¿¡ Á¸ÀçÇÏ´ÂÁö È®ÀÎ
+            // í•´ë‹¹ ì¢Œí‘œê°€ ì´ë™ ê°€ëŠ¥í•œ NavMesh ìƒì— ì¡´ì¬í•˜ëŠ”ì§€ í™•ì¸
             if(NavMesh.SamplePosition(movePos, out NavMeshHit hit, 2.0f, NavMesh.AllAreas))
             {
                 SetAvoidancePriority(false);
@@ -259,7 +259,7 @@ public class MonsterAIController : MonoBehaviour
                 continue;
             }
 
-            // ¸ñÀûÁö·Î ÀÌµ¿Áß ¸·Èû ¹ß»ı ½Ã »õ ÁÂÇ¥ °Ë»ö
+            // ëª©ì ì§€ë¡œ ì´ë™ì¤‘ ë§‰í˜ ë°œìƒ ì‹œ ìƒˆ ì¢Œí‘œ ê²€ìƒ‰
             float stuckTimer = 0f;
             while(true)
             {
@@ -275,16 +275,16 @@ public class MonsterAIController : MonoBehaviour
                     }
                 }
 
-                // ÀÌµ¿ ¸í·É ÁßÀÌÁö¸¸ ½ÇÁ¦ ¼Óµµ°¡ °ÅÀÇ 0ÀÎ °æ¿ì
+                // ì´ë™ ëª…ë ¹ ì¤‘ì´ì§€ë§Œ ì‹¤ì œ ì†ë„ê°€ ê±°ì˜ 0ì¸ ê²½ìš°
                 if(navAgent.velocity.sqrMagnitude < 0.05f)
                 {
                     stuckTimer += Time.deltaTime;
-                    // ÀÏÁ¤ ½Ã°£ ÀÌ»ó ¸·ÇôÀÖÀ¸¸é Æ÷±âÇÏ°í »õ·Î¿î ¼øÂû ¸ñÀûÁö °Ë»ö
+                    // ì¼ì • ì‹œê°„ ì´ìƒ ë§‰í˜€ìˆìœ¼ë©´ í¬ê¸°í•˜ê³  ìƒˆë¡œìš´ ìˆœì°° ëª©ì ì§€ ê²€ìƒ‰
                     if (stuckTimer > 1.2f) break;
                 }
                 else
                 {
-                    // Á¤»ó ÀÌµ¿ ÁßÀÌ¸é Å¸ÀÌ¸Ó ¸®¼Â
+                    // ì •ìƒ ì´ë™ ì¤‘ì´ë©´ íƒ€ì´ë¨¸ ë¦¬ì…‹
                     stuckTimer = 0f;
                 }
                 yield return null;
@@ -294,7 +294,7 @@ public class MonsterAIController : MonoBehaviour
             navAgent.isStopped = true;
             monAnim.SetBool(HashMove, false);
 
-            // ¸ñÀûÁö µµÂø ÈÄ ´ë±â Å¸ÀÌ¸Ó
+            // ëª©ì ì§€ ë„ì°© í›„ ëŒ€ê¸° íƒ€ì´ë¨¸
             float timer = 0f;
             while(timer < waitTimer)
             {
@@ -310,7 +310,7 @@ public class MonsterAIController : MonoBehaviour
         }
     }
 
-    // Ãß°İ »óÅÂ ÄÚ·çÆ¾
+    // ì¶”ê²© ìƒíƒœ ì½”ë£¨í‹´
     protected IEnumerator ChaseRoutine()
     {
         state = MonsterState.Chase;
@@ -324,13 +324,13 @@ public class MonsterAIController : MonoBehaviour
         {
             if(targetPlayer == null)
             {
-                // Ãß°İ ½ÇÆĞ ÈÄ º¹±Í ½Ã Ã¼·Â È¸º¹
+                // ì¶”ê²© ì‹¤íŒ¨ í›„ ë³µê·€ ì‹œ ì²´ë ¥ íšŒë³µ
                 stats.RestoreHp();
                 ChangeRoutine(PatrolRoutine(), MonsterState.Patrol);
                 yield break;
             }
 
-            // °ø°İ »ç°Å¸® ³» ÁøÀÔ È®ÀÎ
+            // ê³µê²© ì‚¬ê±°ë¦¬ ë‚´ ì§„ì… í™•ì¸
             float distance = Vector3.Distance(transform.position, targetPlayer.position);
             if(distance <= combat.AtkDistance)
             {
@@ -338,22 +338,22 @@ public class MonsterAIController : MonoBehaviour
                 yield break;
             }
 
-            // Å¸±ê À§Ä¡ Áö¼Ó °»½Å
+            // íƒ€ê¹ƒ ìœ„ì¹˜ ì§€ì† ê°±ì‹ 
             navAgent.SetDestination(targetPlayer.position);
             yield return new WaitForSeconds(0.2f);
         }
     }
 
-    // °ø°İ »óÅÂ ÄÚ·çÆ¾
+    // ê³µê²© ìƒíƒœ ì½”ë£¨í‹´
     protected IEnumerator AttackRoutine()
     {
         state = MonsterState.Attack;
-        // °ø°İ ÀüÁø°¨À» À§ÇØ ¼±ÅÃÀû Àû¿ë
+        // ê³µê²© ì „ì§„ê°ì„ ìœ„í•´ ì„ íƒì  ì ìš©
         monAnim.applyRootMotion = true;
         SetAvoidancePriority(true);
         navAgent.isStopped = true;
 
-        // °ø°İ ½ÃÀÛ ½Ã ÇÃ·¹ÀÌ¾î¸¦ Á¤¸éÀ¸·Î ¹Ù¶óº¸µµ·Ï È¸Àü
+        // ê³µê²© ì‹œì‘ ì‹œ í”Œë ˆì´ì–´ë¥¼ ì •ë©´ìœ¼ë¡œ ë°”ë¼ë³´ë„ë¡ íšŒì „
         if (targetPlayer != null)
         {
             Vector3 lookDir = targetPlayer.position - transform.position;
@@ -364,14 +364,14 @@ public class MonsterAIController : MonoBehaviour
             }
         }
 
-        // ¾Ö´Ï¸ŞÀÌ¼Ç Àç»ı ¹× Á¾·á ´ë±â
+        // ì• ë‹ˆë©”ì´ì…˜ ì¬ìƒ ë° ì¢…ë£Œ ëŒ€ê¸°
         monAnim.SetTrigger(HashAttack);
         yield return new WaitUntil(() => monAnim.GetCurrentAnimatorStateInfo(0).IsTag("Attack"));
         yield return new WaitUntil(() => !monAnim.GetCurrentAnimatorStateInfo(0).IsTag("Attack"));
 
         monAnim.applyRootMotion = false;
 
-        // °ø°İ ÈÄ »óÅÂ ÀüÈ¯
+        // ê³µê²© í›„ ìƒíƒœ ì „í™˜
         if(targetPlayer != null)
         {
             ChangeRoutine(ChaseRoutine(), MonsterState.Chase);
@@ -382,7 +382,7 @@ public class MonsterAIController : MonoBehaviour
         }
     }
 
-    // ÇÇ°İ »óÅÂ ÄÚ·çÆ¾
+    // í”¼ê²© ìƒíƒœ ì½”ë£¨í‹´
     protected IEnumerator HitRoutine()
     {
         state = MonsterState.Hit;
@@ -393,12 +393,12 @@ public class MonsterAIController : MonoBehaviour
         monAnim.ResetTrigger(HashAttack);
         monAnim.SetTrigger(HashHit);
 
-        // ÇÇ°İ ¾Ö´Ï¸ŞÀÌ¼Ç Àç»ı ¹× Á¾·á ´ë±â
+        // í”¼ê²© ì• ë‹ˆë©”ì´ì…˜ ì¬ìƒ ë° ì¢…ë£Œ ëŒ€ê¸°
         yield return null;
         yield return new WaitUntil(() => monAnim.GetCurrentAnimatorStateInfo(0).IsTag("Hit"));
         yield return new WaitUntil(() => !monAnim.GetCurrentAnimatorStateInfo(0).IsTag("Hit"));
 
-        // ÇÇ°İ °æÁ÷ Á¾·á ÈÄ ÇÃ·¹ÀÌ¾î ÀçÃß°İ ¶Ç´Â ¼øÂû º¹±Í
+        // í”¼ê²© ê²½ì§ ì¢…ë£Œ í›„ í”Œë ˆì´ì–´ ì¬ì¶”ê²© ë˜ëŠ” ìˆœì°° ë³µê·€
         if(targetPlayer != null)
         {
             ChangeRoutine(ChaseRoutine(), MonsterState.Chase);

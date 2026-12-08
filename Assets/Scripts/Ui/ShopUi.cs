@@ -8,7 +8,7 @@ public class ShopUi : MonoBehaviour
 
     private void Awake()
     {
-        // ÇÏÀ§ÀÇ ¸ğµç ShopSlotUi °Ë»ö
+        // í•˜ìœ„ì˜ ëª¨ë“  ShopSlotUi ê²€ìƒ‰
         shopSlots = GetComponentsInChildren<ShopSlotUi>(true);
 
         GameObject obj = GameObject.FindWithTag("Player");
@@ -19,9 +19,9 @@ public class ShopUi : MonoBehaviour
     }
     private void Start()
     {
-        // ÃÖÁ¶ OnEnable ½Ã ¸Å´ÏÀú¸¦ Ã£Áö ¸øÇßÀ» °æ¿ì ´Ù½Ã ½Ãµµ
+        // ìµœì¡° OnEnable ì‹œ ë§¤ë‹ˆì €ë¥¼ ì°¾ì§€ ëª»í–ˆì„ ê²½ìš° ë‹¤ì‹œ ì‹œë„
         TrySubscribeDebugManager();
-        // ½ÇÁ¦ ÇöÀç »óÅÂ¸¦ ±âÁØÀ¸·Î ½½·ÔÀ» ´Ù½Ã °»½Å
+        // ì‹¤ì œ í˜„ì¬ ìƒíƒœë¥¼ ê¸°ì¤€ìœ¼ë¡œ ìŠ¬ë¡¯ì„ ë‹¤ì‹œ ê°±ì‹ 
         RefreshAllSlots();
     }
 
@@ -29,13 +29,13 @@ public class ShopUi : MonoBehaviour
     {
         RefreshAllSlots();
 
-        // ÀÎº¥Åä¸® »óÅÂ º¯°æ ½Ã »óÁ¡ ¹öÆ° »óÅÂµµ ÀÚµ¿ °»½Å
+        // ì¸ë²¤í† ë¦¬ ìƒíƒœ ë³€ê²½ ì‹œ ìƒì  ë²„íŠ¼ ìƒíƒœë„ ìë™ ê°±ì‹ 
         if(inventory != null)
         {
             inventory.OnInventoryChanged += RefreshAllSlots;
         }
 
-        // µğ¹ö±× ¾ğ¶ô Åä±Û º¯°æµµ °¨Áö
+        // ë””ë²„ê·¸ ì–¸ë½ í† ê¸€ ë³€ê²½ë„ ê°ì§€
         TrySubscribeDebugManager();
     }
 
@@ -65,13 +65,13 @@ public class ShopUi : MonoBehaviour
 
     private void TrySubscribeDebugManager()
     {
-        // ÀÌ¹Ì ÂüÁ¶¸¦ È®º¸Çß´Ù¸é ÀÛµ¿ÇÏÁö ¾ÊÀ½
+        // ì´ë¯¸ ì°¸ì¡°ë¥¼ í™•ë³´í–ˆë‹¤ë©´ ì‘ë™í•˜ì§€ ì•ŠìŒ
         if (debugManager != null) return;
 
-        // ÇöÀç Á¸ÀçÇÏ´Â µğ¹ö±×¸Å´ÏÀú¸¦ °¡Á®¿È
+        // í˜„ì¬ ì¡´ì¬í•˜ëŠ” ë””ë²„ê·¸ë§¤ë‹ˆì €ë¥¼ ê°€ì ¸ì˜´
         debugManager = DebugManager.Instance;
 
-        // ÀÌº¥Æ®¸¦ ±¸µ¶ÇÑ´Ù.
+        // ì´ë²¤íŠ¸ë¥¼ êµ¬ë…í•œë‹¤.
         if(debugManager != null)
         {
             debugManager.WeaponUnlockDebugChanged += OnWeaponUnlockDebugChanged;

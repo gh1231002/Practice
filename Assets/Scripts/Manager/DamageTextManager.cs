@@ -34,7 +34,7 @@ public class DamageTextManager : MonoBehaviour
     {
         DamageText textObj = textPool.Get();
 
-        // ·£´ı À§Ä¡ ¿ÀÇÁ¼ÂÀ» ÁÖ¾î ¿¬¼Ó Å¸°İ ½Ã ÅØ½ºÆ®°¡ °ãÄ¡Áö ¾Ê°Ô
+        // ëœë¤ ìœ„ì¹˜ ì˜¤í”„ì…‹ì„ ì£¼ì–´ ì—°ì† íƒ€ê²© ì‹œ í…ìŠ¤íŠ¸ê°€ ê²¹ì¹˜ì§€ ì•Šê²Œ
         Vector3 randomOffset = new Vector3(Random.Range(-0.2f, 0.2f), Random.Range(0.8f, 1.2f), Random.Range(-0.2f, 0.2f));
         textObj.transform.position = spawnPos + randomOffset;
 

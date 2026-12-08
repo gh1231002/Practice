@@ -3,22 +3,22 @@ using UnityEngine.Rendering;
 
 public class DayNightCycle : MonoBehaviour
 {
-    [Header("½Ã°£ ¼³Á¤")]
-    [Tooltip("ÇÏ·ç°¡ Áö³ª´Â ½ÇÁ¦ ½Ã°£ (ºÐ ´ÜÀ§)")]
+    [Header("ì‹œê°„ ì„¤ì •")]
+    [Tooltip("í•˜ë£¨ê°€ ì§€ë‚˜ëŠ” ì‹¤ì œ ì‹œê°„ (ë¶„ ë‹¨ìœ„)")]
     [SerializeField] float DayDurationInMinutes;
-    [Header("½ÃÀÛ ½Ã°£´ë ¼³Á¤")]
+    [Header("ì‹œìž‘ ì‹œê°„ëŒ€ ì„¤ì •")]
     [SerializeField] TimePhase StartTimePhase;
-    [Header("½Ã°£´ëº° Kelvin ÇÁ¸®¼Â")]
+    [Header("ì‹œê°„ëŒ€ë³„ Kelvin í”„ë¦¬ì…‹")]
     [SerializeField] float DayKelvin;
     [SerializeField] float SunsetKelvin;
     [SerializeField] float SunriseKelvin;
     [SerializeField] float NightKelvin;
-    [Header("½ºÄ«ÀÌ¹Ú½º")]
+    [Header("ìŠ¤ì¹´ì´ë°•ìŠ¤")]
     [SerializeField] Material DaySkyBox;
     [SerializeField] Material NightSkyBox;
     [SerializeField] Material SunsetSkyBox;
     [SerializeField] Material SunriseSkyBox;
-    [Header("·»Áî ÇÃ·¹¾î / Light ¼³Á¤°ª")]
+    [Header("ë Œì¦ˆ í”Œë ˆì–´ / Light ì„¤ì •ê°’")]
     [SerializeField] float LightDayIntensity;
     [SerializeField] float LightNightIntensity;
     [SerializeField] float LightSunsetIntensity;
@@ -29,7 +29,7 @@ public class DayNightCycle : MonoBehaviour
     [SerializeField] float LensSunsetScale;
     [SerializeField] float LensNightScale;
 
-    //È¯°æ±¤ »ö»ó ¼³Á¤(Source : Color ÀÏ ¶§)
+    //í™˜ê²½ê´‘ ìƒ‰ìƒ ì„¤ì •(Source : Color ì¼ ë•Œ)
     Color SunriseColor;
     Color DayColor;
     Color SunsetColor;
@@ -52,14 +52,14 @@ public class DayNightCycle : MonoBehaviour
     private void Start()
     {
         MainLight.useColorTemperature = true;
-        //½ÃÀÛÇÒ ¶§ ÀÎ½ºÆåÅÍ ¼³Á¤ÇÑ ½Ã°£´ëºÎÅÍ ½ÃÀÛ
+        //ì‹œìž‘í•  ë•Œ ì¸ìŠ¤íŽ™í„° ì„¤ì •í•œ ì‹œê°„ëŒ€ë¶€í„° ì‹œìž‘
         CurrentAngle = GetStartAngle(StartTimePhase);
         CheckTimeOfDay(CurrentAngle);
-        //½ÃÀÛ È¸Àü°ª ¼³Á¤ ¹× º¯¼ö¿¡ ÀúÀå
+        //ì‹œìž‘ íšŒì „ê°’ ì„¤ì • ë° ë³€ìˆ˜ì— ì €ìž¥
         transform.rotation = Quaternion.Euler(0f, -88f, 0f);
         StartZ = 0f;
         StartY = -88f;
-        //¼³Á¤ÇÑ Kelvin°ª color°ªÀ¸·Î º¯È¯ÇØ¼­ ÀúÀå
+        //ì„¤ì •í•œ Kelvinê°’ colorê°’ìœ¼ë¡œ ë³€í™˜í•´ì„œ ì €ìž¥
         SunriseColor = Mathf.CorrelatedColorTemperatureToRGB(SunriseKelvin);
         DayColor = Mathf.CorrelatedColorTemperatureToRGB(DayKelvin);
         SunsetColor = Mathf.CorrelatedColorTemperatureToRGB(SunsetKelvin);
@@ -79,19 +79,19 @@ public class DayNightCycle : MonoBehaviour
 
     private void Update()
     {
-        //ÇÏ·ç(360µµ)¸¦ (ºÐ * 60ÃÊ)·Î ³ª´©¾î ÃÊ´ç È¸Àü °¢µµ °è»ê
+        //í•˜ë£¨(360ë„)ë¥¼ (ë¶„ * 60ì´ˆ)ë¡œ ë‚˜ëˆ„ì–´ ì´ˆë‹¹ íšŒì „ ê°ë„ ê³„ì‚°
         float daytime = 360f / (DayDurationInMinutes * 60f);
-        //½Ã°£¿¡ µû¶ó È¸Àü°ª Áõ°¡
+        //ì‹œê°„ì— ë”°ë¼ íšŒì „ê°’ ì¦ê°€
         CurrentAngle += daytime * Time.deltaTime;
         if (CurrentAngle > 360f)
         {
             CurrentAngle = 0f;
         }
         transform.rotation = Quaternion.Euler(CurrentAngle, StartY, StartZ);
-        //ÇöÀç °¢µµ¸¦ °è»êÇÏ¿© ³·/¹ã Ã¼Å©
+        //í˜„ìž¬ ê°ë„ë¥¼ ê³„ì‚°í•˜ì—¬ ë‚®/ë°¤ ì²´í¬
         CheckTimeOfDay(CurrentAngle);
     }
-    //½ºÄ«ÀÌ¹Ú½º¸¦ º¯°æ½Ã 1¹ø¸¸ ½ÇÇàÇÏ´Â ÇÔ¼ö
+    //ìŠ¤ì¹´ì´ë°•ìŠ¤ë¥¼ ë³€ê²½ì‹œ 1ë²ˆë§Œ ì‹¤í–‰í•˜ëŠ” í•¨ìˆ˜
     private void ChangePhase(TimePhase phase, Material skybox)
     {
         if(CurrentPhase != phase)
@@ -103,13 +103,13 @@ public class DayNightCycle : MonoBehaviour
 
     private void CheckTimeOfDay(float angle)
     {
-        // ÇÏ·ç 360µµ ±âÁØ
-        // »õº® ~ ¾ÆÄ§
+        // í•˜ë£¨ 360ë„ ê¸°ì¤€
+        // ìƒˆë²½ ~ ì•„ì¹¨
         if(angle >= 0f && angle < 25f)
         {
             ChangePhase(TimePhase.Sunrise, SunriseSkyBox);
         }
-        // ¾ÆÄ§ ~ ³·
+        // ì•„ì¹¨ ~ ë‚®
         else if(angle >= 25f && angle < 155f)
         {
             ChangePhase(TimePhase.Day, DaySkyBox);
@@ -120,7 +120,7 @@ public class DayNightCycle : MonoBehaviour
             SunLensFlare.intensity = Mathf.Lerp(LensSunsetIntensity, LensDayIntensity, progress);
             SunLensFlare.scale = Mathf.Lerp(LensSunsetScale, LensDayScale, progress);
         }
-        // Àú³á/³ë¿ï
+        // ì €ë…/ë…¸ìš¸
         else if (angle >= 155f && angle < 180f)
         {
             ChangePhase(TimePhase.Sunset, SunsetSkyBox);
@@ -134,7 +134,7 @@ public class DayNightCycle : MonoBehaviour
         else
         {
             ChangePhase(TimePhase.Night, NightSkyBox);
-            //³ëÀ»¿¡¼­ ¹ãº¯°æ
+            //ë…¸ì„ì—ì„œ ë°¤ë³€ê²½
             if (angle >= 180f && angle < 205f)
             {
                 float progress = Mathf.InverseLerp(180f, 205f, angle);
@@ -144,16 +144,16 @@ public class DayNightCycle : MonoBehaviour
                 SunLensFlare.intensity = Mathf.Lerp(LensSunsetIntensity, LensNightIntensity, progress);
                 SunLensFlare.scale = Mathf.Lerp(LensSunsetScale, LensNightScale, progress);
             }
-            //»õº®¿¡¼­ ¾ÆÄ§
+            //ìƒˆë²½ì—ì„œ ì•„ì¹¨
             else if (angle > 330f && angle < 360f)
             {
                 float progress = Mathf.InverseLerp(330f, 360f, angle);
-                //Lighting AmbientColor ¼³Á¤
+                //Lighting AmbientColor ì„¤ì •
                 RenderSettings.ambientSkyColor = Color.Lerp(NightColor, SunriseColor, progress);
                 MainLight.colorTemperature = Mathf.Lerp(NightKelvin, SunriseKelvin, progress);
-                //Light ¼³Á¤
+                //Light ì„¤ì •
                 MainLight.intensity = Mathf.Lerp(LightNightIntensity, LightSunsetIntensity, progress);
-                //LensFlare ¼³Á¤
+                //LensFlare ì„¤ì •
                 SunLensFlare.intensity = Mathf.Lerp(LensNightIntensity, LensSunsetIntensity, progress);
                 SunLensFlare.scale = Mathf.Lerp(LensNightScale, LensSunsetScale, progress);
             }

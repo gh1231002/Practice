@@ -3,7 +3,7 @@ using UnityEngine;
 public class RootMotionSMB : StateMachineBehaviour
 {
 
-    //¾Ö´Ï¸ŞÀÌ¼ÇÀÌ ½ÃÀÛµÇ´Â Ã¹ ÇÁ·¹ÀÓ¿¡ È£Ãâ
+    //ì• ë‹ˆë©”ì´ì…˜ì´ ì‹œì‘ë˜ëŠ” ì²« í”„ë ˆì„ì— í˜¸ì¶œ
     override public void OnStateEnter(Animator animator, AnimatorStateInfo stateInfo, int layerIndex)
     {
         if(animator != null)

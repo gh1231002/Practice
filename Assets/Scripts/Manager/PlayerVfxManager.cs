@@ -4,7 +4,7 @@ using UnityEngine.Pool;
 
 public class PlayerVfxManager : MonoBehaviour
 {
-    [Header("ÀÌÆåÆ® ÇÁ¸®ÆÕ ¹× ¼ÒÄÏ À§Ä¡")]
+    [Header("ì´í™íŠ¸ í”„ë¦¬íŒ¹ ë° ì†Œì¼“ ìœ„ì¹˜")]
     [SerializeField] ParticleSystem HealParticle;
     [SerializeField] Transform ChestSocket;
 
@@ -15,21 +15,21 @@ public class PlayerVfxManager : MonoBehaviour
     {
         player = GetComponent<Player_CC>();
 
-        // À¯´ÏÆ¼ ObjectPool ÃÊ±âÈ­
+        // ìœ ë‹ˆí‹° ObjectPool ì´ˆê¸°í™”
         healPool = new ObjectPool<ParticleSystem>(
-            createFunc: CreateParticle, // Ç®¿¡ ¿ÀºêÁ§Æ®°¡ ¾øÀ» ¶§ »ı¼ºÇÒ ÇÔ¼ö
-            actionOnGet: OnGetParticle, // Get() È£Ãâ ½Ã ½ÇÇàÇÒ ·ÎÁ÷
-            actionOnRelease: OnReleaseParticle, // Release() È£Ãâ ½Ã ½ÇÇàÇÒ ·ÎÁ÷
-            actionOnDestroy: OnDestroyParticle, // maxSize ÃÊ°ú½Ã ÆÄ±« ·ÎÁ÷
-            collectionCheck: true, // Áßº¹ ¹İ³³ °Ë»ç
-            defaultCapacity: 2, // ±âº» »ı¼º °³¼ö
-            maxSize: 5); // ÃÖ´ë º¸°ü °³¼ö
+            createFunc: CreateParticle, // í’€ì— ì˜¤ë¸Œì íŠ¸ê°€ ì—†ì„ ë•Œ ìƒì„±í•  í•¨ìˆ˜
+            actionOnGet: OnGetParticle, // Get() í˜¸ì¶œ ì‹œ ì‹¤í–‰í•  ë¡œì§
+            actionOnRelease: OnReleaseParticle, // Release() í˜¸ì¶œ ì‹œ ì‹¤í–‰í•  ë¡œì§
+            actionOnDestroy: OnDestroyParticle, // maxSize ì´ˆê³¼ì‹œ íŒŒê´´ ë¡œì§
+            collectionCheck: true, // ì¤‘ë³µ ë°˜ë‚© ê²€ì‚¬
+            defaultCapacity: 2, // ê¸°ë³¸ ìƒì„± ê°œìˆ˜
+            maxSize: 5); // ìµœëŒ€ ë³´ê´€ ê°œìˆ˜
     }
 
-    // ¿ÀºêÁ§Æ® Ç® Äİ¹é ÇÔ¼öµé
+    // ì˜¤ë¸Œì íŠ¸ í’€ ì½œë°± í•¨ìˆ˜ë“¤
     private ParticleSystem CreateParticle()
     {
-        // ¼ÒÄÏÀÇ ÀÚ½ÄÀ» »ı¼ºÇÏ¿© À§Ä¡¿Í È¸Àü°ªÀ» 0À¸·Î ¸ÂÃã
+        // ì†Œì¼“ì˜ ìì‹ì„ ìƒì„±í•˜ì—¬ ìœ„ì¹˜ì™€ íšŒì „ê°’ì„ 0ìœ¼ë¡œ ë§ì¶¤
         ParticleSystem ps = Instantiate(HealParticle, ChestSocket);
         ps.transform.localPosition = Vector3.zero;
         ps.transform.localRotation = Quaternion.identity;
@@ -44,13 +44,13 @@ public class PlayerVfxManager : MonoBehaviour
 
     private void OnReleaseParticle(ParticleSystem ps)
     {
-        // »èÁ¦ ´ë½Å ºñÈ°¼ºÈ­ ÈÄ Ç®·Î È¸¼ö
+        // ì‚­ì œ ëŒ€ì‹  ë¹„í™œì„±í™” í›„ í’€ë¡œ íšŒìˆ˜
         ps.gameObject.SetActive(false);
     }
 
     private void OnDestroyParticle(ParticleSystem ps)
     {
-        // maxSize ÃÊ°ú ½Ã ¸Ş¸ğ¸® ÇØÁ¦
+        // maxSize ì´ˆê³¼ ì‹œ ë©”ëª¨ë¦¬ í•´ì œ
         Destroy(ps.gameObject);
     }
 
@@ -74,10 +74,10 @@ public class PlayerVfxManager : MonoBehaviour
     {
         if(HealParticle != null)
         {
-            // ¿ÀºêÁ§Æ® Ç®¿¡¼­ ²¨³»¾î ÀÌÆåÆ® Àç»ı
+            // ì˜¤ë¸Œì íŠ¸ í’€ì—ì„œ êº¼ë‚´ì–´ ì´í™íŠ¸ ì¬ìƒ
             ParticleSystem ps = healPool.Get();
 
-            // ÀÌÆåÆ® Àç»ı ¿Ï·á ÈÄ ¹İ³³
+            // ì´í™íŠ¸ ì¬ìƒ ì™„ë£Œ í›„ ë°˜ë‚©
             StartCoroutine(AutoRelease());
 
             IEnumerator AutoRelease()

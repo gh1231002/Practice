@@ -56,7 +56,9 @@ public enum HitCheckType
     Sphere
 }
 
-// 포탈로 이동시켜야 하는 씬 이름들을 ENUM 형태로 정의
+/// <summary>
+/// 포탈로 이동시켜야 하는 씬 이름들을 ENUM 형태로 정의
+/// </summary>
 public enum SceneName
 {
     Title,
@@ -73,6 +75,7 @@ public enum BossState
     Enrage,
     Die
 }
+
 public enum BossAttackPattern
 {
     leftHandAttack,
@@ -81,9 +84,21 @@ public enum BossAttackPattern
     JumpAttack,
     StompAttack
 }
-// 공격을 맞았을 때 플레이어에게 적용할 피격 반응을 정의한다.
+
+/// <summary>
+/// 공격을 맞았을 때 플레이어에게 적용할 피격 반응을 정의한다.
+/// </summary>
 public enum HitReactionType
 {
     Normal,
     Knockback
+}
+
+/// <summary>
+/// 플레이어 발소리에 사용할 바닥 재질 종류
+/// </summary>
+public enum PlayerFootStepType
+{
+    Dirt,
+    Stone
 }

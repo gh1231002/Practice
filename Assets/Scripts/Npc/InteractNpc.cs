@@ -9,16 +9,16 @@ using static InteractNpc;
 
 public class InteractNpc : MonoBehaviour
 {
-    [Header("NPC ½Äº° Á¤º¸")]
+    [Header("NPC ì‹ë³„ ì •ë³´")]
     [SerializeField] string NpcId;
     [SerializeField] string NpcName;
     [SerializeField] InteractSensor InSensor;
     [SerializeField] float RotateSpeed;
-    [Header("Äù½ºÆ® Á¤º¸")]
+    [Header("í€˜ìŠ¤íŠ¸ ì •ë³´")]
     [SerializeField] List<QuestData> QuestList = new List<QuestData>();
-    [Header("±âº» ´ë»ç(ÁøÇà °¡´ÉÇÑ Äù½ºÆ®°¡ ¾øÀ» ¶§)")]
+    [Header("ê¸°ë³¸ ëŒ€ì‚¬(ì§„í–‰ ê°€ëŠ¥í•œ í€˜ìŠ¤íŠ¸ê°€ ì—†ì„ ë•Œ)")]
     [SerializeField] string[] DefalutDialogues;
-    [Header("npcÀÇ ¸Ó¸® À§Ä¡")]
+    [Header("npcì˜ ë¨¸ë¦¬ ìœ„ì¹˜")]
     [SerializeField] Transform CamLookTarget;
 
     public Transform LookTarget => CamLookTarget;
@@ -53,7 +53,7 @@ public class InteractNpc : MonoBehaviour
     {
         UiManager.Instance.OnInteractPanel();
         isRestore = false;
-        Player.OnDialogue -= SendNpcInfo;//Áßº¹¹æÁö
+        Player.OnDialogue -= SendNpcInfo;//ì¤‘ë³µë°©ì§€
         Player.OnDialogue += SendNpcInfo;
     }
     private void OffInteractPanel()
@@ -62,8 +62,8 @@ public class InteractNpc : MonoBehaviour
         isRestore = true;
         Player.OnDialogue -= SendNpcInfo;
     }
-    //ÇÃ·¹ÀÌ¾î°¡ »óÈ£ÀÛ¿ëÀÌº¥Æ®¹ß»ıÇÒ¶§ ÀÚ½ÅÀÇ Á¤º¸¸¦
-    //Äù½ºÆ®¸Å´ÏÀúÇÑÅ× Àü´Ş
+    //í”Œë ˆì´ì–´ê°€ ìƒí˜¸ì‘ìš©ì´ë²¤íŠ¸ë°œìƒí• ë•Œ ìì‹ ì˜ ì •ë³´ë¥¼
+    //í€˜ìŠ¤íŠ¸ë§¤ë‹ˆì €í•œí…Œ ì „ë‹¬
     private void SendNpcInfo()
     {
         QuestManager.instance.ProcessInteraction(this);

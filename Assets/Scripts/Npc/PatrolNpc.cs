@@ -4,7 +4,7 @@ using UnityEngine.AI;
 
 public class PatrolNpc : MonoBehaviour
 {
-    [Header("NPC¼³Á¤")]
+    [Header("NPCì„¤ì •")]
     [SerializeField] float NpcSpeed;
     [SerializeField] float MinWaitTimer;
     [SerializeField] float MaxWaitTimer;
@@ -33,12 +33,12 @@ public class PatrolNpc : MonoBehaviour
 
     IEnumerator PatrolMove()
     {
-        //ÃÊ±â¿¡ ¼­ÀÖ´Â À§Ä¡¸¦ ±âÁØÀ¸·Î Á¤ÇØÁø¹İ°æ¿¡¼­ ·£´ıÁÂÇ¥°ª ¾ò°í ÀÌµ¿
+        //ì´ˆê¸°ì— ì„œìˆëŠ” ìœ„ì¹˜ë¥¼ ê¸°ì¤€ìœ¼ë¡œ ì •í•´ì§„ë°˜ê²½ì—ì„œ ëœë¤ì¢Œí‘œê°’ ì–»ê³  ì´ë™
         while(true)
         {
             NpcAgent.isStopped = true;
             isPatrol = false;
-            //Range(int,int)´Â ¸¶Áö¸· ÃÖ´ñ°ªÀÌ Á¦¿ÜÀÌ¹Ç·Î 1 ´õÇÔ
+            //Range(int,int)ëŠ” ë§ˆì§€ë§‰ ìµœëŒ“ê°’ì´ ì œì™¸ì´ë¯€ë¡œ 1 ë”í•¨
             int RandomIndex = Random.Range(0, IdleIndex + 1);
             NpcAnim.SetInteger("IdleIndex", RandomIndex);
             float RandomWaitTime = Random.Range(MinWaitTimer, MaxWaitTimer);
@@ -47,13 +47,13 @@ public class PatrolNpc : MonoBehaviour
             while(timer < RandomWaitTime)
             {
                 timer += Time.deltaTime;
-                //waittime°ª¸¸Å­ ´ë±â
+                //waittimeê°’ë§Œí¼ ëŒ€ê¸°
                 yield return null;
             }
             Vector3 RandomPos = Random.insideUnitSphere * PatrolRadius;
             RandomPos += StartPos;
-            //¾òÀº ·£´ıÁÂÇ¥¿¡¼­ ÇÑ¹ø´õ ·£´ıÀ¸·Î ÁÂÇ¥¾òÀ½
-            //ÃÖ´ëÇÑ ¼­·Î ¾È°ãÄ¡°Ô
+            //ì–»ì€ ëœë¤ì¢Œí‘œì—ì„œ í•œë²ˆë” ëœë¤ìœ¼ë¡œ ì¢Œí‘œì–»ìŒ
+            //ìµœëŒ€í•œ ì„œë¡œ ì•ˆê²¹ì¹˜ê²Œ
             Vector3 RandomOffset = Random.insideUnitSphere * ArriveRadius;
             Vector3 FinalPos = RandomPos + RandomOffset;
 
@@ -89,15 +89,15 @@ public class PatrolNpc : MonoBehaviour
 
         if(CurSpeed > 0.1f)
         {
-            //ÇöÀç ¼Ó·Â / ÃÖ´ë ÁöÁ¤ ¼Óµµ ºñÀ²
+            //í˜„ì¬ ì†ë ¥ / ìµœëŒ€ ì§€ì • ì†ë„ ë¹„ìœ¨
             float SpeedRatio = CurSpeed / NpcAgent.speed;
-            //³Ê¹« ´À·Á¼­ ²÷°Üº¸ÀÌ´Â°É ¹æÁö
+            //ë„ˆë¬´ ëŠë ¤ì„œ ëŠê²¨ë³´ì´ëŠ”ê±¸ ë°©ì§€
             float finalAniSpeed = Mathf.Max(0.4f, SpeedRatio);
             NpcAnim.SetFloat("Speed", finalAniSpeed);
         }
         else
         {
-            //¸ØÃèÀ»¶§´Â ±âº»¹èÀ²
+            //ë©ˆì·„ì„ë•ŒëŠ” ê¸°ë³¸ë°°ìœ¨
             NpcAnim.SetFloat("Speed", 1.0f);
         }
     }

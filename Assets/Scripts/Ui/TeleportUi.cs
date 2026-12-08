@@ -15,7 +15,7 @@ public class TeleportUi : MonoBehaviour
         public SceneName TargetScene;
         public string DestinationName;
     }
-    [Header("ÀÌµ¿ ¹öÆ° Á¤º¸ ¸ñ·Ï")]
+    [Header("ì´ë™ ë²„íŠ¼ ì •ë³´ ëª©ë¡")]
     [SerializeField] BtnInfo TownBtnInfo;
     [SerializeField] BtnInfo GraveBtnInfo;
     [SerializeField] BtnInfo BossBtnInfo;
@@ -27,7 +27,7 @@ public class TeleportUi : MonoBehaviour
 
     private void RefreshBtnStates()
     {
-        // ÇöÀç ¾À ÀÌ¸§À» °¡Á®¿È
+        // í˜„ì¬ ì”¬ ì´ë¦„ì„ ê°€ì ¸ì˜´
         string currentScene = SceneManager.GetActiveScene().name;
 
         UpdateBtnState(TownBtnInfo, currentScene);
@@ -37,28 +37,28 @@ public class TeleportUi : MonoBehaviour
 
     private void UpdateBtnState(BtnInfo info, string curSceneName)
     {
-        // TargetScene°ú ÇöÀç ¾ÀÀÌ °°ÀºÁö ºñ±³
+        // TargetSceneê³¼ í˜„ì¬ ì”¬ì´ ê°™ì€ì§€ ë¹„êµ
         bool isCurrentScene = curSceneName == info.TargetScene.ToString();
 
-        // ÇöÀç ¾ÀÀÌ¸é Å¬¸¯ ºÒ°¡
+        // í˜„ì¬ ì”¬ì´ë©´ í´ë¦­ ë¶ˆê°€
         info.Btn.interactable = !isCurrentScene;
 
         if(isCurrentScene)
         {
-            info.BtnText.text = $"{info.DestinationName}\n(ÇöÀç À§Ä¡)";
+            info.BtnText.text = $"{info.DestinationName}\n(í˜„ì¬ ìœ„ì¹˜)";
         }
         else
         {
-            info.BtnText.text = $"{info.DestinationName}(À¸)·Î ÀÌµ¿";
+            info.BtnText.text = $"{info.DestinationName}(ìœ¼)ë¡œ ì´ë™";
         }
     }
 
     private void TeleportTo(BtnInfo info)
     {
-        // UI ´İ±â
+        // UI ë‹«ê¸°
         UiManager.Instance.ToggleTeleportPanel(false);
 
-        // Ui MangerÀÇ ÀÌµ¿ ÇÔ¼ö È£Ãâ
+        // Ui Mangerì˜ ì´ë™ í•¨ìˆ˜ í˜¸ì¶œ
         UiManager.Instance.LoadSceneWithFade(info.TargetScene.ToString(), info.Pos);
     }
 
