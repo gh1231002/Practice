@@ -11,12 +11,47 @@ public class PlayerFootStepAudioSet
     [Header("바닥 재질")]
     [SerializeField] PlayerFootStepType surfaceType;
 
-    [Header("발소리 설정")]
-    [Tooltip("걷기와 달리기에서 공통에서 사용할 발소리 목록")]
-    [SerializeField] AudioClip[] footStepClips = new AudioClip[0];
+    [Header("걷기 발소리")]
+    [SerializeField] AudioClip[] walkClips = new AudioClip[0];
+
+    [Header("달리기 발소리")]
+    [SerializeField] AudioClip[] runClips = new AudioClip[0];
+
+    [Header("점프 시작 소리")]
+    [SerializeField] AudioClip jumpStartClip;
+
+    [Header("착지 소리")]
+    [SerializeField] AudioClip landClip;
 
     public PlayerFootStepType SurfaceType => surfaceType;
-    public AudioClip[] FootStepClips => footStepClips;
+    public AudioClip[] WalkClips => walkClips;
+    public AudioClip[] RunClips => runClips;
+    public AudioClip JumpStartClip => jumpStartClip;
+    public AudioClip LandClip => landClip;
+
+    /// <summary>
+    /// 현재 이동 상태에 맞는 발소리 배열을 반환한다.
+    /// </summary>
+    public AudioClip[] GetClips(bool isRunning)
+    {
+        return isRunning ? runClips : walkClips;
+    }
+}
+
+/// <summary>
+/// TerrainLayer와 발소리 재질을 연결하는 데이터
+/// </summary>
+[Serializable]
+public class TerrainFootStepMapping
+{
+    [Header("Terrain Texture Layer")]
+    [SerializeField] TerrainLayer terrainLayer;
+
+    [Header("발소리 재질")]
+    [SerializeField] PlayerFootStepType surfaceType;
+
+    public TerrainLayer TerrainLayer => terrainLayer;
+    public PlayerFootStepType SurfaceType => surfaceType;
 }
 
 /// <summary>
@@ -28,10 +63,18 @@ public class PlayerFootstepAudioData : ScriptableObject
     [Header("바닥 재질별 발소리 설정")]
     [SerializeField] List<PlayerFootStepAudioSet> surfaceAudioSets = new List<PlayerFootStepAudioSet>();
 
-    [Tooltip("발소리의 음량")]
+    [Header("공통 음량")]
     [SerializeField, Range(0f, 1f)]
-    float footStepVolume = 1f;
+    float volume = 1f;
 
+    [Header("TerrainLayer 재질 매핑")]
+    [SerializeField] List<TerrainFootStepMapping> terrainLayerMappings = new List<TerrainFootStepMapping>();
+
+    public float Volume => volume;
+
+    /// <summary>
+    /// 발소리 재질에 해당하는 오디오 데이터를 검색한다.
+    /// </summary>
     public bool TryGetSurfaceAudioSet(PlayerFootStepType surfaceType, out PlayerFootStepAudioSet audioSet)
     {
         if(surfaceAudioSets != null)
@@ -47,6 +90,24 @@ public class PlayerFootstepAudioData : ScriptableObject
         }
 
         audioSet = null;
+        return false;
+    }
+
+    public bool TryGetTerrainSurfaceType(TerrainLayer terrainLayer, out PlayerFootStepType surfaceType)
+    {
+        if(terrainLayerMappings != null)
+        {
+            foreach(TerrainFootStepMapping mapping in terrainLayerMappings)
+            {
+                if(mapping != null && mapping.TerrainLayer == terrainLayer)
+                {
+                    surfaceType = mapping.SurfaceType;
+                    return true;
+                }
+            }
+        }
+
+        surfaceType = default;
         return false;
     }
 }

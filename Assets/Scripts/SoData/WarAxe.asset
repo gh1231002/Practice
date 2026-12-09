@@ -27,4 +27,4 @@ MonoBehaviour:
   CanHeavyAttack: 1
   CanSpecialAttack: 1
   SwingSfx: {fileID: 8300000, guid: a0dedbe96e0f63b4d9e7ba810be621c6, type: 3}
-  SwingSfxVolume: 1
+  SwingSfxVolume: 0.5

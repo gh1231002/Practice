@@ -18,6 +18,11 @@ public class SettingsController : MonoBehaviour
     [SerializeField] TextMeshProUGUI bgmValueText;
     [SerializeField] TextMeshProUGUI sfxValueText;
 
+    [Header("BGM 최대 음량 설정")]
+    [SerializeField, Range(-12f, 0f)]
+    [Tooltip("BGM 슬라이더가 100%일 때 적용할 최대 음량(dB)")]
+    float bgmMaxVolumeDb = -3f;
+
     const string MasterVolumeKey = "Audio.MasterVolume";
     const string BGMVolumeKey = "Audio.BGMVolume";
     const string SFXVolumeKey = "Audio.SFXVolume";
@@ -68,7 +73,7 @@ public class SettingsController : MonoBehaviour
                 float bgmVol = LoadVolume(BGMVolumeKey, 1.0f);
                 bgmSlider.value = bgmVol;
                 UpdateValueText(bgmSlider, bgmValueText);
-                SoundManager.Instance.SetBGMVolume(bgmVol);
+                ApplyBGMVolume(bgmVol);
                 bgmSlider.onValueChanged.AddListener(OnBGMVolumeChanged);
             }
             else
@@ -107,6 +112,17 @@ public class SettingsController : MonoBehaviour
         return Mathf.Clamp01(value);
     }
 
+    void ApplyBGMVolume(float sliderValue)
+    {
+        if(SoundManager.Instance == null) return;
+
+        // dB 값을 0~1 범위의 선형 음량값으로 변환
+        float maxVolume = Mathf.Pow(10f, bgmMaxVolumeDb / 20f);
+        // 슬라이더 값에 최대 음량 제한 적용
+        float finalVolume = Mathf.Clamp01(sliderValue) * maxVolume;
+        SoundManager.Instance.SetBGMVolume(finalVolume);
+    }
+
     void SaveVolume(string key, float value)
     {
         PlayerPrefs.SetFloat(key, value);
@@ -135,7 +151,7 @@ public class SettingsController : MonoBehaviour
         if (SoundManager.Instance == null) return;
 
         UpdateValueText(bgmSlider, bgmValueText);
-        SoundManager.Instance.SetBGMVolume(value);
+        ApplyBGMVolume(value);
         SaveVolume(BGMVolumeKey, value);
     }
 

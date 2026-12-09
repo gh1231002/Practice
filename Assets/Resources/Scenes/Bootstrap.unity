@@ -4635,6 +4635,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 40fb4d20d39a11c449455740f3565cbe, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlayerAudioController
+  footstepAudioData: {fileID: 11400000, guid: 2048f4716dc90bc4db34df619d4c69d4, type: 2}
+  footstepEventInterval: 0.08
+  minimumClipWeight: 0.5
 --- !u!114 &525513633
 MonoBehaviour:
   m_ObjectHideFlags: 0

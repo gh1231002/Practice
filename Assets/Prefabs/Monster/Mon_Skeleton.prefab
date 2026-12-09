@@ -249,6 +249,7 @@ GameObject:
   - component: {fileID: 661693886062561678}
   - component: {fileID: 3827158765879301312}
   - component: {fileID: 4327579681977875417}
+  - component: {fileID: 5273059395041124253}
   m_Layer: 10
   m_Name: Mon_Skeleton
   m_TagString: Monster
@@ -463,6 +464,20 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::MonsterHpUi
   HpBar: {fileID: 8704130081630230034}
   HpCanvas: {fileID: 4069038317902164063}
+--- !u!114 &5273059395041124253
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3387066584189948596}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a0731f6ab001954469e64d846a9dd1e1, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::MonsterAudioController
+  hitAudioData: {fileID: 11400000, guid: 8abdea37e6b58214887df538502da50d, type: 2}
+  minGlobalPlayInterval: 0.04
 --- !u!1 &3516481086254162243
 GameObject:
   m_ObjectHideFlags: 0

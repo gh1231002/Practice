@@ -12,5 +12,5 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e3959e38f77c9f640a072668be77f85a, type: 3}
   m_Name: StoneGolemHitAudioData
   m_EditorClassIdentifier: Assembly-CSharp::MonsterHitAudioData
-  hitClips: []
+  hitClip: {fileID: 8300000, guid: 058b8a5d2a8badc459c3f7f751129a1a, type: 3}
   volume: 1

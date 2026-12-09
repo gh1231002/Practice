@@ -134,6 +134,31 @@ public class Player_CC : MonoBehaviour, ITakeDamageWithReaction
         playerCombat.PlayWeaponParticles();
         playerAudio?.PlayWeaponSwing(playerCombat.CurrentWeaponData);
     }
+    
+    /// <summary>
+    /// 걷기 및 달리기 애니메이션의 발소리 이벤트를 전달합니다.
+    /// </summary>
+    public void OnFootstep(AnimationEvent evt)
+    {
+        if(playerAudio == null) return;
+        playerAudio.PlayFootstep(evt);
+    }
+    /// <summary>
+    /// 점프 시작 애니메이션의 효과음을 재생합니다.
+    /// </summary>
+    public void OnJumpStart()
+    {
+        if(playerAudio == null) return;
+        playerAudio.PlayJumpStart();
+    }
+    /// <summary>
+    /// 착지 애니메이션의 효과음을 재생합니다.
+    /// </summary>
+    public void OnLand()
+    {
+        if(playerAudio == null) return;
+        playerAudio.PlayLand();
+    }
 
     /// <summary>
     /// 씬 전환 직후 외부에서 플레이어 위치를 복원할 예정인지 설정한다.

@@ -56,7 +56,7 @@ public class MonsterAudioController : MonoBehaviour
             return;
         }
 
-        AudioClip clip = hitAudioData.GetRandomClip();
+        AudioClip clip = hitAudioData.HitClip;
         if (clip == null) return;
 
         lastGlobalHitSfxTime = Time.unscaledTime;

@@ -1,0 +1,100 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9f887a27536246941a19cdc123526583, type: 3}
+  m_Name: PlayerFootstepAudioData
+  m_EditorClassIdentifier: Assembly-CSharp::PlayerFootstepAudioData
+  surfaceAudioSets:
+  - surfaceType: 0
+    walkClips:
+    - {fileID: 8300000, guid: 9ea11a2d13d536e4e8441a0f5895995c, type: 3}
+    - {fileID: 8300000, guid: 203ac8b6f07070e4f93f1c1a6fff06c3, type: 3}
+    - {fileID: 8300000, guid: ac6649006dbee9e4685752e124111da7, type: 3}
+    - {fileID: 8300000, guid: f42914d98b070f741b2feee96a2988ee, type: 3}
+    runClips:
+    - {fileID: 8300000, guid: 9e68ea1ebd76aa44c8cfa5beb9850830, type: 3}
+    - {fileID: 8300000, guid: 1deb201b8bf8f89479323a74e421150b, type: 3}
+    - {fileID: 8300000, guid: 7c518e8469a403b4c981664ecb28a79a, type: 3}
+    - {fileID: 8300000, guid: 1f2844efbf7abf647ba3d75d510f823a, type: 3}
+    jumpStartClip: {fileID: 8300000, guid: 65d9836027675574b8d070c5718f99c7, type: 3}
+    landClip: {fileID: 8300000, guid: 7131d701ae015a54aa3d856feccd513f, type: 3}
+  - surfaceType: 1
+    walkClips:
+    - {fileID: 8300000, guid: 1f0199a4c6005ec4abbb302f71bc036d, type: 3}
+    - {fileID: 8300000, guid: 53e2adf2ac488ef46bb2b4074de9e363, type: 3}
+    - {fileID: 8300000, guid: a03a96c5d1e99b4409ddd79098abd9ab, type: 3}
+    - {fileID: 8300000, guid: 7187dc81f98b8be4eb97bfc4dd9a5abf, type: 3}
+    runClips:
+    - {fileID: 8300000, guid: ecd647025e0a3c04fbd5829fff509e09, type: 3}
+    - {fileID: 8300000, guid: 3bd1b93317b7a3a49b13011cdaa64d0b, type: 3}
+    - {fileID: 8300000, guid: 7b4b6eb734482064c8c1e5fd45d4d76c, type: 3}
+    - {fileID: 8300000, guid: fba95cafa5bba8649a7d269656e7317b, type: 3}
+    jumpStartClip: {fileID: 8300000, guid: 8420cf17e21d6354a98e6ef6d19dc9cc, type: 3}
+    landClip: {fileID: 8300000, guid: 3d8f480d252db9449b2f978284506f8e, type: 3}
+  - surfaceType: 2
+    walkClips:
+    - {fileID: 8300000, guid: 8e001351cd7065543a068386cde4c960, type: 3}
+    - {fileID: 8300000, guid: c41fb169b2991c247a5466e00faa6639, type: 3}
+    - {fileID: 8300000, guid: 76c66b3ae15685a45a334b0628d1edd1, type: 3}
+    - {fileID: 8300000, guid: cb9aa4db4b3a12147bf2fe3d88fee270, type: 3}
+    runClips:
+    - {fileID: 8300000, guid: 505a015d5525e0442ae4a62d5bac304d, type: 3}
+    - {fileID: 8300000, guid: 7ffe843b3b9c8d14792d912d39646105, type: 3}
+    - {fileID: 8300000, guid: 2802b1a72217c464ea0171ad67e835f7, type: 3}
+    - {fileID: 8300000, guid: 88da42c7018c0fa41870ccf17d13da9c, type: 3}
+    jumpStartClip: {fileID: 8300000, guid: 7d22997c3222c124d91d351ddc1c6ee4, type: 3}
+    landClip: {fileID: 8300000, guid: bb5ec83ccc5c69f43b31f100278bff91, type: 3}
+  volume: 1
+  terrainLayerMappings:
+  - terrainLayer: {fileID: 8574412962073106934, guid: c997c17aa360cb749a27932fe3bdfcce, type: 2}
+    surfaceType: 1
+  - terrainLayer: {fileID: 8574412962073106934, guid: 92e4c518ef5ba4f45aa43b62f45bf5ee, type: 2}
+    surfaceType: 1
+  - terrainLayer: {fileID: 8574412962073106934, guid: eb4ac0e2da23e7544b12d5b689802cde, type: 2}
+    surfaceType: 1
+  - terrainLayer: {fileID: 8574412962073106934, guid: 1b3dc7910a7365a47aa051b647797918, type: 2}
+    surfaceType: 1
+  - terrainLayer: {fileID: 8574412962073106934, guid: 73f0b5ac607c28d4696a6dd09a1de66a, type: 2}
+    surfaceType: 0
+  - terrainLayer: {fileID: 8574412962073106934, guid: ce833e94f7f7eea468b012546444cf0c, type: 2}
+    surfaceType: 0
+  - terrainLayer: {fileID: 8574412962073106934, guid: 3f6689c200ed3654db3702e8ebf529f1, type: 2}
+    surfaceType: 0
+  - terrainLayer: {fileID: 8574412962073106934, guid: 130d104513b29bd44ae9c5b3915f4134, type: 2}
+    surfaceType: 0
+  - terrainLayer: {fileID: 8574412962073106934, guid: bd1fcb10d2c5b5d4ba6e01a34e4735be, type: 2}
+    surfaceType: 0
+  - terrainLayer: {fileID: 8574412962073106934, guid: 0cbb01b61ed524a48a119d81aa262fed, type: 2}
+    surfaceType: 0
+  - terrainLayer: {fileID: 8574412962073106934, guid: d25c8def728088547ae6a1024dd9b481, type: 2}
+    surfaceType: 0
+  - terrainLayer: {fileID: 8574412962073106934, guid: 62f82665abc6fbf4e8f7fa058cbd8d6c, type: 2}
+    surfaceType: 0
+  - terrainLayer: {fileID: 8574412962073106934, guid: 795e383430200a14bb52726e97a0e7f4, type: 2}
+    surfaceType: 0
+  - terrainLayer: {fileID: 8574412962073106934, guid: a4f389caed25e6241b38ba88a286c911, type: 2}
+    surfaceType: 0
+  - terrainLayer: {fileID: 8574412962073106934, guid: d1685375fd84e62439c572449faa4657, type: 2}
+    surfaceType: 0
+  - terrainLayer: {fileID: 8574412962073106934, guid: a579e897aa6ba004ab0e04fa3053263a, type: 2}
+    surfaceType: 0
+  - terrainLayer: {fileID: 8574412962073106934, guid: b5fcb6edb24b4544dbcf0dad9462ee5b, type: 2}
+    surfaceType: 0
+  - terrainLayer: {fileID: 8574412962073106934, guid: ab8e7ac0b6c3eb240ae6db3e6178cca7, type: 2}
+    surfaceType: 0
+  - terrainLayer: {fileID: 8574412962073106934, guid: 431e0718b7a7ffa44a0e221c7e902268, type: 2}
+    surfaceType: 0
+  - terrainLayer: {fileID: 8574412962073106934, guid: 2d39dc6afba22c94ba34731bf4d29402, type: 2}
+    surfaceType: 0
+  - terrainLayer: {fileID: 8574412962073106934, guid: 091511b8c4f042c4082a4d5af73e92c7, type: 2}
+    surfaceType: 0
+  - terrainLayer: {fileID: 8574412962073106934, guid: 77857a113fbd076419060bda06f827b4, type: 2}
+    surfaceType: 0

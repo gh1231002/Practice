@@ -42,6 +42,16 @@ public class PlayerMovement : MonoBehaviour
     [SerializeField] float SlideSpeed;
 
     Vector3 GroundNormal = Vector3.zero;
+
+    // 현재 지면 판정 결과
+    Collider currentGroundCollider;
+    Vector3 currentGroundPoint;
+
+    // 마지막으로 정상적인 지면에 접촉했던 정보
+    // 점프 시작 효과음에서 사용한다.
+    Collider lastGroundCollider;
+    Vector3 lastGroundPoint;
+
     bool CheckSliding;
     CharacterController ContPlayer;
     Transform TrsMainCam;
@@ -62,7 +72,6 @@ public class PlayerMovement : MonoBehaviour
     bool isJump;
     bool isBackJump;
     bool isCanMove = true;
-    bool hasTeleportedBeforeStart;
 
     public bool IsCrouch => isCrouch;
     public bool IsRoll => isRoll;
@@ -76,6 +85,10 @@ public class PlayerMovement : MonoBehaviour
     public Vector3 StartPosition => StartPos;
     public Transform IkFootRoot => ikFootRoot;
     public float DampTimeValue => DampTime;
+    public Collider CurrentGroundCollider => currentGroundCollider;
+    public Vector3 CurrentGroundPoint => currentGroundPoint;
+    public Collider LastGroundCollider => lastGroundCollider;
+    public Vector3 LastGroundPoint => lastGroundPoint;
 
     private void Awake()
     {
@@ -114,7 +127,12 @@ public class PlayerMovement : MonoBehaviour
 
     public void Teleport(Vector3 pos, Quaternion rotation)
     {
-        hasTeleportedBeforeStart = true;
+        // 텔레포트 전 기존 바닥 재질 정보 초기화
+        currentGroundCollider = null;
+        currentGroundPoint = Vector3.zero;
+        lastGroundCollider = null;
+        currentGroundPoint = Vector3.zero;
+
         if (ContPlayer == null) ContPlayer = GetComponent<CharacterController>();
 
         if (ContPlayer != null)
@@ -359,22 +377,35 @@ public class PlayerMovement : MonoBehaviour
 
     private bool CheckGround()
     {
+        // 현재 지면 정보를 초기화한다.
+        currentGroundCollider = null;
+        currentGroundPoint = Vector3.zero;
+
         if (ContPlayer == null) ContPlayer = GetComponent<CharacterController>();
         if (ContPlayer == null) return false;
 
         float Radius = ContPlayer.radius;
         Vector3 Origin = transform.position + Vector3.up * Radius;
+
         if (Physics.SphereCast(Origin, Radius, Vector3.down,
             out RaycastHit Hit, RayDistance, GroundLayer))
         {
+            // 현재 충돌한 바닥 정보 저장
+            currentGroundCollider = Hit.collider;
+            currentGroundPoint = Hit.point;
+
             GroundNormal = Hit.normal;
             float SlopeAngle = Vector3.Angle(Vector3.up, GroundNormal);
+
             if (SlopeAngle > SlopeLimitAngle)
             {
                 CheckSliding = true;
                 return false;
             }
             CheckSliding = false;
+            // 정상적으로 걸을 수 있는 지면이라면 마지막 지면 정보 갱신
+            lastGroundCollider = Hit.collider;
+            lastGroundPoint = Hit.point;
             return true;
         }
 

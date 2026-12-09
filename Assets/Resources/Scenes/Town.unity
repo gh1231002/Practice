@@ -14467,6 +14467,9 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 4090075924308543576, guid: 04b1aae069b5df1498ab3a3583130702, type: 3}
       insertIndex: -1
       addedObject: {fileID: 1720311399}
+    - targetCorrespondingSourceObject: {fileID: 4090075924308543576, guid: 04b1aae069b5df1498ab3a3583130702, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1720311403}
   m_SourcePrefab: {fileID: 100100000, guid: 04b1aae069b5df1498ab3a3583130702, type: 3}
 --- !u!1001 &377078159
 PrefabInstance:
@@ -36667,7 +36670,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: a2c82edc2917eef459eeed952e0d123f, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::SceneAudioController
-  bgmClip: {fileID: 8300000, guid: b9b7c43619c072b4188a6daa422f47ee, type: 3}
+  bgmClip: {fileID: 8300000, guid: edaf83e4c2084b44b92006494ab9de87, type: 3}
   fadeDuration: 1
 --- !u!4 &844490203
 Transform:
@@ -44547,6 +44550,19 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 3713515648194286306, guid: 04b1aae069b5df1498ab3a3583130702, type: 3}
   m_PrefabInstance: {fileID: 2012823260}
   m_PrefabAsset: {fileID: 0}
+--- !u!114 &1004142950
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1004142942}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b6ff4815af917924682d7377c798c7cc, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::FootstepSurface
+  surfaceType: 2
 --- !u!1001 &1004464182
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -65808,6 +65824,19 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 3713515648194286306, guid: 04b1aae069b5df1498ab3a3583130702, type: 3}
   m_PrefabInstance: {fileID: 366788505}
   m_PrefabAsset: {fileID: 0}
+--- !u!114 &1720311403
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1720311395}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b6ff4815af917924682d7377c798c7cc, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::FootstepSurface
+  surfaceType: 2
 --- !u!1001 &1729392483
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -75672,6 +75701,9 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 4090075924308543576, guid: 04b1aae069b5df1498ab3a3583130702, type: 3}
       insertIndex: -1
       addedObject: {fileID: 1004142946}
+    - targetCorrespondingSourceObject: {fileID: 4090075924308543576, guid: 04b1aae069b5df1498ab3a3583130702, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1004142950}
   m_SourcePrefab: {fileID: 100100000, guid: 04b1aae069b5df1498ab3a3583130702, type: 3}
 --- !u!1 &2018658850 stripped
 GameObject:

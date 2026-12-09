@@ -12,5 +12,5 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e3959e38f77c9f640a072668be77f85a, type: 3}
   m_Name: SkeletonHitAudioData
   m_EditorClassIdentifier: Assembly-CSharp::MonsterHitAudioData
-  hitClips: []
+  hitClip: {fileID: 8300000, guid: b923164f9fb98ea47a26b11787a42d2d, type: 3}
   volume: 1

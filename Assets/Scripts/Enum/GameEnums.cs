@@ -100,5 +100,6 @@ public enum HitReactionType
 public enum PlayerFootStepType
 {
     Dirt,
-    Stone
+    Rock,
+    Wood,
 }

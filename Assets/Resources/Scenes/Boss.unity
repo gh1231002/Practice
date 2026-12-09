@@ -632,6 +632,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 111972935}
+  - component: {fileID: 111972936}
   m_Layer: 8
   m_Name: Stairs
   m_TagString: Ground
@@ -693,6 +694,19 @@ Transform:
   - {fileID: 750064358}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &111972936
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 111972934}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b6ff4815af917924682d7377c798c7cc, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::FootstepSurface
+  surfaceType: 1
 --- !u!1 &112976909
 GameObject:
   m_ObjectHideFlags: 0
@@ -4919,6 +4933,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 569682868}
+  - component: {fileID: 569682869}
   m_Layer: 8
   m_Name: Rock
   m_TagString: Ground
@@ -4991,6 +5006,19 @@ Transform:
   - {fileID: 894986305}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &569682869
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 569682867}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b6ff4815af917924682d7377c798c7cc, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::FootstepSurface
+  surfaceType: 1
 --- !u!1001 &571382980
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -7385,7 +7413,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: a2c82edc2917eef459eeed952e0d123f, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::SceneAudioController
-  bgmClip: {fileID: 8300000, guid: 1fb0258d8b56b9844bcba6d889d49393, type: 3}
+  bgmClip: {fileID: 8300000, guid: 3c49a4badd835ea4db2f49b6921ca60d, type: 3}
   fadeDuration: 1
 --- !u!4 &824944096
 Transform:
@@ -10440,7 +10468,7 @@ Transform:
   m_GameObject: {fileID: 1276068634}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -0.414, y: 0.909, z: -0.04}
+  m_LocalPosition: {x: -0.5, y: 1.5, z: 0.3}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
