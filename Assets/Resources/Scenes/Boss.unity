@@ -5799,7 +5799,7 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 671669737}
   serializedVersion: 2
-  m_LocalRotation: {x: 0.00017333911, y: 0.999745, z: 0.021023288, w: -0.008242997}
+  m_LocalRotation: {x: 0.019234633, y: -0.72633696, z: 0.02034285, w: 0.6867684}
   m_LocalPosition: {x: 212.11, y: 14.67, z: 14.81}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
@@ -8468,7 +8468,7 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 975679371}
   serializedVersion: 2
-  m_LocalRotation: {x: -0.016537389, y: 0.9831633, z: 0.11586294, w: 0.1403292}
+  m_LocalRotation: {x: 0.01600615, y: -0.7091015, z: 0.01610519, w: 0.70474076}
   m_LocalPosition: {x: 207.869, y: 12, z: 3.726}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
@@ -13357,7 +13357,7 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1763986054}
   serializedVersion: 2
-  m_LocalRotation: {x: 0.033904627, y: 0.9594988, z: -0.13192278, w: 0.24659464}
+  m_LocalRotation: {x: 0.03628672, y: -0.7434797, z: 0.040475015, w: 0.6665455}
   m_LocalPosition: {x: 194.04, y: 21.26, z: 22.5}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
@@ -15506,6 +15506,14 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::MonsterAudioController
   hitAudioData: {fileID: 11400000, guid: e6c5cffd8323a23479bd2df0ee3874c8, type: 2}
+  attackClip: {fileID: 0}
+  attackVolume: 1
+  footstepClip: {fileID: 8300000, guid: 72a008dce6d84d14aa2f20c47335dec4, type: 3}
+  footstepVolume: 1
+  minimumFootstepClipWeight: 0.5
+  footstepEventInterval: 0.08
+  roarClip: {fileID: 8300000, guid: a13fcbeccba70e942ba6bc28e66fd221, type: 3}
+  roarVolume: 1
   minGlobalPlayInterval: 0.04
 --- !u!1001 &2111685361
 PrefabInstance:

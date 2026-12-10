@@ -477,6 +477,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::MonsterAudioController
   hitAudioData: {fileID: 11400000, guid: 8abdea37e6b58214887df538502da50d, type: 2}
+  attackClip: {fileID: 8300000, guid: a855adc28462da242b189b5c2290a4d0, type: 3}
+  attackVolume: 1
   minGlobalPlayInterval: 0.04
 --- !u!1 &3516481086254162243
 GameObject:
