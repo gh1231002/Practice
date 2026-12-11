@@ -16,6 +16,12 @@ public class MonsterCombat : MonoBehaviour
 
     float currentAtkPower;
     float currentMotionValue;
+    MonsterAIController aiController;
+
+    private void Awake()
+    {
+        aiController = GetComponent<MonsterAIController>();
+    }
 
     /// <summary>
     /// AIController에서 초기화 시 호출
@@ -31,6 +37,9 @@ public class MonsterCombat : MonoBehaviour
     /// </summary>
     public void OnHitImpact(float damageMultiplier)
     {
+        // 사망 후 늦게 도착한 Animation Event는 피해 판정을 만들지 않습니다.
+        if (aiController != null && aiController.IsPlayerDeathLocked) return;
+
         // 몬스터 모션 계수 가져옴
         currentMotionValue = damageMultiplier;
 

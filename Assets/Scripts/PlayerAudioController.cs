@@ -10,6 +10,10 @@ public class PlayerAudioController : MonoBehaviour
     [Header("발소리 데이터")]
     [SerializeField] PlayerFootstepAudioData footstepAudioData;
 
+    [Header("피격 사운드")]
+    [SerializeField] AudioClip hitClip;
+    [SerializeField, Range(0f, 1f)] float hitVolume = 1f;
+
     [Header("발소리 중복 재생 방지")]
     [Tooltip("Blend Tree에서 여러 Animation Event가 발생할 때 중복 재생을 방지합니다.")]
     [SerializeField, Min(0f)] float footstepEventInterval = 0.08f;
@@ -18,6 +22,7 @@ public class PlayerAudioController : MonoBehaviour
     [SerializeField, Range(0f, 1f)] float minimumClipWeight = 0.5f;
 
     PlayerMovement playerMovement;
+    PlayerHealthController playerHealth;
 
     float lastFootstepTime = float.NegativeInfinity;
     AudioClip lastFootstepClip;
@@ -25,6 +30,33 @@ public class PlayerAudioController : MonoBehaviour
     private void Awake()
     {
         playerMovement = GetComponent<PlayerMovement>();
+        playerHealth = GetComponent<PlayerHealthController>();
+    }
+
+    private void OnEnable()
+    {
+        if(playerHealth == null) playerHealth = GetComponent<PlayerHealthController>();
+        if(playerHealth != null)
+        {
+            playerHealth.OnDamageApplied -= PlayHitClip;
+            playerHealth.OnDamageApplied += PlayHitClip;
+        }
+    }
+    private void OnDisable()
+    {
+        if(playerHealth != null)
+        {
+            playerHealth.OnDamageApplied -= PlayHitClip;
+        }
+    }
+    
+    /// <summary>
+    /// 플레이어에게 실제 피해가 적용되었을 때 피격음 재생합니다.
+    /// </summary>
+    private void PlayHitClip()
+    {
+        if(hitClip == null || SoundManager.Instance == null) return;
+        SoundManager.Instance.PlaySFX(hitClip, hitVolume);
     }
 
     /// <summary>

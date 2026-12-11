@@ -50,6 +50,20 @@ public class Player_CC : MonoBehaviour, ITakeDamageWithReaction
     public event Action OffDialogue;
     public event Action OnHeal;
 
+    // 사망 처리 중복 실행 방지 플래그
+    bool hasHandledDeath;
+
+    // 사망 애니메이션 종료 중복 실행 방지 플래그
+    bool hasDeathAnimationFinished;
+
+    // 사망 애니메이션이 정상적으로 종료되었을 때 외부 시스템에 알리는 이벤트
+    // UiManager 또는 GameOver 시스템이 구독할 예정이다.
+    public event Action DeathAnimationCompleted;
+
+    // 사망 처리가 시작되었을 때 외부 시스템에 알리는 이벤트
+    // 사망 애니메이션 길이에 관계없이 동일한 시점에 HUD 숨김, UI 정리 등이 수행된다.
+    public event Action DeathStarted;
+
     // 대화창이 아닌 기능형 오브젝트(강화기 등) 상호작용 전용 액션
     public Action CustomInteractAction;
 
@@ -205,6 +219,40 @@ public class Player_CC : MonoBehaviour, ITakeDamageWithReaction
         // CharacterController 사용 시 물리가 튀는 것 방지
         playerMovement?.SetInputState(canMove);
     }
+
+    /// <summary>
+    /// Retry 이후 사망 동작과 비활성화했던 모든 Player 입력을 복원합니다.
+    /// 무기, 전투 모드, 인벤토리 등 진행 데이터는 초기화하지 않습니다.
+    /// </summary>
+    public void ResetForRetry()
+    {
+        if (playerHealth == null) TryGetComponent(out playerHealth);
+        if (playerMovement == null) TryGetComponent(out playerMovement);
+        if (playerCombat == null) TryGetComponent(out playerCombat);
+        if (Anim == null) Anim = GetComponent<Animator>();
+
+        hasHandledDeath = false;
+        hasDeathAnimationFinished = false;
+        isAttack = false;
+        isInteract = false;
+        isDialogue = false;
+        playerHealth?.ResetForRetry();
+        playerMovement?.ResetForRetry();
+        playerCombat?.ResetForRetry();
+
+        if (Anim != null)
+        {
+            Anim.applyRootMotion = false;
+            Anim.ResetTrigger("Die");
+            Anim.Rebind();
+            Anim.Update(0f);
+        }
+
+        // OffInputAction은 이동 외의 공격·상호작용·시점 입력도 끄므로 모두 다시 켭니다.
+        OnInputAction();
+        // Loading 화면이 사라지고 LoadingSceneManager가 승인할 때까지 실제 이동은 막아 둡니다.
+        playerMovement?.SetInputState(false);
+    }
     /// <summary>
     /// 체력 회복 함수
     /// </summary>
@@ -278,17 +326,57 @@ public class Player_CC : MonoBehaviour, ITakeDamageWithReaction
 
     private void HandleDeath()
     {
+        // 사망 처리가 이미 한 번 실행되었다면 중복 실행 방지를 위해 종료
+        if (hasHandledDeath) return;
+        hasHandledDeath = true;
+
+        // 사망 처리가 시작되었음을 알림 (중복 실행 방지 플래그로 한 번만 발생)
+        DeathStarted?.Invoke();
+
+        // 사망 애니메이션 종료 플래그 리셋: 새로운 사망 시 애니메이션 종료 이벤트가 다시 발생할 수 있도록 함
+        hasDeathAnimationFinished = false;
+
         if (Anim == null) Anim = GetComponent<Animator>();
         if (Anim == null) return;
 
         ResetAni();
         Anim.SetTrigger("Die");
+
+        // 사망 후 루트모션이 잔류하여 캐릭터가 의도치 않게 이동하는 것을 방지
+        Anim.applyRootMotion = false;
+
+        // 모든 플레이어 입력 (이동, 점프, 구르기, 앉기, 공격, 상호작용 등) 비활성화
+        OffInputAction();
+
+        // 이동 관련 진행 중인 동작 (점프, 구르기, 앉기 등) 정리
+        playerMovement?.HandleDeath();
+
+        // 공격 입력 및 콤보 처리 정리
+        playerCombat?.HandleDeath();
     }
 
     private void HandleNormalHit()
     {
         if (Anim == null) Anim = GetComponent<Animator>();
         Anim?.SetTrigger("Small Hit");
+    }
+
+    /// <summary>
+    /// 사망 애니메이션의 마지막 프레임에서 Animation Event로 호출된다.
+    /// 사망 애니메이션이 정상적으로 종료되었음을 기록하고 DeathAnimationCompleted 이벤트를 발생시킨다.
+    /// 실제 사망 상태가 아니거나 이미 종료 이벤트가 발생했다면 중복 실행을 방지하기 위해 무시한다.
+    /// </summary>
+    public void OnDeathAnimationFinished()
+    {
+        // 실제 사망 상태가 아니라면 애니메이션 종료 이벤트를 처리하지 않음
+        if (playerHealth == null || !playerHealth.IsDeath) return;
+
+        // 이미 사망 애니메이션 종료 이벤트가 발생했다면 중복 실행 방지
+        if (hasDeathAnimationFinished) return;
+        hasDeathAnimationFinished = true;
+
+        // 외부 시스템(UiManager, GameOver 시스템 등)에 사망 애니메이션 종료를 알림
+        DeathAnimationCompleted?.Invoke();
     }
 
     void Start()

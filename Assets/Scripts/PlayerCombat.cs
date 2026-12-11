@@ -405,6 +405,33 @@ public class PlayerCombat : MonoBehaviour
     }
 
     /// <summary>
+    /// 사망 시 진행 중인 공격 및 콤보 처리를 정리한다.
+    /// 새로운 공격 입력이 들어올 수 없도록 콤보 가능 상태를 해제하고,
+    /// 활성화된 공격 판정 타입을 none으로 변경해 추가 공격 판정이 실행되지 않도록 한다.
+    /// </summary>
+    public void HandleDeath()
+    {
+        // 콤보 입력 가능 상태를 해제해 사망 후 콤보 연계가 이어지지 않도록 한다.
+        CanCombo = false;
+
+        // 현재 활성화된 공격 판정 타입을 none으로 변경해
+        // PlayerAttackCheck()에서 추가 공격 판정이 실행되지 않도록 한다.
+        CurrentHitType = HitCheckType.none;
+    }
+
+    /// <summary>Retry 후 진행 중이던 공격 판정과 콤보 상태만 초기화합니다.</summary>
+    public void ResetForRetry()
+    {
+        CanCombo = false;
+        CurrentHitType = HitCheckType.none;
+        CurrentMotionValue = 0f;
+        HitTartgetList.Clear();
+        LastlmbTime = -999f;
+        LastRmbTime = -888f;
+        SetAttackInputEnabled(true);
+    }
+
+    /// <summary>
     /// 무기 장착 상태 변경 시 실행되는 이벤트 함수 (개별 인스턴스 기준)
     /// </summary>
     private void WeaponEquipChanged(InventoryItemInstance oldWeapon, InventoryItemInstance newWeapon)

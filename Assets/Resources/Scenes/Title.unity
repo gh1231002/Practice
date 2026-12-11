@@ -6624,7 +6624,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 6434587844811660641, guid: 972eba5a053c167489e1c0ca1bb7e262, type: 3}
       propertyPath: bgmMaxVolumeDb
-      value: -10
+      value: -5
       objectReference: {fileID: 0}
     - target: {fileID: 8355911503004154599, guid: 972eba5a053c167489e1c0ca1bb7e262, type: 3}
       propertyPath: m_AnchorMax.x

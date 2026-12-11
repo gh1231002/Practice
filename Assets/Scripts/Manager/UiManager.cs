@@ -39,6 +39,8 @@ public class UiManager : MonoBehaviour
     [SerializeField] Button BtnSetting;
     [SerializeField] Button BtnSave;
     [SerializeField] Button BtnEndGame;
+    [SerializeField] Button BtnRetry;
+    [SerializeField] Button BtnReturnToTitle;
 
     [SerializeField] InputActionProperty IapCursor;
     [SerializeField] InputActionProperty IapCharacterInfo;
@@ -47,6 +49,11 @@ public class UiManager : MonoBehaviour
     [SerializeField] InputActionProperty IapCancel;
 
     [SerializeField] CanvasGroup FadeCanvasGroup;
+
+    [Header("사망 UI")]
+    [SerializeField] GameObject HUD;
+    [SerializeField] GameObject Quickslot;
+    [SerializeField] GameObject GameOverPanel;
 
     [Header("Boss Ui")]
     [SerializeField] BossHpBarUi bossHpBarUi;
@@ -71,6 +78,11 @@ public class UiManager : MonoBehaviour
     bool isCursorLock;
     bool isInventory;
     bool isShop;
+
+    // 사망 UI 정리 중인지 추적하는 플래그
+    // true이면 일반 UI 입력으로 인한 패널 열기 및 OnUiStateChanged(false)를 차단해
+    // 플레이어 입력이 다시 활성화되는 것을 방지합니다.
+    bool isDeathUI = false;
 
     // UI 페이드 코루틴이 진행 중인지 추적하여 중복 실행을 방지합니다.
     // LoadingSceneManager의 공통 잠금과는 별개의 상태로, UI 페이드 전용입니다.
@@ -109,6 +121,17 @@ public class UiManager : MonoBehaviour
 
         InputSystem.onActionChange += SaveDevice;
         Player.OnDialogue += StartDialoguePanel;
+
+        // 사망 시작 이벤트 구독 (중복 구독 방지)
+        if (Player != null)
+        {
+            Player.DeathStarted -= OnPlayerDeathStarted;
+            Player.DeathStarted += OnPlayerDeathStarted;
+
+            // 사망 애니메이션 종료 이벤트 구독 (중복 구독 방지)
+            Player.DeathAnimationCompleted -= OnPlayerDeathAnimationCompleted;
+            Player.DeathAnimationCompleted += OnPlayerDeathAnimationCompleted;
+        }
     }
 
     private void OnDestroy()
@@ -119,7 +142,14 @@ public class UiManager : MonoBehaviour
             Instance = null;
         }
         InputSystem.onActionChange -= SaveDevice;
-        if(Player != null) Player.OnDialogue -= StartDialoguePanel;
+        if(Player != null)
+        {
+            Player.OnDialogue -= StartDialoguePanel;
+            Player.DeathStarted -= OnPlayerDeathStarted;
+            Player.DeathAnimationCompleted -= OnPlayerDeathAnimationCompleted;
+        }
+        if (BtnRetry != null) BtnRetry.onClick.RemoveListener(RetryCurrentScene);
+        if (BtnReturnToTitle != null) BtnReturnToTitle.onClick.RemoveListener(ReturnToTitleFromGameOver);
     }
 
     private void OnSceneLoaded(Scene scene, LoadSceneMode mode)
@@ -172,6 +202,7 @@ public class UiManager : MonoBehaviour
         EnhancementPanel.SetActive(false);
         BossInfoGroup.SetActive(false);
         EscPanel.SetActive(false);
+        GameOverPanel.SetActive(false);
         FadeCanvasGroup.gameObject.SetActive(false);
         FadeCanvasGroup.alpha = 0f;
 
@@ -193,6 +224,24 @@ public class UiManager : MonoBehaviour
         BtnSetting.onClick.AddListener(SettingButton);
         BtnSave.onClick.AddListener(SaveButtton);
         BtnEndGame.onClick.AddListener(EndGameButton);
+        if (BtnRetry != null)
+        {
+            BtnRetry.onClick.RemoveListener(RetryCurrentScene);
+            BtnRetry.onClick.AddListener(RetryCurrentScene);
+        }
+        else
+        {
+            Debug.LogWarning("[UiManager] Inspector에서 Retry 버튼을 연결해야 합니다.", this);
+        }
+        if (BtnReturnToTitle != null)
+        {
+            BtnReturnToTitle.onClick.RemoveListener(ReturnToTitleFromGameOver);
+            BtnReturnToTitle.onClick.AddListener(ReturnToTitleFromGameOver);
+        }
+        else
+        {
+            Debug.LogWarning("[UiManager] Inspector에서 Return to Title 버튼을 연결해야 합니다.", this);
+        }
     }
     // 숏컷 및 디바이스 관리
     public void UpdateAllShortcutText()
@@ -376,6 +425,10 @@ public class UiManager : MonoBehaviour
 
     private void Update()
     {
+        // 사망 UI 모드에서는 일반 UI 입력(ESC, 인벤토리, 캐릭터 정보, 상점 등)으로
+        // 새로운 패널이 열리는 것을 방지합니다.
+        if (isDeathUI) return;
+
         OnOffCursor();
         if(IapCharacterInfo.action.WasPressedThisFrame())
         {
@@ -603,6 +656,15 @@ public class UiManager : MonoBehaviour
         }
         StartCoroutine(FadeOutAndLoad(SceneName.Title.ToString(), Vector3.zero, false));
     }
+
+    private void ReturnToTitleFromGameOver()
+    {
+        if (LoadingSceneManager.IsTransitioning || isFadeRunning) return;
+
+        if (BtnReturnToTitle != null) BtnReturnToTitle.interactable = false;
+        GameOverPanel?.SetActive(false);
+        ReturnToTitleScene();
+    }
     /// <summary>
     /// 컷신 종료 시 씬의 보스 MonsterStats를 받아 UI와 연동합니다.
     /// </summary>
@@ -673,11 +735,175 @@ public class UiManager : MonoBehaviour
         // Esc 패널 열기
         OpenEscPanel();
     }
+
+    /// <summary>
+    /// 사망 시작 이벤트에 반응해 HUD, Quickslot, 열려 있는 Window 패널을 정리합니다.
+    /// Player_CC.DeathStarted 이벤트에서 호출됩니다.
+    /// </summary>
+    private void OnPlayerDeathStarted()
+    {
+        // 사망 UI 모드 진입: 일반 UI 입력으로 인한 패널 열기 및 입력 재활성화를 차단
+        isDeathUI = true;
+
+        // HUD와 Quickslot 비활성화 (부모 그룹 비활성화로 내부 UI도 함께 숨김)
+        HUD?.SetActive(false);
+        Quickslot?.SetActive(false);
+
+        // 모든 Window 패널 정리
+        CloseAllPanels();
+
+        // GameOverPanel 버튼 입력을 위해 커서 잠금 해제 및 표시
+        Cursor.lockState = CursorLockMode.None;
+        Cursor.visible = true;
+    }
+
+    /// <summary>
+    /// 사망 애니메이션 종료 이벤트에 반응해 GameOverPanel을 표시합니다.
+    /// Player_CC.DeathAnimationCompleted 이벤트에서 호출됩니다.
+    /// </summary>
+    private void OnPlayerDeathAnimationCompleted()
+    {
+        // 이미 GameOverPanel이 표시되어 있다면 중복 표시 방지
+        if (GameOverPanel != null && GameOverPanel.activeSelf) return;
+
+        // GameOverPanel이 연결되지 않았다면 오류 없이 종료
+        if (GameOverPanel == null) return;
+
+        // 사망 애니메이션이 종료된 후 GameOverPanel을 활성화합니다.
+        // 이 패널은 Overlay 그룹에 속하므로 PanelList에 추가하지 않으며,
+        // OpenPanel()을 경유하지 않아 일반 UI 입력 및 커서 상태 관리에 영향을 주지 않습니다.
+        GameOverPanel.SetActive(true);
+    }
+
+    /// <summary>현재 게임 씬의 진입 위치로 Retry를 요청합니다.</summary>
+    public void RetryCurrentScene()
+    {
+        if (LoadingSceneManager.IsTransitioning || isFadeRunning || Player == null) return;
+
+        string sceneName = SceneManager.GetActiveScene().name;
+        if (string.IsNullOrWhiteSpace(sceneName) || sceneName == "Loading" || sceneName == SceneName.Title.ToString()) return;
+
+        Vector3 position;
+        Quaternion rotation;
+        if (!LoadingSceneManager.TryGetRetryEntry(sceneName, out position, out rotation))
+        {
+            PlayerMovement movement = Player.GetComponent<PlayerMovement>();
+            position = movement != null ? movement.StartPosition : Player.transform.position;
+            rotation = Player.transform.rotation;
+        }
+
+        StartCoroutine(FadeAndRetry(sceneName, position, rotation));
+    }
+
+    private IEnumerator FadeAndRetry(string sceneName, Vector3 position, Quaternion rotation)
+    {
+        isFadeRunning = true;
+        if (FadeCanvasGroup != null)
+        {
+            FadeCanvasGroup.gameObject.SetActive(true);
+            float timer = 0f;
+            const float fadeDuration = 0.3f;
+            while (timer < fadeDuration)
+            {
+                timer += Time.unscaledDeltaTime;
+                FadeCanvasGroup.alpha = Mathf.Lerp(0f, 1f, timer / fadeDuration);
+                yield return null;
+            }
+            FadeCanvasGroup.alpha = 1f;
+        }
+
+        // GameOver UI는 DDOL이라 목적지 씬으로 넘어가기 전에 명시적으로 정리합니다.
+        GameOverPanel?.SetActive(false);
+        isDeathUI = false;
+        PanelList.Clear();
+        isHolding = false;
+        isCursorLock = false;
+        isStatPanel = false;
+        isInventory = false;
+        isShop = false;
+        isChoice = false;
+        Cursor.lockState = CursorLockMode.Locked;
+        Cursor.visible = false;
+
+        LoadingSceneManager.LoadSceneForRetry(sceneName, position, rotation);
+        isFadeRunning = false;
+    }
+
+    /// <summary>Retry 목적지에 도착한 뒤 DDOL UI의 사망 모드를 해제합니다.</summary>
+    public void CompleteRetry()
+    {
+        isDeathUI = false;
+        GameOverPanel?.SetActive(false);
+        HUD?.SetActive(true);
+        Quickslot?.SetActive(true);
+        PanelList.Clear();
+        isHolding = false;
+        isCursorLock = false;
+        isStatPanel = false;
+        isInventory = false;
+        isShop = false;
+        isChoice = false;
+        Cursor.lockState = CursorLockMode.Locked;
+        Cursor.visible = false;
+        isFadeRunning = false;
+    }
+
+    /// <summary>
+    /// PanelList에 등록된 모든 패널을 닫고 목록을 비웁니다.
+    /// EscPanel인 경우 Time.timeScale을 복구하고, SettingsController인 경우 오디오 설정을 저장합니다.
+    /// PanelList에 등록되지 않은 DialogueUi와 ChoiceUi도 함께 정리합니다.
+    /// </summary>
+    private void CloseAllPanels()
+    {
+        // PanelList에 등록된 모든 패널을 역순으로 닫음
+        while (PanelList.Count > 0)
+        {
+            int lastIndex = PanelList.Count - 1;
+            GameObject panel = PanelList[lastIndex];
+
+            // EscPanel인 경우 멈췄던 시간을 복구
+            if (panel == EscPanel)
+            {
+                Time.timeScale = 1f;
+            }
+
+            // SettingsController인 경우 오디오 설정값을 디스크에 저장
+            var settingsController = panel.GetComponent<SettingsController>();
+            if (settingsController != null)
+            {
+                settingsController.SaveAudioSettings();
+            }
+
+            panel.SetActive(false);
+            PanelList.RemoveAt(lastIndex);
+        }
+
+        // PanelList에 등록되지 않은 DialogueUi와 ChoiceUi도 함께 닫음
+        if (DialogueUi != null && DialogueUi.activeSelf)
+        {
+            DialogueUi.SetActive(false);
+        }
+        if (ChoiceUi != null && ChoiceUi.activeSelf)
+        {
+            ChoiceUi.SetActive(false);
+        }
+
+        // 내부 상태 플래그를 실제 UI 상태와 일치하도록 정리
+        isStatPanel = false;
+        isInventory = false;
+        isShop = false;
+        isChoice = false;
+    }
+
     /// <summary>
     /// 열린 UI 패널 및 대화창 상태에 맞춰 마우스 커서 및 플레이어 입력 제어
     /// </summary>
     private void RefreshCursorState()
     {
+        // 사망 UI 모드에서는 플레이어 입력을 재활성화하지 않음
+        // OnUiStateChanged(false)가 호출되면 Player_CC의 입력이 다시 허용되므로 차단
+        if (isDeathUI) return;
+
         // 열려있는 창이 있다면 커서 보이게, 0개라면 커서 숨기기
         bool hasOpenPanel = PanelList.Count > 0;
         isCursorLock = hasOpenPanel;

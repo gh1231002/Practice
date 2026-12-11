@@ -48,6 +48,26 @@ public class BossCutsceneManager : MonoBehaviour
         hasStartCutscene = true;
     }
 
+    /// <summary>
+    /// Boss Retry에서는 등장 연출의 끝 프레임을 적용한 뒤 기존 전투 시작 처리를 실행합니다.
+    /// Timeline 신호에만 의존하지 않고 IntroFinished가 담당하던 UI·출구·AI 준비도 함께 수행합니다.
+    /// </summary>
+    public void StartRetryBattle()
+    {
+        if (!LoadingSceneManager.IsRetryEntryFor(gameObject.scene.name)) return;
+
+        if (timeLineDirector != null)
+        {
+            timeLineDirector.time = timeLineDirector.duration;
+            timeLineDirector.Evaluate();
+            timeLineDirector.Pause();
+        }
+
+        hasStartCutscene = true;
+        IntroFinished();
+        LoadingSceneManager.ClearRetryEntry();
+    }
+
     public void StartBossDebugTest()
     {
         // 이미 컷신 또는 전투 시작 절차가 진행되었다면 중복 실행하지 않는다.
@@ -101,6 +121,11 @@ public class BossCutsceneManager : MonoBehaviour
             bossRestrictedArea.SetActive(true);
 
         Transform battleTarget = null;
+        GameObject playerObject = GameObject.FindWithTag("Player");
+        PlayerHealthController playerHealth = playerObject != null
+            ? playerObject.GetComponent<PlayerHealthController>()
+            : null;
+        bool isPlayerDead = playerHealth != null && playerHealth.IsDeath;
 
         // 디버그 테스트라면 Inspector에 지정한 테스트 대상을 사용한다.
         if (isDebugTest)
@@ -110,16 +135,14 @@ public class BossCutsceneManager : MonoBehaviour
         else
         {
             // 일반 전투라면 Player 태그가 지정된 오브젝트를 찾는다.
-            GameObject obj = GameObject.FindWithTag("Player");
-
-            if (obj != null)
+            if (playerObject != null)
             {
-                battleTarget = obj.transform;
+                battleTarget = playerObject.transform;
             }
         }
 
         // 보스 AI에 전투 대상을 전달하고 전투를 시작한다.
-        if (aIController != null)
+        if (!isPlayerDead && aIController != null)
         {
             aIController.StartBossBattle(battleTarget);
         }

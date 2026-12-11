@@ -14,6 +14,14 @@ public class BossCutsceneTrigger : MonoBehaviour
         {
             hasTriggered = true;
 
+            // Boss Retry는 이미 등장 Timeline 마지막 상태를 준비하므로 다시 재생하지 않습니다.
+            if (LoadingSceneManager.IsRetryEntryFor(gameObject.scene.name))
+            {
+                Collider retryTrigger = GetComponent<Collider>();
+                if (retryTrigger != null) retryTrigger.enabled = false;
+                return;
+            }
+
             if (cutsceneManager != null)
             {
                 cutsceneManager.StartBossCutscene();

@@ -1,4 +1,3 @@
-using Unity.Cinemachine;
 using UnityEngine;
 
 /// <summary>
@@ -16,6 +15,10 @@ public class MonsterAudioController : MonoBehaviour
     [Header("이동 발소리")]
     [SerializeField] AudioClip footstepClip;
     [SerializeField, Range(0f, 1f)] float footstepVolume = 1f;
+
+    [Header("착지 소리")]
+    [SerializeField] AudioClip landClip;
+    [SerializeField, Range(0f, 1f)] float landVolume = 1f;
 
     [Header("발소리 중복 재생 방지")]
     [SerializeField, Range(0f, 1f)] float minimumFootstepClipWeight = 0.5f;
@@ -36,10 +39,14 @@ public class MonsterAudioController : MonoBehaviour
     float lastFootstepTime = float.NegativeInfinity;
 
     MonsterStats monsterStats;
+    MonsterAIController monsterAI;
+    BossAIController bossAI;
 
     private void Awake()
     {
         TryGetComponent(out monsterStats);
+        TryGetComponent(out monsterAI);
+        TryGetComponent(out bossAI);
     }
 
     private void OnEnable()
@@ -70,6 +77,10 @@ public class MonsterAudioController : MonoBehaviour
     /// </summary>
     public void PlayAttackClip()
     {
+        // 일반 몬스터와 보스의 사망 잠금을 각각 확인해 공격음 Animation Event를 차단합니다.
+        if ((monsterAI != null && monsterAI.IsPlayerDeathLocked) ||
+            (bossAI != null && bossAI.IsPlayerDeathLocked)) return;
+
         if(attackClip == null || SoundManager.Instance == null) return;
         SoundManager.Instance.PlaySFXAtPosition(attackClip, transform.position, attackVolume);
     }
@@ -90,6 +101,15 @@ public class MonsterAudioController : MonoBehaviour
         lastFootstepTime = Time.unscaledTime;
 
         SoundManager.Instance.PlaySFXAtPosition(footstepClip, transform.position, footstepVolume);
+    }
+
+    /// <summary>
+    /// 착지 애니메이션에서 발이 지면에 닿는 프레임에 호출합니다.
+    /// </summary>
+    public void PlayLandClip()
+    {
+        if(landClip == null || SoundManager.Instance == null) return;
+        SoundManager.Instance.PlaySFXAtPosition(landClip, transform.position, landVolume);
     }
 
     /// <summary>

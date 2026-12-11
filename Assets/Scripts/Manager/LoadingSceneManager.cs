@@ -18,6 +18,12 @@ public class LoadingSceneManager : MonoBehaviour
     static bool shouldApplyRotation;
     static bool loadBootstrapForEntry;
     static bool isNewGameEntry;
+    // Retry 정보는 Loading 씬을 거쳐도 유지되어야 하므로 정적 상태로 전달합니다.
+    private static string retrySceneName;
+    private static string retryEntrySceneName;
+    private static Vector3 retryEntryPosition;
+    private static Quaternion retryEntryRotation = Quaternion.identity;
+    private static bool hasRetryEntryPosition;
 
     private const string BootstrapSceneName = "Bootstrap";
     private bool isLoadingCoroutineRunning;
@@ -41,6 +47,36 @@ public class LoadingSceneManager : MonoBehaviour
     /// 현재 씬 전환 잠금이 활성화되어 있는지 반환합니다.
     /// </summary>
     public static bool IsTransitioning => lockOwnerId.HasValue;
+
+    public static bool IsRetryEntryFor(string sceneName) => retrySceneName == sceneName;
+
+    public static bool TryGetRetryEntry(string sceneName, out Vector3 position, out Quaternion rotation)
+    {
+        bool isValid = hasRetryEntryPosition && retryEntrySceneName == sceneName;
+        position = retryEntryPosition;
+        rotation = retryEntryRotation;
+        return isValid;
+    }
+
+    public static void ClearRetryEntry() => retrySceneName = null;
+
+    private static void ResetSessionTransferStateAfterTitleLoad()
+    {
+        // 타이틀 씬과 New Game/Continue 초기화가 전달 값을 모두 소비한 뒤 정리합니다.
+        NextSceneName = null;
+        targetPos = Vector3.zero;
+        targetRotation = Quaternion.identity;
+        shouldTeleport = false;
+        shouldApplyRotation = false;
+        loadBootstrapForEntry = false;
+        isNewGameEntry = false;
+        retrySceneName = null;
+        retryEntrySceneName = null;
+        retryEntryPosition = Vector3.zero;
+        retryEntryRotation = Quaternion.identity;
+        hasRetryEntryPosition = false;
+        Player_CC.SetPendingExternalTeleport(false);
+    }
 
     /// <summary>
     /// 씬 전환 잠금을 획득하려 시도합니다.
@@ -177,6 +213,7 @@ public class LoadingSceneManager : MonoBehaviour
     /// <param name="pos"></param>
     public static void LoadScene(string sceneName, Vector3 pos)
     {
+        retrySceneName = null;
         // 잠금이 이미 걸려 있으면 추가 요청을 무시하고 기존 목적지 정보를 유지합니다.
         int lockId;
         if (!TryAcquireTransitionLock(out lockId))
@@ -228,6 +265,17 @@ public class LoadingSceneManager : MonoBehaviour
     /// </summary>
     public static void LoadScene(string sceneName, Vector3 pos, Quaternion rotation)
     {
+        LoadSceneWithRotation(sceneName, pos, rotation, false);
+    }
+
+    /// <summary>GameOver Retry를 기존 Loading 씬 전환 구조로 실행합니다.</summary>
+    public static void LoadSceneForRetry(string sceneName, Vector3 pos, Quaternion rotation)
+    {
+        LoadSceneWithRotation(sceneName, pos, rotation, true);
+    }
+
+    private static void LoadSceneWithRotation(string sceneName, Vector3 pos, Quaternion rotation, bool isRetry)
+    {
         // 잠금이 이미 걸려 있으면 추가 요청을 무시하고 기존 목적지 정보를 유지합니다.
         int lockId;
         if (!TryAcquireTransitionLock(out lockId))
@@ -237,6 +285,7 @@ public class LoadingSceneManager : MonoBehaviour
 
         loadBootstrapForEntry = false;
         isNewGameEntry = false;
+        retrySceneName = isRetry ? sceneName : null;
         NextSceneName = sceneName;
         targetPos = pos;
         targetRotation = rotation;
@@ -281,6 +330,7 @@ public class LoadingSceneManager : MonoBehaviour
     /// <param name="sceneName"></param>
     public static void LoadScene(string sceneName)
     {
+        retrySceneName = null;
         // 잠금이 이미 걸려 있으면 추가 요청을 무시하고 기존 목적지 정보를 유지합니다.
         int lockId;
         if (!TryAcquireTransitionLock(out lockId))
@@ -378,6 +428,7 @@ public class LoadingSceneManager : MonoBehaviour
         }
 
         NextSceneName = sceneName;
+        retrySceneName = null;
         targetPos = pos;
         targetRotation = rotation;
         shouldTeleport = teleport;
@@ -674,6 +725,29 @@ public class LoadingSceneManager : MonoBehaviour
         yield return null;
 
         // 새 게임 최초 진입 시 모든 초기화와 위치 확정 후, 페이드 아웃 및 입력 활성화 전에 1회 자동 저장한다.
+        // 씬 진입 위치 처리가 끝난 실제 Transform을 저장해 사망 위치가 Retry 기준이 되지 않게 합니다.
+        if (player != null && !isTitleScene)
+        {
+            retryEntrySceneName = NextSceneName;
+            retryEntryPosition = player.transform.position;
+            retryEntryRotation = player.transform.rotation;
+            hasRetryEntryPosition = true;
+        }
+
+        if (IsRetryEntryFor(NextSceneName) && player != null)
+        {
+            // 목적지 AI가 초기화될 때 사망 상태를 보고 잠기지 않도록 목적지 로드 후 복구합니다.
+            player.ResetForRetry();
+            if (UiManager.Instance != null) UiManager.Instance.CompleteRetry();
+
+            if (NextSceneName != "Boss") ClearRetryEntry();
+        }
+        else if (IsRetryEntryFor(NextSceneName))
+        {
+            Debug.LogError($"[LoadingSceneManager] Retry 대상 씬 '{NextSceneName}'에서 Player를 찾지 못해 Retry 상태를 정리합니다.");
+            ClearRetryEntry();
+        }
+
         TryAutoSaveOnNewGameEntry(player, nextScene, isTitleScene);
 
         // 로딩 화면 페이드 아웃 후 로딩 씬 제거
@@ -700,6 +774,19 @@ public class LoadingSceneManager : MonoBehaviour
         // 모든 씬 전환 후처리가 완료된 시점에 잠금을 해제합니다.
         ReleaseTransitionLock(ownedLockId);
         ownedLockId = 0;
+
+        // Boss는 Retry 상태가 완전히 준비되고 Player 입력이 켜진 뒤 등장 Timeline 없이 전투를 시작합니다.
+        if (IsRetryEntryFor(NextSceneName) && NextSceneName == "Boss")
+        {
+            BossCutsceneManager bossManager = FindAnyObjectByType<BossCutsceneManager>(FindObjectsInactive.Include);
+            if (bossManager != null) bossManager.StartRetryBattle();
+            else ClearRetryEntry();
+        }
+
+        if (isTitleScene)
+        {
+            ResetSessionTransferStateAfterTitleLoad();
+        }
 
         // 다음 씬으로 전환이 완료되었으므로 현재 로딩 씬 언로드
         SceneManager.UnloadSceneAsync("Loading");

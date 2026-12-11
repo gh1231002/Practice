@@ -104,6 +104,12 @@ public class BossCombat : MonoBehaviour
     BossAttackPattern attackPattern;
 
     BossAIController bossAi;
+    Coroutine shockWaveRoutine;
+    Coroutine earthShatterRoutine;
+    Coroutine rockSpikeRoutine;
+
+    private bool IsCombatBlocked => bossAi != null &&
+        (bossAi.IsPlayerDeathLocked || bossAi.State == BossState.Die);
 
     // 이미 피해를 받은 대상을 기록한다.
     // 같은 대상의 콜라이더가 여러 개여도 중복 피해를 막기 위한 용도이다.
@@ -114,6 +120,8 @@ public class BossCombat : MonoBehaviour
 
     private void Awake()
     {
+        bossAi = GetComponent<BossAIController>();
+
         // Inspector에 프리팹이 연결되어 있는지 확인한다.
         if (warningCirclePrefab == null)
         {
@@ -130,8 +138,6 @@ public class BossCombat : MonoBehaviour
             Debug.LogWarning("[BossCombat] 지면 분쇄 프리팹이 연결되지 않았습니다.", this);
             return;
         }
-
-        bossAi = GetComponent<BossAIController>();
 
         // 프리팹을 현재 씬에 한번만 생성한다.
         // 부모를 지정하지 않아 분리된 오브젝트로 유지한다.
@@ -167,6 +173,7 @@ public class BossCombat : MonoBehaviour
         warningCircleInstance.SetActive(false);
         shockWaveInstance.SetActive(false);
         earthShatterInstance.SetActive(false);
+        earthShatterRoutine = null;
     }
 
     /// <summary>
@@ -184,6 +191,8 @@ public class BossCombat : MonoBehaviour
     /// </summary>
     public void SetWarningCircle(BossAttackPattern attackType, Transform targetPlayer = null)
     {
+        if (IsCombatBlocked) return;
+
         // 경고 원 오브젝트가 없다면 실행하지 않는다.
         if (warningCircleInstance == null) return;
 
@@ -240,6 +249,8 @@ public class BossCombat : MonoBehaviour
     /// </summary>
     private void ApplyDamageToTargets(Collider[] hitColliders, HashSet<ITakeDamageWithReaction> hitTargets, float damageMultiplier, HitReactionType reactionType = HitReactionType.Normal)
     {
+        if (IsCombatBlocked) return;
+
         foreach (Collider col in hitColliders)
         {
             // 콜라이더가 자식에 있더라도 부모에서 피해 처리 인터페이스를 찾는다.
@@ -279,6 +290,8 @@ public class BossCombat : MonoBehaviour
     // 애니메이션이 반영된 뒤의 위치를 확인하기 위함
     private void LateUpdate()
     {
+        if (IsCombatBlocked) return;
+
         if(isComboDamageActive)
         {
             CheckComboDamage();
@@ -415,6 +428,8 @@ public class BossCombat : MonoBehaviour
     // 점프 공격
     public void OnJumpLanding()
     {
+        if (IsCombatBlocked) return;
+
         jumpAndStompAttackTargets.Clear();
         attackPattern = BossAttackPattern.JumpAttack;
         JumpImpact();
@@ -422,7 +437,7 @@ public class BossCombat : MonoBehaviour
         // 이번 공격이 광폭화 상태에서 시작한 경우에만 충격파를 재생한다.
         if(bossAi != null && bossAi.IsCurrentAttackEnraged)
         {
-            StartCoroutine(PlayShockWaveRoutine());
+            shockWaveRoutine = StartCoroutine(PlayShockWaveRoutine());
         }
         HideWarningCircle();
     }
@@ -432,6 +447,8 @@ public class BossCombat : MonoBehaviour
     /// </summary>
     private void JumpImpact()
     {
+        if (IsCombatBlocked) return;
+
         // 착지 위치가 설정되지 않았다면 실행하지 않는다.
         if(!hasJumpLandingPos) return;
 
@@ -445,6 +462,8 @@ public class BossCombat : MonoBehaviour
     // 내려찍기 공격
     public void OnStompLanding()
     {
+        if (IsCombatBlocked) return;
+
         jumpAndStompAttackTargets.Clear();
         attackPattern = BossAttackPattern.StompAttack;
         StompImpact();
@@ -453,7 +472,7 @@ public class BossCombat : MonoBehaviour
         if(bossAi != null && bossAi.IsCurrentAttackEnraged)
         {
             rockSpikeTargets.Clear();
-            StartCoroutine(PlayEarthShatterRoutine());
+            earthShatterRoutine = StartCoroutine(PlayEarthShatterRoutine());
         }
     }
 
@@ -462,6 +481,8 @@ public class BossCombat : MonoBehaviour
     /// </summary>
     private void StompImpact()
     {
+        if (IsCombatBlocked) return;
+
         // 공격 포인트가 연결되지 않았다면 실행하지 않는다.
         if(stompAtkPoint == null) return;
 
@@ -496,7 +517,7 @@ public class BossCombat : MonoBehaviour
         if(rockSpikeParticle != null)
         {
             // 파티클이 생성되는 위치를 읽어 피해 판정한다
-            StartCoroutine(DetectRockSpikeDamage());
+            rockSpikeRoutine = StartCoroutine(DetectRockSpikeDamage());
         }
         yield return null;
 
@@ -506,6 +527,7 @@ public class BossCombat : MonoBehaviour
             yield return null;
         }
         earthShatterInstance.SetActive(false);
+        earthShatterRoutine = null;
     }
 
     private IEnumerator DetectRockSpikeDamage()
@@ -514,6 +536,8 @@ public class BossCombat : MonoBehaviour
         float elapsed = 0f;
         while(elapsed < rockSpikeDamageWindow)
         {
+            if (IsCombatBlocked) yield break;
+
             if(rockSpikeParticle == null) yield break;
             // 현재 살아있는 파티클 수만큼 배열 공간을 준비한다
             int particleCount = rockSpikeParticle.particleCount;
@@ -681,6 +705,8 @@ public class BossCombat : MonoBehaviour
     // 콤보 공격
     public void BeginLeftAttack(float damageMultiplier)
     {
+        if (IsCombatBlocked) return;
+
         comboTargets.Clear();
         attackPattern = BossAttackPattern.leftHandAttack;
         comboDamageMultiplier = Mathf.Max(0f, damageMultiplier);
@@ -693,6 +719,8 @@ public class BossCombat : MonoBehaviour
     }
     public void BeginRightAttack(float damageMultiplier)
     {
+        if (IsCombatBlocked) return;
+
         comboTargets.Clear();
         attackPattern = BossAttackPattern.RightHandAttack;
         comboDamageMultiplier = Mathf.Max(0f, damageMultiplier);
@@ -701,6 +729,8 @@ public class BossCombat : MonoBehaviour
     // 회전 공격
     public void BeginSpinAttack(float damageMultiplier)
     {
+        if (IsCombatBlocked) return;
+
         spinTargets.Clear();
         spinDamageMultiplier = Mathf.Max(0f, damageMultiplier);
         isSpinDamageActive = true;
@@ -732,6 +762,40 @@ public class BossCombat : MonoBehaviour
 
         // 화면에 남아 있는 경고 원도 숨긴다.
         HideWarningCircle();
+
+        // Animation Event에서 시작된 공격 효과와 그 피해 검사만 함께 취소합니다.
+        StopAttackEffect(ref shockWaveRoutine, shockWaveInstance);
+        StopAttackEffect(ref earthShatterRoutine, earthShatterInstance);
+        if (rockSpikeRoutine != null)
+        {
+            if (isActiveAndEnabled)
+            {
+                StopCoroutine(rockSpikeRoutine);
+            }
+            rockSpikeRoutine = null;
+        }
+    }
+
+    private void StopAttackEffect(ref Coroutine routine, GameObject effect)
+    {
+        if (routine != null && isActiveAndEnabled)
+        {
+            StopCoroutine(routine);
+        }
+        routine = null;
+
+        if (effect == null) return;
+
+        ParticleSystem[] particles = effect.GetComponentsInChildren<ParticleSystem>(true);
+        foreach (ParticleSystem particle in particles)
+        {
+            if (particle != null)
+            {
+                particle.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
+            }
+        }
+
+        effect.SetActive(false);
     }
 
     /// <summary>
@@ -775,6 +839,7 @@ public class BossCombat : MonoBehaviour
 
         // 충격파가 완전히 비활성화하여 다음 공격에서 재사용한다.
         shockWaveInstance.SetActive(false);
+        shockWaveRoutine = null;
     }
     
     /// <summary>
@@ -782,6 +847,8 @@ public class BossCombat : MonoBehaviour
     /// </summary>
     private void ShockWaveImpact()
     {
+        if (IsCombatBlocked) return;
+
         if (shockWaveInstance == null)
             return;
         

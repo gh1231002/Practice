@@ -34,6 +34,7 @@ public class PlayerHealthController : MonoBehaviour
     public event Action OnHeal;
     public event Action OnDeath;
     public event Action OnNormalHit;
+    public event Action OnDamageApplied;
 
     private void Awake()
     {
@@ -44,6 +45,21 @@ public class PlayerHealthController : MonoBehaviour
 
     public void NotifyHpChanged()
     {
+        ChangeHp?.Invoke(CurHp, MaxHp);
+    }
+
+    /// <summary>
+    /// Retry에서만 사망·피격 상태를 지우고 최대 체력으로 복구합니다.
+    /// 기존 런타임 능력치와 방어력은 그대로 두고 체력 UI 이벤트도 갱신합니다.
+    /// </summary>
+    public void ResetForRetry()
+    {
+        StopAllCoroutines();
+        isDeath = false;
+        isHit = false;
+        isKnockBack = false;
+        knockBackVelocity = Vector3.zero;
+        CurHp = MaxHp;
         ChangeHp?.Invoke(CurHp, MaxHp);
     }
 
@@ -94,6 +110,8 @@ public class PlayerHealthController : MonoBehaviour
         finalDamage = MathF.Max(1f, finalDamage);
 
         CurHp -= finalDamage;
+        // 실제 체력이 감소했음을 외부에 알림
+        OnDamageApplied?.Invoke();
 
         if (CurHp <= 0) // 0이 되면 사망처리
         {

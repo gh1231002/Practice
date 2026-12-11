@@ -29,6 +29,11 @@ public class MonsterAIController : MonoBehaviour
     // 현재 실행 중인 코루틴 저장용
     Coroutine activeRoutine;
     Transform targetPlayer;
+    Player_CC player;
+    bool isPlayerDeathLocked;
+
+    /// <summary>플레이어 사망 이후 이 몬스터가 전투에 다시 진입하지 않도록 하는 상태입니다.</summary>
+    public bool IsPlayerDeathLocked => isPlayerDeathLocked;
 
     // Animator 파라미터 StringToHash
     static readonly int HashAttack = Animator.StringToHash("Attack");
@@ -53,6 +58,12 @@ public class MonsterAIController : MonoBehaviour
     /// </summary>
     public void InitAI()
     {
+        if (activeRoutine != null)
+        {
+            StopCoroutine(activeRoutine);
+            activeRoutine = null;
+        }
+
         state = MonsterState.Idle;
         // 컴포넌트 및 스탯 재활성화
         stats.ResetStats();
@@ -63,14 +74,24 @@ public class MonsterAIController : MonoBehaviour
 
         // 타깃 및 애니메이터 파라미터 리셋
         targetPlayer = null;
+        detect?.ResetPlayerDetection();
         monAnim.Rebind();
         monAnim.Update(0f);
         monAnim.applyRootMotion = false;
 
+        if (isPlayerDeathLocked)
+        {
+            monAnim.SetBool(HashMove, false);
+            StopAgentAndClearPath();
+        }
+
         // 순찰 상태 재시작
         if(patrolRange != null)
         {
-            ChangeRoutine(PatrolRoutine(), MonsterState.Patrol);
+            if (!isPlayerDeathLocked)
+            {
+                ChangeRoutine(PatrolRoutine(), MonsterState.Patrol);
+            }
         }
     }
 
@@ -114,24 +135,149 @@ public class MonsterAIController : MonoBehaviour
         combat.Init(stats.AtkPower);
         navAgent.speed = stats.MoveSpeed;
 
-        // 이벤트 구독
-        stats.OnTakeDamage += TakeDamage;
-        stats.OnDeath += Death;
-
-        detect.OnPlayerDetected += PlayerDetected;
-        detect.OnPlayerLost += PlayerLost;
-        detect.OnPatrolLost += PatrolLost;
-
-        // 초기 순찰 상태 시작
-        if(patrolRange != null)
+        // Start 시점에도 연결을 확인해 Player와 실행 순서가 달라도 사망 이벤트를 놓치지 않게 합니다.
+        BindPlayerDeathEvent();
+        if (isPlayerDeathLocked)
+        {
+            HandlePlayerDeath();
+        }
+        else if (patrolRange != null && state == MonsterState.Idle)
         {
             ChangeRoutine(PatrolRoutine(), MonsterState.Patrol);
         }
     }
 
+    protected virtual void OnEnable()
+    {
+        if (stats != null)
+        {
+            stats.OnTakeDamage -= TakeDamage;
+            stats.OnTakeDamage += TakeDamage;
+            stats.OnDeath -= Death;
+            stats.OnDeath += Death;
+        }
+
+        if (detect != null)
+        {
+            detect.OnPlayerDetected -= PlayerDetected;
+            detect.OnPlayerDetected += PlayerDetected;
+            detect.OnPlayerLost -= PlayerLost;
+            detect.OnPlayerLost += PlayerLost;
+            detect.OnPatrolLost -= PatrolLost;
+            detect.OnPatrolLost += PatrolLost;
+        }
+
+        BindPlayerDeathEvent();
+    }
+
+    protected virtual void OnDisable()
+    {
+        if (player != null)
+        {
+            player.DeathStarted -= HandlePlayerDeath;
+        }
+
+        if (stats != null)
+        {
+            stats.OnTakeDamage -= TakeDamage;
+            stats.OnDeath -= Death;
+        }
+
+        if (detect != null)
+        {
+            detect.OnPlayerDetected -= PlayerDetected;
+            detect.OnPlayerLost -= PlayerLost;
+            detect.OnPatrolLost -= PatrolLost;
+        }
+    }
+
+    private void BindPlayerDeathEvent()
+    {
+        if (player == null)
+        {
+            player = FindAnyObjectByType<Player_CC>();
+        }
+
+        if (player == null) return;
+
+        player.DeathStarted -= HandlePlayerDeath;
+        player.DeathStarted += HandlePlayerDeath;
+
+        PlayerHealthController health = player.GetComponent<PlayerHealthController>();
+        if (health != null && health.IsDeath && !LoadingSceneManager.IsTransitioning)
+        {
+            HandlePlayerDeath();
+        }
+    }
+
+    private void HandlePlayerDeath()
+    {
+        if (isPlayerDeathLocked || !isActiveAndEnabled) return;
+
+        isPlayerDeathLocked = true;
+        if (state == MonsterState.Die) return;
+
+        bool wasCombat = IsCombatState(state) || targetPlayer != null ||
+            (detect != null && detect.TargetPlayer != null);
+        targetPlayer = null;
+        detect?.ResetPlayerDetection();
+
+        if (!wasCombat) return;
+
+        // 피격 경직 애니메이션은 끝까지 재생하고, HitRoutine이 끝난 뒤 순찰/대기로 복귀하게 둡니다.
+        if (state == MonsterState.Hit)
+        {
+            StopAgentAndClearPath();
+            return;
+        }
+
+        if (activeRoutine != null)
+        {
+            StopCoroutine(activeRoutine);
+            activeRoutine = null;
+        }
+
+        monAnim.ResetTrigger(HashAttack);
+        monAnim.SetBool(HashMove, false);
+        monAnim.applyRootMotion = false;
+        StopAgentAndClearPath();
+
+        if (patrolRange != null)
+        {
+            ChangeRoutine(PatrolRoutine(), MonsterState.Patrol);
+        }
+        else
+        {
+            EnterIdle();
+        }
+    }
+
+    private void EnterIdle()
+    {
+        bool wasCombat = IsCombatState(state);
+        state = MonsterState.Idle;
+        activeRoutine = null;
+        monAnim.SetBool(HashMove, false);
+        monAnim.applyRootMotion = false;
+        StopAgentAndClearPath();
+
+        if (wasCombat)
+        {
+            OnCombatStateChanged?.Invoke(false);
+        }
+    }
+
+    private void StopAgentAndClearPath()
+    {
+        if (navAgent == null || !navAgent.isActiveAndEnabled || !navAgent.isOnNavMesh) return;
+        navAgent.isStopped = true;
+        navAgent.ResetPath();
+        SetAvoidancePriority(true);
+    }
+
     private void PlayerDetected(Transform player)
     {
-        if (state == MonsterState.Die) return;
+        if (state == MonsterState.Die || isPlayerDeathLocked) return;
 
         targetPlayer = player;
         ChangeRoutine(ChaseRoutine(), MonsterState.Chase);
@@ -202,6 +348,7 @@ public class MonsterAIController : MonoBehaviour
     protected void ChangeRoutine(IEnumerator newRoutine, MonsterState newState)
     {
         if(state == MonsterState.Die) return;
+        if (isPlayerDeathLocked && IsCombatState(newState)) return;
 
         // 이전 상태와 새 상태의 전투 여부 비교
         bool wasCombat = IsCombatState(state);
@@ -378,7 +525,14 @@ public class MonsterAIController : MonoBehaviour
         }
         else
         {
-            ChangeRoutine(PatrolRoutine(), MonsterState.Patrol);
+            if (patrolRange != null)
+            {
+                ChangeRoutine(PatrolRoutine(), MonsterState.Patrol);
+            }
+            else
+            {
+                EnterIdle();
+            }
         }
     }
 
@@ -405,7 +559,14 @@ public class MonsterAIController : MonoBehaviour
         }
         else
         {
-            ChangeRoutine(PatrolRoutine(), MonsterState.Patrol);
+            if (patrolRange != null)
+            {
+                ChangeRoutine(PatrolRoutine(), MonsterState.Patrol);
+            }
+            else
+            {
+                EnterIdle();
+            }
         }
     }
 }

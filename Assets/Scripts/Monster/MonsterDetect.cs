@@ -24,20 +24,57 @@ public class MonsterDetect : MonoBehaviour
 
     float checkTimer = 0f;
     float Check_Interval = 0.1f;
+    MonsterAIController aiController;
 
     // 탐지 상태 변화 알림 이벤트
     public event Action<Transform> OnPlayerDetected;
     public event Action OnPlayerLost;
     public event Action OnPatrolLost;
 
-    private void Start()
+    private void OnEnable()
     {
-        // 1차 감지 센서 이벤트 구독
         if(monSensor != null)
         {
+            monSensor.OnSensorEnter -= SensorDetected;
             monSensor.OnSensorEnter += SensorDetected;
+            monSensor.OnSensorLost -= SensorLost;
             monSensor.OnSensorLost += SensorLost;
         }
+
+        if (patrolSensor != null)
+        {
+            patrolSensor.OnSensorLost -= PatrolLost;
+            patrolSensor.OnSensorLost += PatrolLost;
+        }
+    }
+
+    private void OnDisable()
+    {
+        if (monSensor != null)
+        {
+            monSensor.OnSensorEnter -= SensorDetected;
+            monSensor.OnSensorLost -= SensorLost;
+        }
+
+        if (patrolSensor != null)
+        {
+            patrolSensor.OnSensorLost -= PatrolLost;
+        }
+
+        ResetPlayerDetection();
+    }
+
+    private void Awake()
+    {
+        aiController = GetComponent<MonsterAIController>();
+    }
+
+    /// <summary>AI의 사망 잠금 상태에 따라 감지 타깃과 시야 상태를 초기화합니다.</summary>
+    public void ResetPlayerDetection()
+    {
+        TargetPlayer = null;
+        IsPlayerInSight = false;
+        checkTimer = 0f;
     }
 
     /// <summary>
@@ -55,18 +92,31 @@ public class MonsterDetect : MonoBehaviour
         // 동적으로 할당된 씬 센서의 이벤트 구독
         if(patrolSensor != null)
         {
+            patrolSensor.OnSensorLost -= PatrolLost;
             patrolSensor.OnSensorLost += PatrolLost;
         }
     }
 
     private void SensorDetected(Collider collider)
     {
+        if (IsPlayerDetectionLocked())
+        {
+            ResetPlayerDetection();
+            return;
+        }
+
         // 자식 콜라이더가 감지되어도 항상 최상위 Player 오브젝트 Transform을 할당
         TargetPlayer = collider.transform.root;
     }
 
     private void SensorLost(Collider collider)
     {
+        if (IsPlayerDetectionLocked())
+        {
+            ResetPlayerDetection();
+            return;
+        }
+
         IsPlayerInSight = false;
         TargetPlayer = null;
         OnPlayerLost?.Invoke();
@@ -74,6 +124,12 @@ public class MonsterDetect : MonoBehaviour
 
     private void PatrolLost(Collider collider)
     {
+        if (IsPlayerDetectionLocked())
+        {
+            ResetPlayerDetection();
+            return;
+        }
+
         IsPlayerInSight = false;
         TargetPlayer = null;
         OnPatrolLost?.Invoke();
@@ -139,6 +195,16 @@ public class MonsterDetect : MonoBehaviour
 
     private void Update()
     {
+        // Retry 씬 로딩과 최종 위치 적용이 끝날 때까지 감지 결과로 전투를 시작하지 않습니다.
+        // 감지 대상은 유지해 전환 잠금이 풀린 다음 프레임에 정상적으로 시야 판정을 이어갑니다.
+        if (LoadingSceneManager.IsTransitioning) return;
+
+        if (IsPlayerDetectionLocked())
+        {
+            ResetPlayerDetection();
+            return;
+        }
+
         if(TargetPlayer == null) return;
 
         checkTimer += Time.deltaTime;
@@ -158,6 +224,11 @@ public class MonsterDetect : MonoBehaviour
             IsPlayerInSight = false;
             OnPlayerLost?.Invoke();
         }
+    }
+
+    private bool IsPlayerDetectionLocked()
+    {
+        return aiController != null && aiController.IsPlayerDeathLocked;
     }
 
     private void OnDrawGizmosSelected()

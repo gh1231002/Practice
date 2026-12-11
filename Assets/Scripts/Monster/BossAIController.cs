@@ -47,7 +47,12 @@ public class BossAIController : MonoBehaviour
     BossCombat combat;
 
     Coroutine activeRoutine;
+    Player_CC player;
     Transform targetPlayer;
+    bool isPlayerDeathLocked;
+
+    public bool IsPlayerDeathLocked => isPlayerDeathLocked;
+    public BossState State => state;
 
     // 쿨타임 및 타이머 추적용 변수
     float nextGroundSlamTime;
@@ -139,12 +144,104 @@ public class BossAIController : MonoBehaviour
         stats.OnDeath += Death;
         combat.Init(stats.AtkPower);
         agent.speed = stats.MoveSpeed;
+        BindPlayerDeathEvent();
 
         // 디버그 매니저가 존재하면 광폭화 토글 변경을 구독한다.
         if (DebugManager.Instance != null)
         {
             DebugManager.Instance.BossEnragedDebugChanged += HandleDebugEnrageChanged;
         }
+    }
+
+    private void OnEnable()
+    {
+        BindPlayerDeathEvent();
+    }
+
+    private void OnDisable()
+    {
+        if (player != null)
+        {
+            player.DeathStarted -= HandlePlayerDeath;
+        }
+    }
+
+    private void BindPlayerDeathEvent()
+    {
+        if (player == null)
+        {
+            player = FindAnyObjectByType<Player_CC>();
+        }
+
+        if (player == null) return;
+
+        player.DeathStarted -= HandlePlayerDeath;
+        player.DeathStarted += HandlePlayerDeath;
+
+        PlayerHealthController health = player.GetComponent<PlayerHealthController>();
+        if (health != null && health.IsDeath && !LoadingSceneManager.IsTransitioning)
+        {
+            HandlePlayerDeath();
+        }
+    }
+
+    private void HandlePlayerDeath()
+    {
+        if (isPlayerDeathLocked || !isActiveAndEnabled) return;
+
+        isPlayerDeathLocked = true;
+        if (state == BossState.Die) return;
+
+        bool wasInCombat = targetPlayer != null || state != BossState.Idle ||
+            activeRoutine != null || isJumpAttackInProgress || isGroundSlamInProgress ||
+            waitingForJumpTakeOff || isComboActive;
+        targetPlayer = null;
+
+        // 등장 Timeline 중인 Idle 보스는 Animator와 장면 연출에 손대지 않고 전투 시작만 막습니다.
+        if (!wasInCombat) return;
+
+        if (activeRoutine != null)
+        {
+            StopCoroutine(activeRoutine);
+            activeRoutine = null;
+        }
+
+        if (jumpMoveRoutine != null)
+        {
+            StopCoroutine(jumpMoveRoutine);
+            jumpMoveRoutine = null;
+        }
+
+        wasComboCaceld = true;
+        isComboActive = false;
+        comboFinished = false;
+        activeCombeNextTriggerHash = 0;
+        isJumpAttackInProgress = false;
+        isGroundSlamInProgress = false;
+        waitingForJumpTakeOff = false;
+        jumpTakeOffReceived = false;
+        requestedPatternStarted = false;
+        IsCurrentAttackEnraged = false;
+
+        animator.ResetTrigger(HashComboStart);
+        animator.ResetTrigger(HashComboNext);
+        animator.ResetTrigger(HashJumpAttack);
+        animator.ResetTrigger(HashSpinAttack);
+        animator.ResetTrigger(HashStompAttack);
+        animator.ResetTrigger(HashTaunt);
+
+        combat?.CancelActiveDamageWindows();
+
+        if (agent != null && agent.isActiveAndEnabled && agent.isOnNavMesh)
+        {
+            agent.isStopped = true;
+            agent.ResetPath();
+        }
+
+        animator.SetBool(HashIsRun, false);
+        animator.SetFloat(HashMoveX, 0f);
+        animator.SetFloat(HashMoveZ, 0f);
+        state = BossState.Idle;
     }
 
     /// <summary>
@@ -440,6 +537,9 @@ public class BossAIController : MonoBehaviour
     /// <param name="target"></param>
     public void StartBossBattle(Transform target)
     {
+        BindPlayerDeathEvent();
+        if (isPlayerDeathLocked) return;
+
         // 잘못된 타깃으로 전투를 시작하지 않도록 검사한다.
         if(target == null)
         {
@@ -465,6 +565,7 @@ public class BossAIController : MonoBehaviour
     protected void ChangeRoutine(IEnumerator newRoutine, BossState newState)
     {
         if (state == BossState.Die) return;
+        if (isPlayerDeathLocked && newState != BossState.Idle) return;
 
         state = newState;
         if (activeRoutine != null) StopCoroutine(activeRoutine);
@@ -751,7 +852,7 @@ public class BossAIController : MonoBehaviour
     public void OnJumpTakeOff()
     {
         // 현재 점프 공격에서 도약 이벤트를 기다리는 중이 아니라면 무시한다.
-        if (!waitingForJumpTakeOff) return;
+        if (isPlayerDeathLocked || state == BossState.Die || !waitingForJumpTakeOff) return;
         // 애니메이션 이벤트가 중복 호출되는 것을 방지한다.
         if (jumpTakeOffReceived) return;
 
@@ -934,6 +1035,7 @@ public class BossAIController : MonoBehaviour
     /// </summary>
     public void RequestNextCombo()
     {
+        if (isPlayerDeathLocked || state == BossState.Die) return;
         // 콤보가 진행 중이 아니거나 이미 취소되었다면 종료한다.
         if (!isComboActive || wasComboCaceld) return;
         // 최대 타격 수에 도달 했다면 다음 공격을 요청하지 않음
@@ -971,6 +1073,7 @@ public class BossAIController : MonoBehaviour
     /// </summary>
     public void ComboFinished()
     {
+        if (isPlayerDeathLocked || state == BossState.Die) return;
         // 콤보가 정상적으로 진행 중인지 확인한다.
         if (!isComboActive || wasComboCaceld) return;
         // 마지막 콤보가 진행된 상태에서만 정상 완료 처리한다.
@@ -1063,6 +1166,7 @@ public class BossAIController : MonoBehaviour
     /// </summary>
     public void EnrageRoarFinished()
     {
+        if (isPlayerDeathLocked) return;
         // 현재 포효 상태가 아니라면 무시한다.
         if (state != BossState.Enrage) return;
 
@@ -1108,6 +1212,10 @@ public class BossAIController : MonoBehaviour
 
     private void OnDestroy()
     {
+        if (player != null)
+        {
+            player.DeathStarted -= HandlePlayerDeath;
+        }
         if(stats != null)
         {
             stats.OnTakeDamage -= HandleBossDamaged;

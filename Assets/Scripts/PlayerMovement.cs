@@ -125,6 +125,24 @@ public class PlayerMovement : MonoBehaviour
         if (ContPlayer != null) ContPlayer.enabled = canMove;
     }
 
+    /// <summary>사망 시 중단된 이동 동작만 초기화하고 입력을 다시 허용합니다.</summary>
+    public void ResetForRetry()
+    {
+        MoveDir = Vector3.zero;
+        MoveValue = 0f;
+        VelocityY = 0f;
+        CrouchMove = 0;
+        isGround = false;
+        isCrouch = false;
+        isWalk = false;
+        isRoll = false;
+        isJump = false;
+        isBackJump = false;
+        CheckSliding = false;
+        SetMoveInputEnabled(true);
+        SetInputState(true);
+    }
+
     public void Teleport(Vector3 pos, Quaternion rotation)
     {
         // 텔레포트 전 기존 바닥 재질 정보 초기화
@@ -418,5 +436,28 @@ public class PlayerMovement : MonoBehaviour
     {
         if (ContPlayer != null)
             ContPlayer.Move(deltaPosition);
+    }
+
+    /// <summary>
+    /// 사망 시 진행 중인 이동 관련 동작을 정리한다.
+    /// 점프, 구르기, 앉기 상태 플래그를 해제하고 이동 방향과 속도를 초기화한다.
+    /// StopAllCoroutines는 사용하지 않으며, 각 코루틴이 내부 플래그로 자연스럽게 종료되도록 한다.
+    /// </summary>
+    public void HandleDeath()
+    {
+        // 점프 중이었다면 점프 상태를 해제해 점프 애니메이션 트리거가 잔류하지 않도록 한다.
+        isJump = false;
+        isBackJump = false;
+
+        // 구르기 중이었다면 구르기 상태를 해제한다.
+        isRoll = false;
+
+        // 앉기 중이었다면 앉기 상태를 해제한다.
+        isCrouch = false;
+
+        // 이동 방향을 0으로 설정해 사망 후 입력에 의한 수평 이동이 발생하지 않도록 한다.
+        MoveDir = Vector3.zero;
+        MoveValue = 0f;
+        CrouchMove = 0;
     }
 }

@@ -26,5 +26,5 @@ MonoBehaviour:
   ObjWeapon: {fileID: 2359347438564835141, guid: f69ec5166d9721c4aaba2b2dbd6ef429, type: 3}
   CanHeavyAttack: 1
   CanSpecialAttack: 0
-  SwingSfx: {fileID: 8300000, guid: 2903ab6df20ada447859e4192ad03bfb, type: 3}
-  SwingSfxVolume: 0.5
+  SwingSfx: {fileID: 8300000, guid: 4a13cc49b9cd9b2408eb67b02cb6b73f, type: 3}
+  SwingSfxVolume: 0.7
