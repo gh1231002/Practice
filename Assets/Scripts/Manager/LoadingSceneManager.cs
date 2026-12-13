@@ -775,7 +775,8 @@ public class LoadingSceneManager : MonoBehaviour
         ReleaseTransitionLock(ownedLockId);
         ownedLockId = 0;
 
-        // Boss는 Retry 상태가 완전히 준비되고 Player 입력이 켜진 뒤 등장 Timeline 없이 전투를 시작합니다.
+        // Boss Retry 진입 시 Retry 진입 대기 상태를 설정한다.
+// 실제 전투 시작은 플레이어가 보스 방에 진입할 때 BossCutsceneTrigger에서 처리한다.
         if (IsRetryEntryFor(NextSceneName) && NextSceneName == "Boss")
         {
             BossCutsceneManager bossManager = FindAnyObjectByType<BossCutsceneManager>(FindObjectsInactive.Include);

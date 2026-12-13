@@ -14,8 +14,10 @@ public class BossCutsceneManager : MonoBehaviour
     [SerializeField] Transform debugTargetPoint;     // 디버그 전투에서 보스가 공격할 테스트 대상
 
     bool isDebugTest;       // 디버그 전투 여부
-    bool hasStartCutscene;  // 컷신이 이미 시작되었는지 확인
+    bool hasStartCutscene;  // 컷신이 이미 시작되었는지 확인 (일반 진입 컷신 재생 방지 및 Retry 컷신 생략에 사용)
     bool isBossDefeated;    // 보스 사망 처리가 이미 실행되었는지 확인
+    bool isRetryWaiting;    // Retry 진입 대기 상태. 플레이어가 보스 방에 진입할 때까지 전투 시작을 대기한다.
+    bool hasStartedBattle;  // 전투가 이미 시작되었는지 확인 (중복 실행 방지)
 
     MonsterStats bossStats; // 보스의 체력 및 사망 이벤트를 관리하는 컴포넌트
 
@@ -49,23 +51,36 @@ public class BossCutsceneManager : MonoBehaviour
     }
 
     /// <summary>
-    /// Boss Retry에서는 등장 연출의 끝 프레임을 적용한 뒤 기존 전투 시작 처리를 실행합니다.
-    /// Timeline 신호에만 의존하지 않고 IntroFinished가 담당하던 UI·출구·AI 준비도 함께 수행합니다.
+    /// Retry 진입 시 호출된다. Retry 진입 대기 상태만 설정하고,
+    /// Timeline을 평가하거나 재생하지 않으며, 전투를 즉시 시작하지 않는다.
+    /// 실제 전투 시작은 플레이어가 보스 방에 진입할 때 Trigger에서 처리한다.
     /// </summary>
     public void StartRetryBattle()
     {
         if (!LoadingSceneManager.IsRetryEntryFor(gameObject.scene.name)) return;
 
-        if (timeLineDirector != null)
-        {
-            timeLineDirector.time = timeLineDirector.duration;
-            timeLineDirector.Evaluate();
-            timeLineDirector.Pause();
-        }
+        // Retry 진입 대기 상태를 설정한다.
+        // 이 상태는 플레이어가 보스 방 안쪽으로 진입할 때 Trigger에서 소비된다.
+        isRetryWaiting = true;
 
+        // 컷신을 재생하지 않으므로 이미 처리된 것으로 기록하여
+        // StartBossCutscene()이 호출되어도 컷신이 재생되지 않도록 한다.
         hasStartCutscene = true;
-        IntroFinished();
-        LoadingSceneManager.ClearRetryEntry();
+
+        // 이전 전투에서 남아 있는 보스 HUD를 숨긴다.
+        if(UiManager.Instance != null)
+        {
+            UiManager.Instance.ToggleBossInfoGroup(false);
+        }
+    }
+
+    /// <summary>
+    /// Retry 진입 대기 상태인지 반환한다.
+    /// Trigger에서 Retry 진입 여부를 확인하는 데 사용한다.
+    /// </summary>
+    public bool IsRetryWaiting()
+    {
+        return isRetryWaiting;
     }
 
     public void StartBossDebugTest()
@@ -87,8 +102,46 @@ public class BossCutsceneManager : MonoBehaviour
         StartBossCutscene();
     }
 
+    /// <summary>
+    /// Timeline Signal Receiver에서 호출되는 메서드이다.
+    /// 컷신 종료 UI 처리를 수행하고 공통 전투 시작 함수를 호출한다.
+    /// 메서드 시그니처와 외부 Signal 연결은 유지한다.
+    /// </summary>
     public void IntroFinished()
     {
+        // 컷신 모드를 종료하고 UI를 복구한다.
+        if (UiManager.Instance != null)
+        {
+            UiManager.Instance.ToggleCutsceneMode(false);
+        }
+
+        // 공통 전투 시작 함수를 호출하여 보스전 준비를 수행한다.
+        // 일반 진입과 Retry 진입에서 동일한 로직을 사용한다.
+        StartBossBattleCommon();
+    }
+
+    /// <summary>
+    /// 일반 진입과 Retry 진입에서 공통으로 사용하는 보스 전투 시작 함수이다.
+    /// 중복 실행 방지 처리를 포함하여 전투가 반복 시작되지 않도록 한다.
+    /// </summary>
+    public void StartBossBattleCommon()
+    {
+        // 이미 전투가 시작되었다면 중복 실행하지 않는다.
+        // Timeline Signal이 중복 발화하거나 Trigger가 반복 호출되어도
+        // 전투 준비가 한 번만 수행되도록 한다.
+        if (hasStartedBattle) return;
+
+        // 중복 실행 방지: 실제 전투 시작 처리를 수행하기 전에 플래그를 설정하여
+        // 재진입을 막는다.
+        hasStartedBattle = true;
+
+        // Retry 진입 대기 상태를 소비한다.
+        // 전투 시작 처리와 일관되게 상태를 소모하여 다음 진입에 영향을 주지 않는다.
+        isRetryWaiting = false;
+
+        // Retry 상태를 정리하여 이후 일반 진입이나 다른 씬 전환에 영향을 주지 않도록 한다.
+        LoadingSceneManager.ClearRetryEntry();
+
         // 컷신이 끝났을 때 보스의 MonsterStats를 가져온다.
         if (bossObject != null)
         {
@@ -106,7 +159,6 @@ public class BossCutsceneManager : MonoBehaviour
         // 컷신 모드를 종료하고 보스 HP UI를 표시한다.
         if (UiManager.Instance != null)
         {
-            UiManager.Instance.ToggleCutsceneMode(false);
             UiManager.Instance.ToggleBossInfoGroup(true);
 
             // 보스의 체력 정보를 UI에 전달한다.
@@ -145,6 +197,10 @@ public class BossCutsceneManager : MonoBehaviour
         if (!isPlayerDead && aIController != null)
         {
             aIController.StartBossBattle(battleTarget);
+            // 이번 게임 실행에서 보스 전투가 시작되었음을 기록한다.
+            // 씬을 이동하거나 Retry하더라도 GameSessionManager가 유지하므로
+            // 이후 보스 방에 재진입할 때 컷신을 생략할 수 있다.
+            GameSessionManager.Instance?.MarkBossEncounterStarted();
         }
     }
 
