@@ -46,9 +46,14 @@ public class BossCutsceneTrigger : MonoBehaviour
 
         if (cutsceneManager == null) return;
 
-        // Retry 진입 대기 상태라면 컷신을 재생하지 않고 바로 전투를 시작한다.
-        // Timeline 및 컷신 UI는 실행하지 않는다.
-        if (LoadingSceneManager.IsRetryEntryFor(gameObject.scene.name) && cutsceneManager.IsRetryWaiting())
+        // Retry 진입이거나 이번 게임 실행에서 이미 보스 전투를 시작했다면
+        // 컷신을 생략하고 바로 전투를 시작한다.
+        bool shouldSkipCutscene = 
+            cutsceneManager.IsRetryWaiting() ||
+            (GameSessionManager.Instance != null &&
+            GameSessionManager.Instance.HasBossEncounterStartedThisSession);
+
+        if (shouldSkipCutscene)
         {
             cutsceneManager.StartBossBattleCommon();
             // Retry 상태는 StartBossBattleCommon 내부에서 소비되고 정리된다.

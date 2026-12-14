@@ -605,12 +605,15 @@ public class Player_CC : MonoBehaviour, ITakeDamageWithReaction
                 targetController = TwoHandAxeController;
             }
         }
+
+        // 구르기 애니메이션이 끝나기 전에는 Animator Controller를 교체하지 않는다.
+        if(playerMovement != null && playerMovement.IsRoll) return;
         
-       // 현재 컨트롤러와 할당하려는 컨트롤러가 다를 때만 1회 변경
-       if(Anim.runtimeAnimatorController != targetController && targetController != null)
-        {
-            Anim.runtimeAnimatorController = targetController;
-        }
+        // 현재 컨트롤러와 할당하려는 컨트롤러가 다를 때만 1회 변경
+        if(Anim.runtimeAnimatorController != targetController && targetController != null)
+            {
+                Anim.runtimeAnimatorController = targetController;
+            }
     }
 
     internal void TriggerJumpAnimation() => Anim?.SetTrigger("Jump");
